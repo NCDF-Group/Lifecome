@@ -28,10 +28,10 @@ export function Footer() {
             <Link href="#" className="hover:text-[#0062F5] transition-colors">
               Contact
             </Link>
-            <Link href="#" className="hover:text-[#0062F5] transition-colors">
+            <Link href="/privacy" className="hover:text-[#0062F5] transition-colors">
               Privacy
             </Link>
-            <Link href="#" className="hover:text-[#0062F5] transition-colors">
+            <Link href="/terms" className="hover:text-[#0062F5] transition-colors">
               Terms
             </Link>
             <Link href="#" className="hover:text-[#0062F5] transition-colors">

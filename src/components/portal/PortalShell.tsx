@@ -31,12 +31,21 @@ const BACK_OVERRIDES: { pattern: RegExp; href: string }[] = [
   { pattern: /^\/portal\/services\/[^/]+$/, href: ROUTES.PORTAL.DASHBOARD },
   // There's no list of wellbeing sessions, so one session returns to the Wellbeing page
   { pattern: /^\/portal\/services\/wellbeing\/sessions\/[^/]+$/, href: ROUTES.PORTAL.WELLBEING },
+  // Urgent help is linked from all over the portal, so its Back returns to Home
+  { pattern: /^\/portal\/urgent-help$/, href: ROUTES.PORTAL.DASHBOARD },
 ]
 
 /** Pages below a top-level section get a Back link to their parent. */
 function getBackHref(pathname: string) {
-  // Booking has its own Back, which steps through it, and neither a finished booking nor a call has one
-  if (pathname === ROUTES.PORTAL.BOOK_ONLINE_GP || /^\/portal\/appointments\/[^/]+\/(booked|consultation)$/.test(pathname)) return null
+  // Booking and the care request have their own Back, which steps through them, and neither a finished booking nor a call has one
+  if (
+    pathname === ROUTES.PORTAL.BOOK_ONLINE_GP ||
+    pathname === ROUTES.PORTAL.CARE_REQUEST ||
+    pathname === ROUTES.PORTAL.SUPPORT_SENT ||
+    pathname === ROUTES.PORTAL.CARE_REQUEST_SENT ||
+    /^\/portal\/appointments\/[^/]+\/(booked|consultation)$/.test(pathname)
+  )
+    return null
   const override = BACK_OVERRIDES.find(({ pattern }) => pattern.test(pathname))
   if (override) return override.href
   const segments = pathname.split("/").filter(Boolean)
@@ -189,7 +198,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
   }, [isDrawerOpen, closeDrawer])
 
   return (
-    <div className="min-h-screen w-full bg-white flex font-sans">
+    <div className="themed min-h-screen w-full bg-white flex font-sans">
       {/* Desktop sidebar; collapses to an icon rail to give the page more room */}
       <aside
         id="portal-sidebar"

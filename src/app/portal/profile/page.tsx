@@ -28,8 +28,8 @@ const SECTIONS: ActionItem[] = [
   { title: "Payment methods", description: "Cards and billing", href: `${PROFILE}/payment-methods`, icon: CreditCard, tone: "blue" },
   { title: "Privacy & permissions", description: "Control sharing and preferences", href: `${PROFILE}/privacy`, icon: Lock, tone: "blue" },
   { title: "Notifications", description: "How you hear from us", href: `${PROFILE}/notifications`, icon: Bell, tone: "blue" },
-  { title: "Help & support", description: "Get assistance or share feedback", href: `${ROUTES.PORTAL.NEW_MESSAGE}?team=support`, icon: CircleHelp, tone: "blue" },
-  { title: "Accessibility", description: "Display and reading preferences", href: `${PROFILE}/accessibility`, icon: Accessibility, tone: "blue" },
+  { title: "Help & support", description: "Get assistance or share feedback", href: ROUTES.PORTAL.HELP, icon: CircleHelp, tone: "blue" },
+  { title: "Accessibility", description: "Display and reading preferences", href: ROUTES.PORTAL.ACCESSIBILITY, icon: Accessibility, tone: "blue" },
 ]
 
 function ProfilePhoto({ ownerId, name }: { ownerId: string | undefined; name: string | null | undefined }) {

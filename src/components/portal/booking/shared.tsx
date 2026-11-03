@@ -18,6 +18,7 @@ export const optionState = (selected: boolean) =>
 
 export function StepLayout({
   step,
+  totalSteps = TOTAL_STEPS,
   backHref,
   onBack,
   title,
@@ -26,6 +27,8 @@ export function StepLayout({
 }: {
   /** Left out on the final payment screen, which sits after the numbered steps. */
   step?: number
+  /** How many numbered steps the journey has; GP booking has six */
+  totalSteps?: number
   backHref: string
   /** Steps back within the booking; the first step leaves it through `backHref`. */
   onBack?: () => void
@@ -40,12 +43,12 @@ export function StepLayout({
         {step !== undefined && (
           <>
             <div aria-hidden className="flex gap-1">
-              {Array.from({ length: TOTAL_STEPS }, (_, index) => (
+              {Array.from({ length: totalSteps }, (_, index) => (
                 <span key={index} className={cn("h-1 flex-1 rounded-full", index < step ? "bg-[#0062F5]" : "bg-slate-100")} />
               ))}
             </div>
             <p className="mt-2 text-sm uppercase text-slate-500">
-              Step {step} of {TOTAL_STEPS}
+              Step {step} of {totalSteps}
             </p>
           </>
         )}

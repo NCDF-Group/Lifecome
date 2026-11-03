@@ -131,11 +131,12 @@ export default function RegisterStep1Page() {
               />
               <span>
                 I agree to the{" "}
-                <Link href="#" className="text-[#0062F5] hover:underline">
+                {/* New tabs, so reading them doesn't lose what's been typed here */}
+                <Link href="/terms" target="_blank" rel="noopener" className="text-[#0062F5] hover:underline">
                   Terms of Use
                 </Link>{" "}
                 and{" "}
-                <Link href="#" className="text-[#0062F5] hover:underline">
+                <Link href="/privacy" target="_blank" rel="noopener" className="text-[#0062F5] hover:underline">
                   Privacy Notice
                 </Link>
                 .

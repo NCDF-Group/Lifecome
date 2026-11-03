@@ -26,6 +26,59 @@ html {
   }
 }
 
+/* ─── Accessibility preferences (Profile → Accessibility) ─────────────────── */
+
+/*
+ * Text size: rem-based sizes follow the root size, and the fixed pixel sizes are
+ * multiplied by the same scale so everything grows or shrinks together.
+ */
+html[data-text-size="small"] {
+  --text-scale: 0.9;
+  font-size: 90%;
+}
+html[data-text-size="large"] {
+  --text-scale: 1.125;
+  font-size: 112.5%;
+}
+
+html[data-text-size] .text-\[8px\] { font-size: calc(8px * var(--text-scale)); }
+html[data-text-size] .text-\[9px\] { font-size: calc(9px * var(--text-scale)); }
+html[data-text-size] .text-\[10px\] { font-size: calc(10px * var(--text-scale)); }
+html[data-text-size] .text-\[11px\] { font-size: calc(11px * var(--text-scale)); }
+html[data-text-size] .text-\[13px\] { font-size: calc(13px * var(--text-scale)); }
+html[data-text-size] .text-\[15px\] { font-size: calc(15px * var(--text-scale)); }
+html[data-text-size] .text-\[17px\] { font-size: calc(17px * var(--text-scale)); }
+html[data-text-size] .text-\[22px\] { font-size: calc(22px * var(--text-scale)); }
+html[data-text-size] .text-\[28px\] { font-size: calc(28px * var(--text-scale)); }
+html[data-text-size] .text-\[32px\] { font-size: calc(32px * var(--text-scale)); }
+
+@media (min-width: 640px) {
+  html[data-text-size] .sm\:text-\[13px\] { font-size: calc(13px * var(--text-scale)); }
+  html[data-text-size] .sm\:text-\[15px\] { font-size: calc(15px * var(--text-scale)); }
+  html[data-text-size] .sm\:text-\[17px\] { font-size: calc(17px * var(--text-scale)); }
+  html[data-text-size] .sm\:text-\[22px\] { font-size: calc(22px * var(--text-scale)); }
+  html[data-text-size] .sm\:text-\[28px\] { font-size: calc(28px * var(--text-scale)); }
+  html[data-text-size] .sm\:text-\[32px\] { font-size: calc(32px * var(--text-scale)); }
+  /* Where a pixel size steps up to a rem size, the rem size still wins at this width */
+  html[data-text-size] .sm\:text-sm { font-size: 0.875rem; }
+  html[data-text-size] .sm\:text-base { font-size: 1rem; }
+  html[data-text-size] .sm\:text-lg { font-size: 1.125rem; }
+}
+
+/* Reduce motion: the same effect as the system setting, for this app only */
+html[data-reduce-motion] {
+  scroll-behavior: auto;
+}
+
+html[data-reduce-motion] *,
+html[data-reduce-motion] *::before,
+html[data-reduce-motion] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
 /* Custom scrollbars */
 ::-webkit-scrollbar {
   width: 6px;

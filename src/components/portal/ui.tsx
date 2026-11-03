@@ -2,7 +2,7 @@
 
 import React, { useState } from "react"
 import Link from "next/link"
-import { AlertCircle, ChevronRight, RefreshCw, type LucideIcon } from "lucide-react"
+import { AlertCircle, ChevronRight, CircleCheckBig, RefreshCw, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { getInitials } from "@/lib/appointments"
 
@@ -37,7 +37,7 @@ export const ICON_BACKGROUNDS: Record<Tone, string> = {
   red: "bg-red-100/70",
 }
 
-const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0062F5] focus-visible:ring-offset-2"
+import { FOCUS_RING, PRIMARY_BUTTON } from "./styles"
 
 export function IconBadge({
   icon: Icon,
@@ -233,6 +233,69 @@ export function PageContainer({ children, className, wide = false }: { children:
   return <div className={cn("w-full space-y-6 sm:space-y-8", wide ? "max-w-[1200px]" : "max-w-[968px] mx-auto", className)}>{children}</div>
 }
 
+// ─── Settings ────────────────────────────────────────────────────────────────
+
+/** A labelled on/off switch with a short explanation, used on the settings pages. */
+export function ToggleRow({
+  id,
+  label,
+  description,
+  checked,
+  onChange,
+  disabled,
+}: {
+  id: string
+  label: string
+  description: string
+  checked: boolean
+  onChange: (checked: boolean) => void
+  disabled?: boolean
+}) {
+  return (
+    <div className="flex items-start justify-between gap-4 py-4">
+      <div className="min-w-0">
+        <label htmlFor={id} className="block text-[15px] sm:text-base font-semibold text-slate-900 cursor-pointer">
+          {label}
+        </label>
+        <p id={`${id}-description`} className="text-sm text-slate-500">
+          {description}
+        </p>
+      </div>
+      <button
+        id={id}
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-describedby={`${id}-description`}
+        disabled={disabled}
+        onClick={() => onChange(!checked)}
+        className={cn(
+          "relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed",
+          FOCUS_RING,
+          checked ? "bg-[#0062F5]" : "bg-slate-200"
+        )}
+      >
+        <span
+          aria-hidden
+          className={cn(
+            "absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform motion-reduce:transition-none",
+            checked && "translate-x-5"
+          )}
+        />
+      </button>
+    </div>
+  )
+}
+
+export function SavedNotice({ children }: { children: React.ReactNode }) {
+  return (
+    <div role="status" className="flex items-center gap-2.5 rounded-2xl border border-emerald-100 bg-emerald-50 p-4 text-sm text-emerald-800">
+      <CircleCheckBig className="w-5 h-5 text-emerald-600 shrink-0" aria-hidden />
+      {children}
+    </div>
+  )
+}
+
 // ─── People ──────────────────────────────────────────────────────────────────
 
 export function Avatar({
@@ -341,4 +404,4 @@ export function EmptyState({
   )
 }
 
-export { FOCUS_RING }
+export { FOCUS_RING, PRIMARY_BUTTON }

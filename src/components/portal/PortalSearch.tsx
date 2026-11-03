@@ -21,6 +21,8 @@ const PROFILE = ROUTES.PORTAL.PROFILE
 const ENTRIES: SearchEntry[] = [
   { label: "Book an appointment", description: "Online, clinic & menopause care", href: ROUTES.PORTAL.BOOK, keywords: "book appointment doctor gp consultation new visit clinic online video menopause general practitioner" },
   { label: "Care", description: "Professional care & support", href: `${ROUTES.PORTAL.SERVICES}/care`, keywords: "care home carer support assessment elderly" },
+  { label: "Request care", description: "Start a care request", href: ROUTES.PORTAL.CARE_REQUEST, keywords: "request care carer home support assessment start" },
+  { label: "My care request", description: "Track your assessment and next steps", href: ROUTES.PORTAL.MY_CARE_REQUEST, keywords: "care request track status assessment proposal coordinator" },
   { label: "Wellbeing", description: "Coaching, sessions & shop", href: ROUTES.PORTAL.WELLBEING, keywords: "wellbeing coaching mental health sessions shop" },
   { label: "Lifestyle coaching", description: "Build routines that fit your life", href: `${ROUTES.PORTAL.WELLBEING}/lifestyle-coaching`, keywords: "lifestyle coaching wellbeing routines goals habits" },
   { label: "Healthy eating support", description: "Practical education for everyday choices", href: `${ROUTES.PORTAL.WELLBEING}/healthy-eating`, keywords: "healthy eating food diet nutrition wellbeing" },
@@ -38,7 +40,13 @@ const ENTRIES: SearchEntry[] = [
   { label: "Privacy & permissions", description: "Control sharing and preferences", href: `${PROFILE}/privacy`, keywords: "privacy permissions consent sharing data" },
   { label: "Membership & benefits", description: "Membership, employer access and cover", href: `${PROFILE}/membership`, keywords: "membership benefits plan" },
   { label: "Employer access", description: "Activate a benefit from your employer", href: `${PROFILE}/membership/employer`, keywords: "employer work access code sponsor benefit" },
-  { label: "Need urgent help?", description: "Emergency guidance", href: ROUTES.PORTAL.URGENT_HELP, keywords: "urgent emergency help 999 112 ambulance" },
+  { label: "Help & support", description: "Common questions and support", href: ROUTES.PORTAL.HELP, keywords: "help support faq questions assistance" },
+  { label: "Contact support", description: "Send an account or service enquiry", href: ROUTES.PORTAL.CONTACT_SUPPORT, keywords: "contact support enquiry complaint feedback problem account" },
+  { label: "Insurance support", description: "Policy, cover and claims questions", href: ROUTES.PORTAL.INSURANCE_SUPPORT, keywords: "insurance support policy cover claim claims reference insurer enquiry" },
+  { label: "Accessibility", description: "Appearance, text size and motion", href: ROUTES.PORTAL.ACCESSIBILITY, keywords: "accessibility appearance dark mode light mode theme system text size smaller larger bigger font motion animation display" },
+  { label: "Privacy notice", description: "How we use your information", href: ROUTES.PRIVACY, keywords: "privacy notice data information gdpr rights" },
+  { label: "Terms of use", description: "The terms for using LifeCome Health", href: ROUTES.TERMS, keywords: "terms conditions use legal" },
+  { label: "Need urgent help?", description: "Emergency guidance", href: ROUTES.PORTAL.URGENT_HELP, keywords: "urgent emergency help 999 111 112 ambulance nhs samaritans crisis" },
 ]
 
 const MAX_RESULTS = 6

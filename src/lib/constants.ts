@@ -17,6 +17,8 @@ export const ROUTES = {
   WELLBEING: "/wellbeing",
   PROFESSIONAL_CARE: "/professional-care",
   INSURANCE: "/insurance",
+  TERMS: "/terms",
+  PRIVACY: "/privacy",
 
   // Auth
   AUTH: {
@@ -31,6 +33,12 @@ export const ROUTES = {
     DASHBOARD: "/portal/dashboard",
     SERVICES: "/portal/services",
     WELLBEING: "/portal/services/wellbeing",
+    CARE: "/portal/services/care",
+    CARE_REQUEST: "/portal/services/care/request",
+    CARE_REQUEST_SENT: "/portal/services/care/request/sent",
+    MY_CARE_REQUEST: "/portal/services/care/my-request",
+    CARE_ASSESSMENT: "/portal/services/care/my-request/assessment",
+    CARE_PROPOSAL: "/portal/services/care/my-request/proposal",
     APPOINTMENTS: "/portal/appointments",
     BOOK: "/portal/book",
     BOOK_ONLINE_GP: "/portal/book/online",
@@ -40,6 +48,11 @@ export const ROUTES = {
     RECORDS: "/portal/records",
     CARE_PLANS: "/portal/care-plans",
     PROFILE: "/portal/profile",
+    HELP: "/portal/profile/help",
+    CONTACT_SUPPORT: "/portal/profile/help/contact",
+    INSURANCE_SUPPORT: "/portal/profile/help/insurance",
+    SUPPORT_SENT: "/portal/profile/help/contact/sent",
+    ACCESSIBILITY: "/portal/profile/accessibility",
     CANCELLATION_TERMS: "/portal/cancellation-terms",
     URGENT_HELP: "/portal/urgent-help",
   },

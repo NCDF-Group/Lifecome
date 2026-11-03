@@ -1,0 +1,196 @@
+/*
+ * Dark appearance (Profile → Accessibility → Appearance).
+ *
+ * The screens are styled with fixed light colours, so rather than add a `dark:` variant to
+ * every component, this file remaps the colour utilities they use. It only applies inside
+ * a `.themed` container (the signed-in portal and the legal pages); the public site and the
+ * sign-in pages keep their light design. Already-dark areas such as the video call are left
+ * alone: dark slate backgrounds, pale slate text and white overlays are not remapped.
+ *
+ * When a new colour utility is used in the portal, add it here too.
+ */
+
+html[data-theme="dark"] .themed {
+  color-scheme: dark;
+  --dark-page: #0b1220;
+  --dark-surface: #111a2b;
+  --dark-surface-raised: #172234;
+  --dark-surface-muted: #1e2a3f;
+  --dark-border: #243149;
+  --dark-border-strong: #334360;
+  --dark-text: #f1f5f9;
+  --dark-text-soft: #cbd5e1;
+  --dark-text-muted: #9aa8bc;
+  --dark-text-faint: #7b8aa0;
+  --dark-blue: #6aa5ff;
+  --dark-blue-strong: #8dbbff;
+  --dark-blue-tint: rgba(59, 130, 246, 0.13);
+  --dark-blue-tint-strong: rgba(59, 130, 246, 0.22);
+  --dark-blue-border: rgba(96, 165, 250, 0.26);
+  --dark-green: #4ade9b;
+  --dark-green-soft: #86efac;
+  --dark-green-tint: rgba(16, 185, 129, 0.13);
+  --dark-green-tint-strong: rgba(16, 185, 129, 0.22);
+  --dark-green-border: rgba(52, 211, 153, 0.26);
+  --dark-red: #f87171;
+  --dark-red-soft: #fca5a5;
+  --dark-red-tint: rgba(239, 68, 68, 0.14);
+  --dark-red-border: rgba(248, 113, 113, 0.3);
+  background-color: var(--dark-page);
+  color: var(--dark-text);
+}
+
+/* The page behind the portal, its scrollbar and the focus-ring gap */
+html[data-theme="dark"]:has(.themed),
+html[data-theme="dark"] body:has(.themed) {
+  background-color: #0b1220;
+  color-scheme: dark;
+}
+html[data-theme="dark"]:has(.themed) ::-webkit-scrollbar-track { background: #0b1220; }
+html[data-theme="dark"]:has(.themed) ::-webkit-scrollbar-thumb { background: #334360; }
+html[data-theme="dark"] .themed * { --tw-ring-offset-color: #0b1220; }
+
+/* ─── Surfaces ─────────────────────────────────────────────────────────────── */
+
+html[data-theme="dark"] .themed .bg-white,
+html[data-theme="dark"] .themed .focus\:bg-white:focus { background-color: var(--dark-surface); }
+html[data-theme="dark"] .themed .bg-white\/95 { background-color: rgba(17, 26, 43, 0.95); }
+html[data-theme="dark"] .themed .bg-white\/80 { background-color: rgba(17, 26, 43, 0.8); }
+
+html[data-theme="dark"] .themed .bg-slate-50,
+html[data-theme="dark"] .themed .bg-slate-50\/60,
+html[data-theme="dark"] .themed .bg-\[\#F8FAFC\],
+html[data-theme="dark"] .themed .disabled\:bg-slate-50:disabled { background-color: var(--dark-surface-raised); }
+@media (min-width: 640px) {
+  html[data-theme="dark"] .themed .sm\:bg-slate-50 { background-color: var(--dark-surface-raised); }
+}
+html[data-theme="dark"] .themed .bg-slate-100 { background-color: var(--dark-surface-muted); }
+/* The "off" track of a switch */
+html[data-theme="dark"] .themed .bg-slate-200 { background-color: #3b4a63; }
+
+/* Blue tints */
+html[data-theme="dark"] .themed .bg-\[\#F0F6FF\],
+html[data-theme="dark"] .themed .bg-\[\#F0F9FF\],
+html[data-theme="dark"] .themed .bg-\[\#F0F9FF\]\/70,
+html[data-theme="dark"] .themed .bg-\[\#EAF2FF\],
+html[data-theme="dark"] .themed .bg-\[\#F3F7FC\],
+html[data-theme="dark"] .themed .bg-\[\#E9F0F8\],
+html[data-theme="dark"] .themed .bg-blue-50,
+html[data-theme="dark"] .themed .bg-blue-50\/40,
+html[data-theme="dark"] .themed .bg-blue-50\/50 { background-color: var(--dark-blue-tint); }
+html[data-theme="dark"] .themed .bg-\[\#DCE7F3\],
+html[data-theme="dark"] .themed .bg-blue-100,
+html[data-theme="dark"] .themed .bg-blue-100\/60,
+html[data-theme="dark"] .themed .bg-blue-100\/70,
+html[data-theme="dark"] .themed .bg-blue-100\/80,
+html[data-theme="dark"] .themed .bg-sky-100 { background-color: var(--dark-blue-tint-strong); }
+
+/* Green tints */
+html[data-theme="dark"] .themed .bg-\[\#F1F9F4\],
+html[data-theme="dark"] .themed .bg-\[\#F0FDF4\],
+html[data-theme="dark"] .themed .bg-\[\#F0FDF4\]\/60,
+html[data-theme="dark"] .themed .bg-\[\#E8F5EC\],
+html[data-theme="dark"] .themed .bg-emerald-50 { background-color: var(--dark-green-tint); }
+html[data-theme="dark"] .themed .bg-emerald-100,
+html[data-theme="dark"] .themed .bg-emerald-100\/70,
+html[data-theme="dark"] .themed .bg-emerald-100\/80 { background-color: var(--dark-green-tint-strong); }
+
+/* Amber tints (badges awaiting review) */
+html[data-theme="dark"] .themed .bg-amber-100 { background-color: rgba(245, 158, 11, 0.18); }
+html[data-theme="dark"] .themed .text-amber-800 { color: #fcd34d; }
+
+/* Red tints */
+html[data-theme="dark"] .themed .bg-\[\#FEF4F4\],
+html[data-theme="dark"] .themed .bg-red-50,
+html[data-theme="dark"] .themed .bg-red-50\/70,
+html[data-theme="dark"] .themed .bg-red-50\/80,
+html[data-theme="dark"] .themed .bg-red-100\/70 { background-color: var(--dark-red-tint); }
+
+/* ─── Borders and dividers ─────────────────────────────────────────────────── */
+
+html[data-theme="dark"] .themed .border-slate-100,
+html[data-theme="dark"] .themed .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: var(--dark-border); }
+@media (min-width: 640px) {
+  html[data-theme="dark"] .themed .sm\:border-slate-100 { border-color: var(--dark-border); }
+}
+html[data-theme="dark"] .themed .border-slate-200,
+html[data-theme="dark"] .themed .border-slate-200\/70,
+html[data-theme="dark"] .themed .border-slate-200\/80,
+html[data-theme="dark"] .themed .border-\[\#E3EAF5\] { border-color: var(--dark-border-strong); }
+html[data-theme="dark"] .themed .border-slate-300 { border-color: #45577a; }
+
+html[data-theme="dark"] .themed .border-\[\#DCE8FB\],
+html[data-theme="dark"] .themed .border-\[\#E0F2FE\],
+html[data-theme="dark"] .themed .border-blue-100,
+html[data-theme="dark"] .themed .border-blue-200,
+html[data-theme="dark"] .themed .divide-\[\#DCE8FB\] > :not([hidden]) ~ :not([hidden]) { border-color: var(--dark-blue-border); }
+html[data-theme="dark"] .themed .border-\[\#DDF2E4\],
+html[data-theme="dark"] .themed .border-\[\#DCFCE7\],
+html[data-theme="dark"] .themed .border-emerald-100,
+html[data-theme="dark"] .themed .border-emerald-200 { border-color: var(--dark-green-border); }
+html[data-theme="dark"] .themed .border-\[\#FBDADA\],
+html[data-theme="dark"] .themed .border-red-100,
+html[data-theme="dark"] .themed .border-red-200,
+html[data-theme="dark"] .themed .border-red-300 { border-color: var(--dark-red-border); }
+html[data-theme="dark"] .themed .border-white\/80 { border-color: var(--dark-border-strong); }
+
+/* Rings drawn as a gap around badges and photos match the surface */
+html[data-theme="dark"] .themed .ring-white,
+html[data-theme="dark"] .themed .ring-\[\#F3F7FC\] { --tw-ring-color: var(--dark-surface); }
+html[data-theme="dark"] .themed .ring-blue-100,
+html[data-theme="dark"] .themed .focus\:ring-blue-100:focus { --tw-ring-color: rgba(59, 130, 246, 0.35); }
+html[data-theme="dark"] .themed .focus\:ring-red-100:focus { --tw-ring-color: rgba(239, 68, 68, 0.35); }
+
+/* ─── Text ─────────────────────────────────────────────────────────────────── */
+
+html[data-theme="dark"] .themed .text-slate-900 { color: var(--dark-text); }
+html[data-theme="dark"] .themed .text-slate-800 { color: #e2e8f0; }
+html[data-theme="dark"] .themed .text-slate-700 { color: var(--dark-text-soft); }
+html[data-theme="dark"] .themed .text-slate-600 { color: #b2bfd0; }
+html[data-theme="dark"] .themed .text-slate-500 { color: var(--dark-text-muted); }
+html[data-theme="dark"] .themed .text-slate-400,
+html[data-theme="dark"] .themed .placeholder\:text-slate-400::placeholder,
+html[data-theme="dark"] .themed .placeholder\:text-slate-500::placeholder,
+html[data-theme="dark"] .themed .marker\:text-slate-400 ::marker,
+html[data-theme="dark"] .themed .disabled\:text-slate-400:disabled { color: var(--dark-text-faint); }
+
+html[data-theme="dark"] .themed .text-\[\#0062F5\],
+html[data-theme="dark"] .themed .text-\[\#0A7CC2\],
+html[data-theme="dark"] .themed .text-sky-600 { color: var(--dark-blue); }
+html[data-theme="dark"] .themed .text-\[\#0050C7\] { color: var(--dark-blue-strong); }
+html[data-theme="dark"] .themed .text-emerald-600,
+html[data-theme="dark"] .themed .text-emerald-700 { color: var(--dark-green); }
+html[data-theme="dark"] .themed .text-emerald-800 { color: var(--dark-green-soft); }
+html[data-theme="dark"] .themed .text-red-500,
+html[data-theme="dark"] .themed .text-red-600 { color: var(--dark-red); }
+html[data-theme="dark"] .themed .text-red-700 { color: var(--dark-red-soft); }
+
+/* ─── Hover states (listed after the base colours so they still win) ──────── */
+
+html[data-theme="dark"] .themed .hover\:bg-slate-50:hover,
+html[data-theme="dark"] .themed .hover\:bg-white\/70:hover { background-color: var(--dark-surface-raised); }
+html[data-theme="dark"] .themed .hover\:bg-slate-100:hover { background-color: var(--dark-surface-muted); }
+html[data-theme="dark"] .themed .hover\:bg-blue-50:hover,
+html[data-theme="dark"] .themed .hover\:bg-blue-50\/50:hover,
+html[data-theme="dark"] .themed .hover\:bg-blue-50\/60:hover,
+html[data-theme="dark"] .themed .hover\:bg-blue-100:hover,
+html[data-theme="dark"] .themed .hover\:bg-\[\#DCE7F3\]:hover { background-color: var(--dark-blue-tint-strong); }
+html[data-theme="dark"] .themed .hover\:bg-emerald-50:hover { background-color: var(--dark-green-tint-strong); }
+html[data-theme="dark"] .themed .hover\:bg-red-50:hover,
+html[data-theme="dark"] .themed .hover\:bg-red-50\/80:hover { background-color: var(--dark-red-tint); }
+
+html[data-theme="dark"] .themed .hover\:border-slate-200:hover,
+html[data-theme="dark"] .themed .hover\:border-slate-300:hover { border-color: #45577a; }
+html[data-theme="dark"] .themed .hover\:border-blue-200:hover { border-color: rgba(96, 165, 250, 0.45); }
+html[data-theme="dark"] .themed .hover\:border-emerald-200:hover { border-color: rgba(52, 211, 153, 0.45); }
+html[data-theme="dark"] .themed .hover\:border-red-200:hover { border-color: rgba(248, 113, 113, 0.5); }
+
+html[data-theme="dark"] .themed .hover\:text-slate-900:hover,
+html[data-theme="dark"] .themed .hover\:text-slate-800:hover,
+html[data-theme="dark"] .themed .hover\:text-slate-700:hover { color: #ffffff; }
+html[data-theme="dark"] .themed .hover\:text-\[\#0062F5\]:hover { color: var(--dark-blue); }
+html[data-theme="dark"] .themed .hover\:text-\[\#0050C7\]:hover { color: var(--dark-blue-strong); }
+html[data-theme="dark"] .themed .hover\:text-red-600:hover { color: var(--dark-red); }
+
+/* Switch knobs stay white on their track */
+html[data-theme="dark"] .themed [role="switch"] > .bg-white { background-color: #ffffff; }
