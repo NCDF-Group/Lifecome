@@ -11,6 +11,7 @@ import { patientService } from "@/services/patient.service"
 import { PENDING_SIGNUP_EMAIL_KEY } from "@/services/auth.service"
 import { useAuth } from "@/context/AuthContext"
 import { getApiErrorMessage } from "@/lib/api-client"
+import { UK_MOBILE_MESSAGE, toUkMobile } from "@/lib/phone"
 
 function OnboardingDetailsContent() {
   const router = useRouter()
@@ -24,6 +25,7 @@ function OnboardingDetailsContent() {
   const [phone, setPhone] = useState("")
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [phoneError, setPhoneError] = useState<string | null>(null)
 
   useEffect(() => {
     patientService.getMe().then(({ account, profile }) => {
@@ -48,6 +50,7 @@ function OnboardingDetailsContent() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setError(null)
+    setPhoneError(null)
     const date = new Date(Number(year), Number(month) - 1, Number(day))
     const isValidDate = date.getFullYear() === Number(year) && date.getMonth() === Number(month) - 1 && date.getDate() === Number(day)
     const today = new Date()
@@ -56,9 +59,16 @@ function OnboardingDetailsContent() {
       setError("Enter a valid date of birth.")
       return
     }
-    const phoneDigits = phone.replace(/\D/g, "")
-    if (phoneDigits.length < 7) {
-      setError("Enter a valid mobile number.")
+    // UK accounts need a UK mobile. A +234 number is only kept for accounts registered in Nigeria earlier.
+    const ukMobile = country === "GB" ? toUkMobile(phone) : null
+    if (country === "GB" && !ukMobile) {
+      setPhoneError(UK_MOBILE_MESSAGE)
+      document.getElementById("onboarding-phone")?.focus()
+      return
+    }
+    if (country === "NG" && phone.replace(/\D/g, "").length < 7) {
+      setPhoneError("Enter a valid mobile number.")
+      document.getElementById("onboarding-phone")?.focus()
       return
     }
     setIsLoading(true)
@@ -68,9 +78,7 @@ function OnboardingDetailsContent() {
         lastName,
         dateOfBirth: `${year.padStart(4, "0")}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`,
         country,
-        phoneNumber: phone.trim()
-          ? `${country === "NG" ? "+234" : "+44"}${phone.replace(/\D/g, "").replace(/^0/, "")}`
-          : null,
+        phoneNumber: ukMobile ?? `+234${phone.replace(/\D/g, "").replace(/^0/, "")}`,
       })
       await refreshUser()
       sessionStorage.removeItem(PENDING_SIGNUP_EMAIL_KEY)
@@ -200,7 +208,13 @@ function OnboardingDetailsContent() {
             <label className="block text-xs font-semibold text-slate-900 mb-1.5">
               Mobile number
             </label>
-            <div className="flex rounded-xl border border-slate-200 overflow-hidden focus-within:border-[#0062F5] focus-within:ring-1 focus-within:ring-[#0062F5]">
+            <div
+              className={`flex rounded-xl border overflow-hidden focus-within:ring-1 ${
+                phoneError
+                  ? "border-red-400 focus-within:border-red-500 focus-within:ring-red-400"
+                  : "border-slate-200 focus-within:border-[#0062F5] focus-within:ring-[#0062F5]"
+              }`}
+            >
                             <div className="relative flex shrink-0 items-center gap-2 border-r border-slate-200 bg-slate-50 px-3">
                 {country === "GB" ? (
                   <Image
@@ -227,19 +241,29 @@ function OnboardingDetailsContent() {
                 <ChevronDown className="pointer-events-none absolute right-2 h-3 w-3 text-slate-400" />
               </div>
               <input
+                id="onboarding-phone"
                 type="tel"
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                autoComplete="tel-national"
-                placeholder="Enter mobile number"
+                onChange={(e) => {
+                  setPhone(e.target.value)
+                  setPhoneError(null)
+                }}
+                autoComplete="tel"
+                inputMode="tel"
+                placeholder="07700 900123"
                 aria-label="Mobile number"
-                minLength={7}
-                maxLength={15}
-                pattern="[0-9 ()-]+"
+                aria-invalid={Boolean(phoneError)}
+                aria-describedby={phoneError ? "onboarding-phone-error" : undefined}
+                maxLength={20}
                 required
                 className="w-full px-4 py-3 bg-white text-slate-900 text-sm focus:outline-hidden"
               />
             </div>
+            {phoneError && (
+              <p id="onboarding-phone-error" className="mt-1.5 text-xs font-medium text-red-600">
+                {phoneError}
+              </p>
+            )}
           </div>
 
           <div className="flex items-center gap-2 text-xs text-slate-500 pt-1">

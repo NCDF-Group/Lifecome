@@ -8,7 +8,7 @@ import { EmptyState, PageContainer, PageHeader } from "@/components/portal/ui"
 import { formatLongDate, formatTime } from "@/lib/appointments"
 import { FORMAT_LABELS } from "@/lib/care"
 import { ROUTES } from "@/lib/constants"
-import { CareRequestFallback, coordinatorHref, useMyCareRequest } from "./shared"
+import { COORDINATOR_HREF, CareRequestFallback, useMyCareRequest } from "./shared"
 
 const TO_CONFIRM = "To be confirmed"
 
@@ -19,53 +19,59 @@ export function CareAssessment() {
   const request = resource.data
   if (!request) return <CareRequestFallback resource={resource} />
 
-  const { assessment } = request
+  const startsAt = request.scheduledAssessmentAt
+  const isDone = request.status === "completed"
+
   return (
     <PageContainer className="space-y-5">
       <PageHeader title="Your care assessment" description="A conversation about your needs and preferences." />
 
-      {assessment ? (
+      {startsAt ? (
         <>
           <SummaryList
             rows={[
-              { label: "Coordinator", value: assessment.coordinatorName ?? TO_CONFIRM },
-              { label: "Date", value: assessment.startsAt ? formatLongDate(assessment.startsAt) : TO_CONFIRM },
-              { label: "Time", value: assessment.startsAt ? `${formatTime(assessment.startsAt)} · UK time` : TO_CONFIRM },
-              { label: "Format", value: assessment.format ? FORMAT_LABELS[assessment.format] : TO_CONFIRM },
-              { label: "Contact", value: assessment.contactNumber ?? TO_CONFIRM },
+              { label: "Coordinator", value: request.coordinatorName ?? TO_CONFIRM },
+              { label: "Date", value: formatLongDate(startsAt) },
+              { label: "Time", value: `${formatTime(startsAt)} · UK time` },
+              { label: "Format", value: request.assessmentFormat ? FORMAT_LABELS[request.assessmentFormat] : TO_CONFIRM },
+              { label: "Contact", value: request.contactNumber ?? request.contactRoute ?? TO_CONFIRM },
             ]}
           />
-          <section aria-labelledby="assessment-prepare">
-            <h2 id="assessment-prepare" className="sr-only">
-              How to prepare
-            </h2>
-            <ul className="space-y-2.5">
-              {PREPARE.map((tip) => (
-                <li key={tip} className="flex items-center gap-2.5 text-sm sm:text-[15px] text-slate-600">
-                  <Check className="w-4 h-4 shrink-0 text-emerald-600" aria-hidden />
-                  {tip}
-                </li>
-              ))}
-            </ul>
-          </section>
+          {!isDone && (
+            <section aria-labelledby="assessment-prepare">
+              <h2 id="assessment-prepare" className="sr-only">
+                How to prepare
+              </h2>
+              <ul className="space-y-2.5">
+                {PREPARE.map((tip) => (
+                  <li key={tip} className="flex items-center gap-2.5 text-sm sm:text-[15px] text-slate-600">
+                    <Check className="w-4 h-4 shrink-0 text-emerald-600" aria-hidden />
+                    {tip}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </>
       ) : (
         <EmptyState
           icon={CalendarClock}
-          title="Your assessment hasn't been arranged yet"
-          description="Your coordinator will contact you to agree a time that suits you."
+          title={isDone ? "Your assessment is complete" : "Your assessment hasn't been arranged yet"}
+          description={
+            isDone
+              ? "Your coordinator will share your care proposal with you."
+              : (request.nextAction ?? "Your coordinator will contact you to agree a time that suits you.")
+          }
         />
       )}
 
       <div className="space-y-3">
-        <Link href={coordinatorHref(request)} className={actionButtonClass("primary", "justify-center")}>
-          {assessment ? "Discuss or change assessment" : "Message your coordinator"}
+        <Link href={COORDINATOR_HREF} className={actionButtonClass("primary", "justify-center")}>
+          {startsAt && !isDone ? "Discuss or change assessment" : "Message your coordinator"}
         </Link>
-        {request.proposal && (
-          <Link href={ROUTES.PORTAL.CARE_PROPOSAL} className={actionButtonClass("outline", "justify-center border-blue-200")}>
-            View care proposal
-          </Link>
-        )}
+        <Link href={ROUTES.PORTAL.CARE_PROPOSAL} className={actionButtonClass("outline", "justify-center border-blue-200")}>
+          Preview care proposal
+        </Link>
       </div>
     </PageContainer>
   )

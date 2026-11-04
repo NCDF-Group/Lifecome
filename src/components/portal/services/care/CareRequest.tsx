@@ -12,15 +12,20 @@ import {
   PREFERRED_TIMES,
   START_WINDOWS,
   SUPPORT_TYPES,
+  CARE_LIMITS,
+  CARE_SERVICES,
   daysLabel,
+  isSupportType,
   supportLabel,
   timeLabel,
+  type CareAssessmentRequestInput,
   type PreferredDays,
   type PreferredTime,
   type StartWindow,
   type SupportType,
 } from "@/lib/care"
 import { ROUTES } from "@/lib/constants"
+import { UK_PHONE, compactPhone } from "@/lib/phone"
 import { cn } from "@/lib/utils"
 import { careService } from "@/services/care.service"
 
@@ -29,20 +34,16 @@ const stepPath = (step: number) => `${REQUEST_PATH}?step=${step}`
 const TOTAL_STEPS = 4
 const CONTINUE_BUTTON = actionButtonClass("primary", "justify-center")
 const INVALID = "border-red-400 focus:border-red-500 focus:ring-red-100"
-const DETAILS_MAX_LENGTH = 1500
+const DETAILS_MAX_LENGTH = CARE_LIMITS.additionalNotes
 
 // Full UK postcode, e.g. "SW1A 1AA" or "M1 1AE"
 const UK_POSTCODE = /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i
-// UK phone number, written as 07700 900123 or +44 7700 900123
-const UK_PHONE = /^(?:\+44|0)\d{9,10}$/
 
 /** "sw1a1aa" → "SW1A 1AA" */
 function formatPostcode(value: string) {
   const compact = value.replace(/\s+/g, "").toUpperCase()
   return compact.length > 3 ? `${compact.slice(0, -3)} ${compact.slice(-3)}` : compact
 }
-
-const compactPhone = (value: string) => value.replace(/[\s()-]/g, "")
 
 type Recipient = "self" | "other"
 
@@ -129,6 +130,8 @@ interface StepProps {
   update: (changes: Partial<CareRequestForm>) => void
   goTo: (step: number) => void
   defaults: Defaults
+  /** Where step 1's Back goes: the care service the request was started from, or Care */
+  startHref: string
 }
 
 function FieldError({ id, message }: { id: string; message: string | null | undefined }) {
@@ -161,14 +164,14 @@ function useStepValidation(errors: Errors, onValid: () => void) {
   return { shown, attempt, fieldProps }
 }
 
-function WhoIsTheCareFor({ form, update, goTo, defaults }: StepProps) {
+function WhoIsTheCareFor({ form, update, goTo, defaults, startHref }: StepProps) {
   const { shown, attempt, fieldProps } = useStepValidation(getStepOneErrors(form, defaults), () => {
     update({ postcode: formatPostcode(form.postcode) })
     goTo(2)
   })
 
   return (
-    <StepLayout step={1} totalSteps={TOTAL_STEPS} backHref={ROUTES.PORTAL.CARE} title="Who is the care for?" description="Tell us who needs support.">
+    <StepLayout step={1} totalSteps={TOTAL_STEPS} backHref={startHref} title="Who is the care for?" description="Tell us who needs support.">
       <div role="radiogroup" aria-label="Who is the care for?" className="space-y-3">
         <RadioCard
           name="care-recipient"
@@ -198,7 +201,7 @@ function WhoIsTheCareFor({ form, update, goTo, defaults }: StepProps) {
           autoComplete={form.recipient === "self" ? "name" : "off"}
           value={recipientName(form, defaults)}
           onChange={(event) => update({ name: event.target.value })}
-          maxLength={120}
+          maxLength={CARE_LIMITS.recipientName}
           className={cn(FIELD, "min-h-[52px]", shown["care-name"] && INVALID)}
         />
       </div>
@@ -285,7 +288,7 @@ function WhatSupportIsNeeded({ form, update, goTo }: StepProps) {
           value={form.accessPreferences}
           onChange={(event) => update({ accessPreferences: event.target.value })}
           rows={4}
-          maxLength={DETAILS_MAX_LENGTH}
+          maxLength={CARE_LIMITS.accessibilityNeeds}
           placeholder="For example, please call before visiting, or a key safe is by the door"
           className={cn(FIELD, "py-3 resize-y min-h-[112px] placeholder:text-slate-400")}
         />
@@ -356,6 +359,24 @@ function WhenWouldSupportHelp({ form, update, goTo, defaults }: StepProps) {
   )
 }
 
+function toRequestBody(form: CareRequestForm, defaults: Defaults): CareAssessmentRequestInput {
+  return {
+    forWhom: form.recipient === "self" ? "myself" : "someone_else",
+    recipientName: recipientName(form, defaults).trim(),
+    authorityEstablished: form.recipient === "other" && form.permission,
+    postcode: formatPostcode(form.postcode),
+    supportRequested: [supportLabel(form.supportType)],
+    additionalNotes: form.supportDetails.trim(),
+    accessibilityNeeds: form.accessPreferences.trim() || undefined,
+    preferredDays: form.preferredDays,
+    preferredTime: form.preferredTime,
+    startWindow: form.startWindow,
+    preferredContactMethod: "phone",
+    contactNumber: compactPhone(contactNumber(form, defaults)),
+    contactConsent: form.contactConsent,
+  }
+}
+
 function ReviewCareRequest({ form, update, goTo, defaults }: StepProps) {
   const router = useRouter()
   const [showConsentError, setShowConsentError] = useState(false)
@@ -371,20 +392,7 @@ function ReviewCareRequest({ form, update, goTo, defaults }: StepProps) {
     setSendError(null)
     setIsSending(true)
     try {
-      const request = await careService.createRequest({
-        recipient: form.recipient,
-        recipientName: recipientName(form, defaults).trim(),
-        postcode: formatPostcode(form.postcode),
-        permissionToShare: form.recipient === "self" || form.permission,
-        supportType: form.supportType,
-        supportDetails: form.supportDetails.trim(),
-        accessPreferences: form.accessPreferences.trim() || undefined,
-        preferredDays: form.preferredDays,
-        preferredTime: form.preferredTime,
-        startWindow: form.startWindow,
-        contactNumber: compactPhone(contactNumber(form, defaults)),
-        contactConsent: form.contactConsent,
-      })
+      const request = await careService.createRequest(toRequestBody(form, defaults))
       router.replace(`${ROUTES.PORTAL.CARE_REQUEST_SENT}?id=${encodeURIComponent(request.id)}`)
     } catch (cause) {
       setSendError(getApiErrorMessage(cause, "We couldn't send your care request. Please try again."))
@@ -441,8 +449,18 @@ export function CareRequest() {
     ownName: user?.name && !user.name.includes("@") ? user.name : "",
     ownPhone: user?.phone ?? "",
   }
-  const requestedStep = Number(useSearchParams().get("step")) || 1
-  const [form, setForm] = useState(INITIAL_FORM)
+  const searchParams = useSearchParams()
+  const requestedStep = Number(searchParams.get("step")) || 1
+  // A request started from a care service page begins with that type of support chosen. Read once,
+  // because moving between steps replaces the address.
+  const [startedFrom] = useState(() => {
+    const type = searchParams.get("type")
+    return isSupportType(type) ? CARE_SERVICES.find((service) => service.supportType === type) ?? null : null
+  })
+  const [form, setForm] = useState(() =>
+    startedFrom ? { ...INITIAL_FORM, supportType: startedFrom.supportType } : INITIAL_FORM
+  )
+  const startHref = startedFrom ? `${ROUTES.PORTAL.CARE_SERVICES}/${startedFrom.slug}` : ROUTES.PORTAL.CARE
 
   const update = (changes: Partial<CareRequestForm>) => setForm((current) => ({ ...current, ...changes }))
   // Steps change in the browser so the answers stay in memory between them
@@ -459,5 +477,5 @@ export function CareRequest() {
   }, [requestedStep, step])
 
   const Step = STEPS[step - 1]
-  return <Step form={form} update={update} goTo={goTo} defaults={defaults} />
+  return <Step form={form} update={update} goTo={goTo} defaults={defaults} startHref={startHref} />
 }

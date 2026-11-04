@@ -21,6 +21,7 @@ const PROFILE = ROUTES.PORTAL.PROFILE
 const ENTRIES: SearchEntry[] = [
   { label: "Book an appointment", description: "Online, clinic & menopause care", href: ROUTES.PORTAL.BOOK, keywords: "book appointment doctor gp consultation new visit clinic online video menopause general practitioner" },
   { label: "Care", description: "Professional care & support", href: `${ROUTES.PORTAL.SERVICES}/care`, keywords: "care home carer support assessment elderly" },
+  { label: "Care services", description: "Personal care, help at home, companionship and respite", href: ROUTES.PORTAL.CARE_SERVICES, keywords: "care services personal care help at home companionship respite carer" },
   { label: "Request care", description: "Start a care request", href: ROUTES.PORTAL.CARE_REQUEST, keywords: "request care carer home support assessment start" },
   { label: "My care request", description: "Track your assessment and next steps", href: ROUTES.PORTAL.MY_CARE_REQUEST, keywords: "care request track status assessment proposal coordinator" },
   { label: "Wellbeing", description: "Coaching, sessions & shop", href: ROUTES.PORTAL.WELLBEING, keywords: "wellbeing coaching mental health sessions shop" },

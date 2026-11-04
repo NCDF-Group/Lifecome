@@ -10,21 +10,20 @@ import { ROUTES } from "@/lib/constants"
 import { cn } from "@/lib/utils"
 import { ServiceRow } from "../shared"
 
-const CARE = ROUTES.PORTAL.CARE
 
 const EXPLORE: ActionItem = {
   title: "Explore care services",
   description: "See the types of support available",
-  href: `${CARE}/services`,
+  href: ROUTES.PORTAL.CARE_SERVICES,
   icon: HeartPulse,
   tone: "blue",
 }
 
 const YOUR_CARE: ActionItem[] = [
   { title: "My care request", description: "Follow your assessment and next steps", href: ROUTES.PORTAL.MY_CARE_REQUEST, icon: Clock, tone: "blue" },
-  { title: "My care plan", description: "Agreed support and preferences", href: ROUTES.PORTAL.CARE_PLANS, icon: FileText, tone: "blue" },
-  { title: "Care visits", description: "Your upcoming visits and visit notes", href: ROUTES.PORTAL.APPOINTMENTS, icon: CalendarDays, tone: "blue" },
-  { title: "My care team", description: "The people supporting you", href: `${CARE}/team`, icon: Users, tone: "blue" },
+  { title: "My care plan", description: "Agreed support and preferences", href: ROUTES.PORTAL.CARE_PLAN, icon: FileText, tone: "blue" },
+  { title: "Care visits", description: "Your upcoming visits and visit notes", href: ROUTES.PORTAL.CARE_VISITS, icon: CalendarDays, tone: "blue" },
+  { title: "My care team", description: "The people supporting you", href: ROUTES.PORTAL.CARE_TEAM, icon: Users, tone: "blue" },
 ]
 
 export function CareHome() {

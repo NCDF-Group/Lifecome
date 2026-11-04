@@ -5,7 +5,7 @@ import Link from "next/link"
 import { ClipboardList } from "lucide-react"
 import { EmptyState, ErrorState, LoadingCards, PageContainer } from "@/components/portal/ui"
 import { useResource, type Resource } from "@/hooks/useResource"
-import { isOpen, type CareRequest } from "@/lib/care"
+import { isCurrentPlan, isOpen, type CareArrangement, type CareRequest, type CareVisit } from "@/lib/care"
 import { ROUTES } from "@/lib/constants"
 import { cn } from "@/lib/utils"
 import { careService } from "@/services/care.service"
@@ -20,11 +20,8 @@ export function useMyCareRequest(): Resource<CareRequest | null> {
   return { ...requests, data: requests.data ? current : null }
 }
 
-/** Opens the conversation with the coordinator, or starts one with the Care coordination team. */
-export const coordinatorHref = (request: CareRequest | null) =>
-  request?.messageThreadId
-    ? `${ROUTES.PORTAL.MESSAGES}/${encodeURIComponent(request.messageThreadId)}`
-    : `${ROUTES.PORTAL.NEW_MESSAGE}?team=care&topic=care_support`
+/** Starts a message to the Care coordination team */
+export const COORDINATOR_HREF = `${ROUTES.PORTAL.NEW_MESSAGE}?team=care&topic=care_support`
 
 export type ChipTone = "blue" | "amber" | "green" | "grey"
 
@@ -40,9 +37,10 @@ export function StatusChip({ tone, children }: { tone: ChipTone; children: React
 }
 
 export function requestTone(request: CareRequest): ChipTone {
-  if (!isOpen(request)) return "grey"
-  if (request.status === "proposal_ready") return "amber"
-  if (request.status === "agreed" || request.status === "active") return "green"
+  const arrangement = request.status === "completed" ? request.arrangement?.status : null
+  if (!isOpen(request) || arrangement === "completed" || arrangement === "paused") return "grey"
+  if (arrangement === "review_pending") return "amber"
+  if (arrangement === "active") return "green"
   return "blue"
 }
 
@@ -68,5 +66,36 @@ export function CareRequestFallback({ resource }: { resource: Resource<CareReque
         />
       )}
     </PageContainer>
+  )
+}
+
+export interface CareOverview {
+  /** The request behind the current care plan, otherwise the newest open request */
+  request: CareRequest | null
+  /** The active or paused arrangement, once a proposal has been accepted */
+  plan: CareArrangement | null
+  visits: CareVisit[]
+}
+
+const fetchOverview = async (): Promise<CareOverview> => {
+  const [requests, visits] = await Promise.all([careService.getMine(), careService.getVisits()])
+  const planRequest = requests.find((request) => isCurrentPlan(request.arrangement)) ?? null
+  return {
+    request: planRequest ?? requests.find(isOpen) ?? null,
+    plan: planRequest?.arrangement ?? null,
+    visits,
+  }
+}
+
+/** Everything the care plan, visits and team pages show */
+export const useCareOverview = () => useResource("overview", fetchOverview, "We couldn't load your care details.")
+
+/** Loading and error states for the care plan, visits and team pages */
+export function CareLoadState({ resource, label }: { resource: Resource<unknown>; label: string }) {
+  return (
+    <>
+      {resource.isLoading && <LoadingCards count={3} label={label} />}
+      {resource.error && <ErrorState message={resource.error} onRetry={resource.reload} />}
+    </>
   )
 }

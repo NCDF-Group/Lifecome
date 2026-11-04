@@ -37,12 +37,15 @@ const BACK_OVERRIDES: { pattern: RegExp; href: string }[] = [
 
 /** Pages below a top-level section get a Back link to their parent. */
 function getBackHref(pathname: string) {
-  // Booking and the care request have their own Back, which steps through them, and neither a finished booking nor a call has one
+  // Booking, the care request and the insurance enquiry have their own Back, which steps through them, and finished journeys and calls have none
   if (
     pathname === ROUTES.PORTAL.BOOK_ONLINE_GP ||
     pathname === ROUTES.PORTAL.CARE_REQUEST ||
     pathname === ROUTES.PORTAL.SUPPORT_SENT ||
     pathname === ROUTES.PORTAL.CARE_REQUEST_SENT ||
+    pathname === ROUTES.PORTAL.INSURANCE_ENQUIRY ||
+    pathname === ROUTES.PORTAL.INSURANCE_ENQUIRY_SENT ||
+    pathname === ROUTES.PORTAL.INSURANCE_LINKED ||
     /^\/portal\/appointments\/[^/]+\/(booked|consultation)$/.test(pathname)
   )
     return null

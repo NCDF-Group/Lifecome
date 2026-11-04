@@ -67,12 +67,14 @@ apiClient.interceptors.response.use(
       }
     }
 
+    const serverMessage = body?.error?.message || body?.message
+    // "Cannot POST /api/v1/…" means the API has no such route, which says nothing useful to a patient
+    const isMissingRoute = error.response?.status === 404 && /^Cannot [A-Z]+ \//.test(serverMessage ?? "")
+
     const formattedError: ApiError = {
-      message:
-        body?.error?.message ||
-        body?.message ||
-        error.message ||
-        "An unexpected healthcare service error occurred.",
+      message: isMissingRoute
+        ? "This part of the service isn't available yet. Please try again later."
+        : serverMessage || error.message || "An unexpected healthcare service error occurred.",
       status: error.response?.status,
       code: apiCode ?? error.code,
       errors: body?.errors,

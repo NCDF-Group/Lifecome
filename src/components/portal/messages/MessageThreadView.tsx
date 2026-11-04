@@ -160,7 +160,8 @@ export function MessageThreadView({ id }: { id: string }) {
         item={{
           title: "Related information",
           description: "View the next step in your care",
-          href: ROUTES.PORTAL.RECORDS,
+          // A care coordination conversation is about the care request, so its next step is there
+          href: thread?.serviceCategory === "care" ? ROUTES.PORTAL.MY_CARE_REQUEST : ROUTES.PORTAL.RECORDS,
           icon: FileText,
           tone: "blue",
         }}

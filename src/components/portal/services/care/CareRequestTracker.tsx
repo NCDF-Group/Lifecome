@@ -6,16 +6,16 @@ import { CalendarDays, FileText } from "lucide-react"
 import { actionButtonClass } from "@/components/portal/appointments/shared"
 import { PageContainer, PageHeader } from "@/components/portal/ui"
 import { formatLongDate, formatTime } from "@/lib/appointments"
-import { JOURNEY, STAGE_BADGES, currentStage, isOpen, type CareRequest } from "@/lib/care"
+import { JOURNEY, currentStage, isOpen, stageBadge, type CareRequest } from "@/lib/care"
 import { ROUTES } from "@/lib/constants"
 import { cn } from "@/lib/utils"
 import { ServiceRow } from "../shared"
-import { CareRequestFallback, StatusChip, coordinatorHref, requestTone, useMyCareRequest } from "./shared"
+import { COORDINATOR_HREF, CareRequestFallback, StatusChip, requestTone, useMyCareRequest } from "./shared"
 
 type StageState = "done" | "current" | "upcoming"
 
 function Journey({ request }: { request: CareRequest }) {
-  const stage = isOpen(request) ? currentStage(request.status) : -1
+  const stage = isOpen(request) ? currentStage(request) : -1
   return (
     <ol aria-label="Your care journey" className="space-y-0">
       {JOURNEY.map((item, index) => {
@@ -52,12 +52,12 @@ export function CareRequestTracker() {
   const request = resource.data
   if (!request) return <CareRequestFallback resource={resource} />
 
-  const { assessment, proposal } = request
+  const { arrangement, scheduledAssessmentAt } = request
   return (
     <PageContainer className="space-y-5">
       <PageHeader title="Your care request" description={`Reference ${request.reference}`} />
 
-      <StatusChip tone={requestTone(request)}>{STAGE_BADGES[request.status]}</StatusChip>
+      <StatusChip tone={requestTone(request)}>{stageBadge(request)}</StatusChip>
 
       <Journey request={request} />
 
@@ -66,9 +66,11 @@ export function CareRequestTracker() {
           size="lg"
           item={{
             title: "Assessment details",
-            description: assessment?.startsAt
-              ? `${formatLongDate(assessment.startsAt)} at ${formatTime(assessment.startsAt)}`
-              : "Your coordinator will arrange this with you",
+            description: scheduledAssessmentAt
+              ? `${formatLongDate(scheduledAssessmentAt)} at ${formatTime(scheduledAssessmentAt)}`
+              : request.status === "completed"
+                ? "Your assessment is complete"
+                : "Your coordinator will arrange this with you",
             href: ROUTES.PORTAL.CARE_ASSESSMENT,
             icon: CalendarDays,
             tone: "blue",
@@ -77,8 +79,12 @@ export function CareRequestTracker() {
         <ServiceRow
           size="lg"
           item={{
-            title: "Your care proposal",
-            description: proposal ? "Review the proposed support and costs" : "Shared with you after your assessment",
+            title: "Preview your care proposal",
+            description: !arrangement
+              ? "Shared with you after your assessment"
+              : arrangement.status === "review_pending"
+                ? "Review the proposed support and costs"
+                : "Your agreed support, schedule and costs",
             href: ROUTES.PORTAL.CARE_PROPOSAL,
             icon: FileText,
             tone: "blue",
@@ -86,7 +92,7 @@ export function CareRequestTracker() {
         />
       </div>
 
-      <Link href={coordinatorHref(request)} className={actionButtonClass("outline", "justify-center border-slate-300")}>
+      <Link href={COORDINATOR_HREF} className={actionButtonClass("outline", "justify-center border-slate-300")}>
         Message your coordinator
       </Link>
     </PageContainer>

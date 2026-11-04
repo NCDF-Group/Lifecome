@@ -15,6 +15,6 @@ export function getVisitTab(visit: Visit, now: number): VisitTab {
 
 export function getVisitHref(visit: Visit) {
   if (visit.service === "wellbeing") return wellbeingSessionPath(visit.id)
-  if (visit.service === "care") return `${ROUTES.PORTAL.SERVICES}/care`
+  if (visit.service === "care") return ROUTES.PORTAL.CARE_VISITS
   return `${ROUTES.PORTAL.APPOINTMENTS}/${encodeURIComponent(visit.id)}`
 }

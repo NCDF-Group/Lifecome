@@ -1,9 +1,6 @@
 import { unwrapList } from "./utils"
 
-// ─── Proposed care-request API ───────────────────────────────────────────────
-// The backend has no care endpoints yet. The screens are built against this contract
-// (see services/care.service.ts), and the responses are read defensively, so once the real
-// payloads are confirmed only this file and the service need tightening.
+// ─── Care request form options ───────────────────────────────────────────────
 
 export const SUPPORT_TYPES = [
   { value: "personal_care", label: "Personal care" },
@@ -50,52 +47,66 @@ export const supportLabel = (value: string | null) => labelFrom(SUPPORT_TYPES, v
 export const daysLabel = (value: string | null) => labelFrom(PREFERRED_DAYS, value)
 export const timeLabel = (value: string | null) => labelFrom(PREFERRED_TIMES, value)
 
-export interface CreateCareRequestInput {
-  recipient: "self" | "other"
-  recipientName: string
+export const startLabel = (value: string | null) => labelFrom(START_WINDOWS, value)
+
+// ─── Care API (Lifecome-Backend src/modules/care) ────────────────────────────
+
+/** Body of POST /care/assessment-requests (CareAssessmentRequestSchema in the backend) */
+export interface CareAssessmentRequestInput {
+  forWhom: "myself" | "someone_else"
+  recipientName?: string
+  authorityEstablished: boolean
   postcode: string
-  /** Required when the request is for someone else */
-  permissionToShare: boolean
-  supportType: SupportType
-  supportDetails: string
-  accessPreferences?: string
-  preferredDays: PreferredDays
-  preferredTime: PreferredTime
-  startWindow: StartWindow
-  contactNumber: string
+  supportRequested: string[]
+  preferredContactMethod: "phone" | "email" | "in_app"
+  preferredContactTimes?: string
+  accessibilityNeeds?: string
+  additionalNotes?: string
+  preferredDays?: PreferredDays
+  preferredTime?: PreferredTime
+  startWindow?: StartWindow
+  contactNumber?: string
   contactConsent: boolean
 }
 
-export type CareRequestStatus =
-  | "submitted"
-  | "assessment_scheduled"
-  | "assessment_completed"
-  | "proposal_ready"
-  | "agreed"
-  | "active"
-  | "closed"
-  | "cancelled"
+/** Field limits from the backend schema */
+export const CARE_LIMITS = { recipientName: 200, accessibilityNeeds: 1000, additionalNotes: 2000 } as const
 
 export type AssessmentFormat = "telephone" | "video" | "home_visit"
 
-export interface CareAssessment {
-  coordinatorName: string | null
-  startsAt: string | null
-  format: AssessmentFormat | null
-  contactNumber: string | null
+export const FORMAT_LABELS: Record<AssessmentFormat, string> = {
+  telephone: "Telephone assessment",
+  video: "Video assessment",
+  home_visit: "Home visit",
 }
 
-export type ProposalStatus = "for_review" | "accepted" | "change_requested"
+export type CareRequestStatus = "submitted" | "under_review" | "assessment_scheduled" | "completed" | "cancelled"
+export type ArrangementStatus = "active" | "review_pending" | "paused" | "completed" | "cancelled"
 
-export interface CareProposal {
-  status: ProposalStatus
-  serviceName: string | null
+/** An agreed or proposed support plan ("My care arrangements") */
+export interface CareArrangement {
+  id: string
+  requestId: string | null
+  planReference: string
+  provider: string | null
+  serviceType: string | null
+  schedule: string | null
+  charges: string | null
+  fundingBasis: string | null
+  careTeamContact: string | null
   visitsPerWeek: number | null
-  hoursPerVisit: number | null
-  hourlyRateMinor: number | null
-  weeklyTotalMinor: number | null
-  currency: string
-  proposedStartDate: string | null
+  visitDurationMinutes: number | null
+  hourlyRatePence: number | null
+  weeklyTotalPence: number | null
+  /** Weekdays visits happen, e.g. ["monday", "wednesday", "friday"] */
+  visitDays: string[]
+  /** UK time visits start, e.g. "09:00" */
+  visitStartTime: string | null
+  status: ArrangementStatus
+  startDate: string | null
+  reviewDate: string | null
+  acceptedAt: string | null
+  createdAt: string | null
 }
 
 export interface CareRequest {
@@ -105,50 +116,38 @@ export interface CareRequest {
   createdAt: string | null
   recipient: "self" | "other"
   recipientName: string | null
-  supportType: string | null
-  preferredDays: string | null
-  preferredTime: string | null
-  assessment: CareAssessment | null
-  proposal: CareProposal | null
-  /** The conversation with the coordinator, when the API links one */
-  messageThreadId: string | null
+  supportRequested: string[]
+  /** Only set once the assessment is confirmed */
+  scheduledAssessmentAt: string | null
+  coordinatorName: string | null
+  assessmentFormat: AssessmentFormat | null
+  /** The number the patient gave for the coordinator to call */
+  contactNumber: string | null
+  /** The access or communication preferences the patient gave ("What matters to you") */
+  accessibilityNeeds: string | null
+  responsibleTeam: string | null
+  nextAction: string | null
+  contactRoute: string | null
+  /** The support plan that came from this request, once the coordinator has drawn one up */
+  arrangement: CareArrangement | null
 }
 
 // ─── Status ──────────────────────────────────────────────────────────────────
 
 export const STATUS_LABELS: Record<CareRequestStatus, string> = {
   submitted: "Awaiting coordinator review",
+  under_review: "Being reviewed",
   assessment_scheduled: "Assessment booked",
-  assessment_completed: "Preparing your proposal",
-  proposal_ready: "Proposal ready to review",
-  agreed: "Care agreed",
-  active: "Care in progress",
-  closed: "Closed",
+  completed: "Assessment completed",
   cancelled: "Cancelled",
 }
 
-/** The short badge on the tracker, naming the stage the request is at */
-export const STAGE_BADGES: Record<CareRequestStatus, string> = {
-  submitted: "Assessment requested",
-  assessment_scheduled: "Assessment booked",
-  assessment_completed: "Proposal in progress",
-  proposal_ready: "Proposal ready",
-  agreed: "Care agreed",
-  active: "Care in progress",
-  closed: "Closed",
+export const ARRANGEMENT_STATUS_LABELS: Record<ArrangementStatus, string> = {
+  review_pending: "For review",
+  active: "Active",
+  paused: "Paused",
+  completed: "Ended",
   cancelled: "Cancelled",
-}
-
-export const PROPOSAL_STATUS_LABELS: Record<ProposalStatus, string> = {
-  for_review: "For review",
-  accepted: "Accepted",
-  change_requested: "Change requested",
-}
-
-export const FORMAT_LABELS: Record<AssessmentFormat, string> = {
-  telephone: "Telephone assessment",
-  video: "Video assessment",
-  home_visit: "Home visit",
 }
 
 export const JOURNEY = [
@@ -158,25 +157,37 @@ export const JOURNEY = [
   { title: "Care begins", description: "Visits start after arrangements are agreed." },
 ] as const
 
+export const isOpen = (request: CareRequest) => request.status !== "cancelled"
+
 /** Which journey stage is in progress; JOURNEY.length means every stage is complete. */
-export function currentStage(status: CareRequestStatus) {
-  switch (status) {
-    case "submitted":
-    case "assessment_scheduled":
-      return 1
-    case "assessment_completed":
-    case "proposal_ready":
-      return 2
-    case "agreed":
-      return 3
-    case "active":
-      return JOURNEY.length
-    default:
-      return 0
-  }
+export function currentStage(request: CareRequest) {
+  if (request.status !== "completed") return 1
+  const arrangement = request.arrangement
+  if (!arrangement || arrangement.status === "review_pending" || arrangement.status === "cancelled") return 2
+  return JOURNEY.length
 }
 
-export const isOpen = (request: CareRequest) => request.status !== "closed" && request.status !== "cancelled"
+/** The short badge on the tracker, naming where the request has got to */
+export function stageBadge(request: CareRequest) {
+  if (request.status === "cancelled") return "Cancelled"
+  if (request.status === "completed") {
+    switch (request.arrangement?.status) {
+      case "review_pending":
+        return "Proposal ready"
+      case "active":
+        return "Care in progress"
+      case "paused":
+        return "Care paused"
+      case "completed":
+        return "Care ended"
+      default:
+        return "Proposal in progress"
+    }
+  }
+  if (request.status === "assessment_scheduled") return "Assessment booked"
+  if (request.status === "under_review") return "Under review"
+  return "Assessment requested"
+}
 
 // ─── Response mapping ────────────────────────────────────────────────────────
 
@@ -186,80 +197,255 @@ const str = (source: Raw | null, ...keys: string[]) => {
   for (const key of keys) {
     const value = source?.[key]
     if (typeof value === "string" && value.trim()) return value
-    if (typeof value === "number") return String(value)
   }
   return null
 }
-const num = (source: Raw | null, ...keys: string[]) => {
-  for (const key of keys) {
-    const value = source?.[key]
-    if (typeof value === "number" && Number.isFinite(value)) return value
-  }
-  return null
+const num = (source: Raw | null, key: string) => {
+  const value = source?.[key]
+  return typeof value === "number" && Number.isFinite(value) ? value : null
+}
+const strings = (source: Raw | null, key: string) => {
+  const value = source?.[key]
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : []
 }
 const oneOf = <T extends string>(value: string | null, options: readonly T[]): T | null =>
   value && (options as readonly string[]).includes(value) ? (value as T) : null
 
-const STATUSES: CareRequestStatus[] = ["submitted", "assessment_scheduled", "assessment_completed", "proposal_ready", "agreed", "active", "closed", "cancelled"]
+const REQUEST_STATUSES = ["submitted", "under_review", "assessment_scheduled", "completed", "cancelled"] as const
+const ARRANGEMENT_STATUSES = ["active", "review_pending", "paused", "completed", "cancelled"] as const
 
-function toAssessment(raw: unknown): CareAssessment | null {
+export function toCareArrangement(raw: unknown): CareArrangement | null {
   const source = asObject(raw)
-  if (!source) return null
+  const id = str(source, "id")
+  if (!source || !id) return null
   return {
-    coordinatorName: str(source, "coordinatorName", "coordinator") ?? str(asObject(source.coordinator), "displayName", "name"),
-    startsAt: str(source, "startsAt", "scheduledStartsAt", "scheduledAt"),
-    format: oneOf(str(source, "format", "mode"), ["telephone", "video", "home_visit"] as const),
-    contactNumber: str(source, "contactNumber", "phoneNumber"),
-  }
-}
-
-function toProposal(raw: unknown): CareProposal | null {
-  const source = asObject(raw)
-  if (!source) return null
-  return {
-    status: oneOf(str(source, "status"), ["for_review", "accepted", "change_requested"] as const) ?? "for_review",
-    serviceName: str(source, "serviceName", "service"),
+    id,
+    requestId: str(source, "requestId"),
+    planReference: str(source, "planReference") ?? id,
+    provider: str(source, "namedProvider"),
+    serviceType: str(source, "serviceType"),
+    schedule: str(source, "scheduleDescription"),
+    charges: str(source, "chargesDescription"),
+    fundingBasis: str(source, "fundingBasis"),
+    careTeamContact: str(source, "careTeamContact"),
     visitsPerWeek: num(source, "visitsPerWeek"),
-    hoursPerVisit: num(source, "hoursPerVisit"),
-    hourlyRateMinor: num(source, "hourlyRateMinor"),
-    weeklyTotalMinor: num(source, "weeklyTotalMinor"),
-    currency: str(source, "currency") ?? "GBP",
-    proposedStartDate: str(source, "proposedStartDate", "startDate"),
+    visitDurationMinutes: num(source, "visitDurationMinutes"),
+    hourlyRatePence: num(source, "hourlyRatePence"),
+    weeklyTotalPence: num(source, "weeklyTotalPence"),
+    visitDays: strings(source, "visitDays"),
+    visitStartTime: str(source, "visitStartTime"),
+    status: oneOf(str(source, "status"), ARRANGEMENT_STATUSES) ?? "active",
+    startDate: str(source, "startDate"),
+    reviewDate: str(source, "reviewDate"),
+    acceptedAt: str(source, "acceptedAt"),
+    createdAt: str(source, "createdAt"),
   }
 }
 
 export function toCareRequest(raw: unknown): CareRequest | null {
-  const source = asObject(asObject(raw)?.careRequest) ?? asObject(raw)
-  const id = str(source, "id", "careRequestId")
+  const source = asObject(raw)
+  const id = str(source, "id")
   if (!source || !id) return null
+  const status = oneOf(str(source, "status"), REQUEST_STATUSES) ?? "submitted"
+  const support = Array.isArray(source.supportRequested) ? source.supportRequested : []
   return {
     id,
-    reference: str(source, "reference", "referenceNumber") ?? id,
-    status: oneOf(str(source, "status"), STATUSES) ?? "submitted",
-    createdAt: str(source, "createdAt", "submittedAt"),
-    recipient: str(source, "recipient") === "other" ? "other" : "self",
+    reference: str(source, "reference") ?? id,
+    status,
+    createdAt: str(source, "createdAt"),
+    recipient: str(source, "forWhom") === "someone_else" ? "other" : "self",
     recipientName: str(source, "recipientName"),
-    supportType: str(source, "supportType"),
-    preferredDays: str(source, "preferredDays"),
-    preferredTime: str(source, "preferredTime"),
-    assessment: toAssessment(source.assessment),
-    proposal: toProposal(source.proposal),
-    messageThreadId: str(source, "messageThreadId", "threadId"),
+    supportRequested: support.filter((item): item is string => typeof item === "string"),
+    // The list endpoint returns any provisional time too; only a confirmed one is shown
+    scheduledAssessmentAt:
+      status === "assessment_scheduled" || status === "completed" ? str(source, "scheduledAssessmentAt") : null,
+    coordinatorName: str(source, "coordinatorName"),
+    assessmentFormat: oneOf(str(source, "assessmentFormat"), ["telephone", "video", "home_visit"] as const),
+    contactNumber: str(source, "contactNumber"),
+    accessibilityNeeds: str(source, "accessibilityNeeds"),
+    responsibleTeam: str(source, "responsibleTeam"),
+    nextAction: str(source, "nextAction"),
+    contactRoute: str(source, "contactRoute"),
+    arrangement: null,
   }
 }
 
-export const toCareRequests = (data: unknown) =>
-  unwrapList(data, ["careRequests"])
-    .map(toCareRequest)
-    .filter((request): request is CareRequest => request !== null)
+const listOf = <T,>(data: unknown, map: (raw: unknown) => T | null) =>
+  unwrapList(data).map(map).filter((item): item is T => item !== null)
+
+const newestFirst = <T extends { createdAt: string | null }>(items: T[]) =>
+  [...items].sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""))
+
+/** Pairs each request with the support plan drawn up from it. */
+export function withArrangements(requestsData: unknown, arrangementsData: unknown): CareRequest[] {
+  const arrangements = newestFirst(listOf(arrangementsData, toCareArrangement))
+  return newestFirst(listOf(requestsData, toCareRequest)).map((request) => ({
+    ...request,
+    arrangement: arrangements.find((arrangement) => arrangement.requestId === request.id) ?? null,
+  }))
+}
 
 // ─── Formatting ──────────────────────────────────────────────────────────────
 
-export function formatMoney(minor: number | null, currency: string) {
-  if (minor == null) return null
-  return new Intl.NumberFormat("en-GB", { style: "currency", currency }).format(minor / 100)
-}
+export const formatPounds = (pence: number | null) =>
+  pence == null ? null : new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" }).format(pence / 100)
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`
+
+/** "3 visits per week" */
 export const formatVisits = (count: number | null) => (count == null ? null : `${plural(count, "visit")} per week`)
-export const formatHours = (hours: number | null) => (hours == null ? null : `${plural(hours, "hour")} per visit`)
+
+/** "2 hours per visit", "1 hour 30 minutes per visit" */
+export function formatVisitLength(minutes: number | null) {
+  if (minutes == null) return null
+  const hours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+  const parts = [hours ? plural(hours, "hour") : "", rest ? plural(rest, "minute") : ""].filter(Boolean)
+  return `${parts.join(" ")} per visit`
+}
+
+// ─── Care services ("Support for everyday life") ─────────────────────────────
+
+export interface CareServiceInfo {
+  slug: string
+  /** The support type it starts a care request with */
+  supportType: SupportType
+  title: string
+  summary: string
+  description: string
+  steps: readonly string[]
+  /** "Request personal care" */
+  requestLabel: string
+}
+
+export const CARE_SERVICES: readonly CareServiceInfo[] = [
+  {
+    slug: "personal-care",
+    supportType: "personal_care",
+    title: "Personal care",
+    summary: "Support with daily personal routines",
+    description: "Support with daily personal routines, delivered with dignity and respect.",
+    steps: ["Discuss your preferences and routines", "Agree the right level of support", "Review the plan with your coordinator"],
+    requestLabel: "Request personal care",
+  },
+  {
+    slug: "help-at-home",
+    supportType: "help_at_home",
+    title: "Help at home",
+    summary: "Practical support in the home",
+    description: "Practical support to help everyday life feel more manageable.",
+    steps: ["Discuss tasks and routines", "Agree a schedule around your needs", "Record preferences in your care plan"],
+    requestLabel: "Request help at home",
+  },
+  {
+    slug: "companionship",
+    supportType: "companionship",
+    title: "Companionship",
+    summary: "Social connection and everyday company",
+    description: "Time, conversation and support for the everyday activities that matter to you.",
+    steps: ["Discuss interests and preferences", "Plan suitable activities together", "Agree visit times and continuity"],
+    requestLabel: "Request companionship",
+  },
+  {
+    slug: "respite-support",
+    supportType: "respite",
+    title: "Respite support",
+    summary: "Planned support for family carers",
+    description: "Planned support while a family carer takes time away from their usual caring role.",
+    steps: ["Understand existing care arrangements", "Agree the period and type of support", "Plan a clear handover"],
+    requestLabel: "Request respite support",
+  },
+]
+
+export const findCareService = (slug: string) => CARE_SERVICES.find((service) => service.slug === slug) ?? null
+
+export const isSupportType = (value: string | null): value is SupportType =>
+  SUPPORT_TYPES.some((option) => option.value === value)
+
+// ─── Care plan, visits and team ──────────────────────────────────────────────
+
+export type CareVisitStatus = "scheduled" | "in_progress" | "completed" | "cancelled" | "missed"
+
+export interface CareVisit {
+  id: string
+  arrangementId: string | null
+  careWorkerName: string | null
+  serviceType: string | null
+  startsAt: string
+  durationMinutes: number
+  status: CareVisitStatus
+  notes: string | null
+}
+
+const VISIT_STATUSES = ["scheduled", "in_progress", "completed", "cancelled", "missed"] as const
+
+export function toCareVisit(raw: unknown): CareVisit | null {
+  const source = asObject(raw)
+  const id = str(source, "id")
+  const startsAt = str(source, "scheduledStartsAt")
+  if (!source || !id || !startsAt) return null
+  return {
+    id,
+    arrangementId: str(source, "arrangementId"),
+    careWorkerName: str(source, "careWorkerName"),
+    serviceType: str(source, "serviceType"),
+    startsAt,
+    durationMinutes: num(source, "durationMinutes") ?? 60,
+    status: oneOf(str(source, "status"), VISIT_STATUSES) ?? "scheduled",
+    notes: str(source, "notes"),
+  }
+}
+
+export const toCareVisits = (data: unknown) => listOf(data, toCareVisit)
+
+/** Arrangements that make up a current care plan; a proposal still for review is not a plan yet */
+export const isCurrentPlan = (arrangement: CareArrangement | null) =>
+  arrangement?.status === "active" || arrangement?.status === "paused"
+
+const WEEKDAY_LABELS: Record<string, string> = {
+  monday: "Monday",
+  tuesday: "Tuesday",
+  wednesday: "Wednesday",
+  thursday: "Thursday",
+  friday: "Friday",
+  saturday: "Saturday",
+  sunday: "Sunday",
+}
+
+/** ["monday", "wednesday", "friday"] → "Monday, Wednesday and Friday" */
+export function formatVisitDays(days: string[]) {
+  const labels = days.map((day) => WEEKDAY_LABELS[day]).filter(Boolean)
+  if (labels.length === 0) return null
+  if (labels.length === 7) return "Every day"
+  return labels.length === 1 ? labels[0] : `${labels.slice(0, -1).join(", ")} and ${labels[labels.length - 1]}`
+}
+
+const pad = (value: number) => String(value).padStart(2, "0")
+
+/** "09:00" for 120 minutes → "09:00–11:00" */
+export function formatPlanTime(start: string | null, minutes: number | null) {
+  const match = start?.match(/^(\d{2}):(\d{2})$/)
+  if (!match) return null
+  if (minutes == null) return start
+  const end = (Number(match[1]) * 60 + Number(match[2]) + minutes) % (24 * 60)
+  return `${start}–${pad(Math.floor(end / 60))}:${pad(end % 60)}`
+}
+
+const ukTime = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" })
+const ukVisitDay = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/London" })
+
+/** "Monday 26 October" */
+export const formatVisitDay = (iso: string) => ukVisitDay.format(new Date(iso))
+
+/** "09:00–11:00", in UK time */
+export function formatVisitTimes(visit: Pick<CareVisit, "startsAt" | "durationMinutes">) {
+  const start = new Date(visit.startsAt)
+  const end = new Date(start.getTime() + visit.durationMinutes * 60_000)
+  return `${ukTime.format(start)}–${ukTime.format(end)}`
+}
+
+/** "Taylor Brooks" → "TB" */
+export function initials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  return (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : (parts[0] ?? "").slice(0, 2)).toUpperCase()
+}
