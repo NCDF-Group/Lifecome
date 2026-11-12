@@ -1,7 +1,7 @@
 "use client"
 
 import React from "react"
-import { ChevronDown, CircleAlert, MessageSquareText, ShieldCheck } from "lucide-react"
+import { ChevronDown, CircleAlert, Hospital, MessageSquareText /* , ShieldCheck */ } from "lucide-react" // INSURANCE PAUSED: ShieldCheck is only used by Insurance support
 import { ActionRow, PageContainer, PageHeader, type ActionItem } from "@/components/portal/ui"
 import { ROUTES } from "@/lib/constants"
 
@@ -16,10 +16,15 @@ const FAQS: { question: string; answer: string }[] = [
     answer: "Open Health records from Home. Your records, care plans and documents shared by your care team are kept there.",
   },
   {
-    question: "Can I use insurance for every service?",
-    answer:
-      "Cover depends on your policy and the service you choose. Check Membership & benefits in your profile, or contact Insurance support before you book.",
+    question: "Where can I see my tests and results?",
+    answer: "Open Tests & Health Checks from Home, then My tests & results to track your samples and see your next steps.",
   },
+  // INSURANCE PAUSED: the tests question has taken its place. Uncomment to bring it back
+  // {
+  //   question: "Can I use insurance for every service?",
+  //   answer:
+  //     "Cover depends on your policy and the service you choose. Check Membership & benefits in your profile, or contact Insurance support before you book.",
+  // },
   {
     question: "Where are my shop orders?",
     answer: "Open Wellbeing, then Wellbeing Shop and My orders to see your orders and their delivery status.",
@@ -32,7 +37,9 @@ const FAQS: { question: string; answer: string }[] = [
 
 const SUPPORT_OPTIONS: ActionItem[] = [
   { title: "Contact support", description: "Send a service or account enquiry", href: ROUTES.PORTAL.CONTACT_SUPPORT, icon: MessageSquareText, tone: "blue" },
-  { title: "Insurance support", description: "Policy, cover and claims questions", href: ROUTES.PORTAL.INSURANCE_SUPPORT, icon: ShieldCheck, tone: "blue" },
+  { title: "Tests & results support", description: "Questions about a check, a sample or your results", href: `${ROUTES.PORTAL.NEW_MESSAGE}?team=gp&topic=clinical_query`, icon: Hospital, tone: "blue" },
+  // INSURANCE PAUSED: Tests & results support has taken its place. Uncomment to bring it back
+  // { title: "Insurance support", description: "Policy, cover and claims questions", href: ROUTES.PORTAL.INSURANCE_SUPPORT, icon: ShieldCheck, tone: "blue" },
   { title: "Urgent help", description: "What to do when you need urgent assistance", href: ROUTES.PORTAL.URGENT_HELP, icon: CircleAlert, tone: "blue" },
 ]
 

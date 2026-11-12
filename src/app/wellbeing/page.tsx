@@ -18,9 +18,12 @@ import {
   Info,
   CheckCircle2,
   Heart,
+  Weight,
 } from "lucide-react"
 import { Navbar } from "@/components/layout/Navbar"
 import { Footer } from "@/components/layout/Footer"
+import { ROUTES } from "@/lib/constants"
+import { SUPPLEMENT_JARS } from "@/lib/shop"
 import { BrandLogo } from "@/components/common/BrandLogo"
 
 export default function WellbeingPage() {
@@ -116,7 +119,7 @@ export default function WellbeingPage() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               {/* Lifestyle coaching */}
               <div className="bg-white border border-slate-100 rounded-2xl p-6 flex flex-col justify-between shadow-2xs hover:shadow-md transition-shadow">
                 <div>
@@ -126,6 +129,26 @@ export default function WellbeingPage() {
                   <h3 className="text-base font-bold text-slate-900">Lifestyle coaching</h3>
                   <p className="text-xs text-slate-500 mt-1 leading-relaxed">
                     Build realistic routines.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="mt-6 inline-flex items-center gap-1 text-xs font-semibold text-[#0062F5] hover:underline"
+                >
+                  <span>Explore support</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              {/* Weight loss */}
+              <div className="bg-white border border-slate-100 rounded-2xl p-6 flex flex-col justify-between shadow-2xs hover:shadow-md transition-shadow">
+                <div>
+                  <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center mb-4">
+                    <Weight className="w-5 h-5" />
+                  </div>
+                  <h3 className="text-base font-bold text-slate-900">Weight loss</h3>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                    Steady, sustainable support.
                   </p>
                 </div>
                 <button
@@ -336,31 +359,33 @@ export default function WellbeingPage() {
                 Wellbeing Shop
               </h2>
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                Explore products for your everyday routine.
+                Explore products for your everyday routine, including our Vitamin D3 and Magnesium food supplements.
               </p>
               <div className="pt-2">
-                <button
-                  type="button"
+                <Link
+                  href={ROUTES.PORTAL.SHOP}
                   className="bg-[#0062F5] hover:bg-[#0052cc] text-white font-medium px-6 py-3 rounded-[4px] inline-flex items-center gap-2 transition-colors shadow-xs"
                 >
                   <ShoppingBag className="w-4 h-4" />
                   <span>Explore the shop</span>
                   <ChevronRight className="w-4 h-4" />
-                </button>
+                </Link>
               </div>
               <p className="text-[11px] text-slate-400 pt-2">
                 Food supplements are not a substitute for a varied diet.
               </p>
             </div>
 
-            <div className="lg:col-span-6 relative h-64 sm:h-80 w-full">
-              <Image
-                src="/images/landing/herbal-supplements.webp"
-                alt="Herbal supplement bottles and a mortar with herbs"
-                fill
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover object-center"
-              />
+            <div className="lg:col-span-6 h-full min-h-64 sm:min-h-80 w-full bg-gradient-to-br from-[#EAF2FE] to-[#EAF6EE] flex items-center justify-center gap-4 sm:gap-10 px-6 py-8">
+              {SUPPLEMENT_JARS.map((jar) => (
+                <figure key={jar.name} className="flex flex-col items-center text-center">
+                  <Image src={jar.src} alt={`${jar.name} jar, ${jar.packSize}`} width={132} height={172} className="w-28 sm:w-40 h-auto" />
+                  <figcaption className="-mt-2">
+                    <span className="block text-sm font-bold text-slate-900">{jar.name}</span>
+                    <span className="block text-xs text-slate-500">{jar.packSize}</span>
+                  </figcaption>
+                </figure>
+              ))}
             </div>
           </div>
         </section>

@@ -8,7 +8,8 @@ import { getInitials } from "@/lib/appointments"
 
 // ─── Tones ───────────────────────────────────────────────────────────────────
 
-export type Tone = "green" | "blue" | "red"
+/** Teal sits between the brand's blue and green, for services that need their own colour */
+export type Tone = "green" | "blue" | "red" | "teal"
 
 export const TONES: Record<Tone, { card: string; hover: string; icon: string; chevron: string }> = {
   green: {
@@ -29,12 +30,19 @@ export const TONES: Record<Tone, { card: string; hover: string; icon: string; ch
     icon: "text-red-600",
     chevron: "text-red-500",
   },
+  teal: {
+    card: "bg-[#EFFAF8] border-[#CDEEE8]",
+    hover: "hover:border-teal-200",
+    icon: "text-teal-600",
+    chevron: "text-teal-600",
+  },
 }
 
 export const ICON_BACKGROUNDS: Record<Tone, string> = {
   green: "bg-emerald-100/70",
   blue: "bg-blue-100/70",
   red: "bg-red-100/70",
+  teal: "bg-teal-100/70",
 }
 
 import { FOCUS_RING, PRIMARY_BUTTON } from "./styles"
@@ -402,6 +410,19 @@ export function EmptyState({
       {action && <div className="mt-5">{action}</div>}
     </div>
   )
+}
+
+export type ChipTone = "blue" | "amber" | "green" | "grey"
+
+const CHIP_TONES: Record<ChipTone, string> = {
+  blue: "bg-blue-100 text-[#0062F5]",
+  amber: "bg-amber-100 text-amber-800",
+  green: "bg-emerald-100 text-emerald-800",
+  grey: "bg-slate-100 text-slate-600",
+}
+
+export function StatusChip({ tone, children }: { tone: ChipTone; children: React.ReactNode }) {
+  return <span className={cn("inline-flex rounded-md px-2 py-1 text-xs font-semibold", CHIP_TONES[tone])}>{children}</span>
 }
 
 export { FOCUS_RING, PRIMARY_BUTTON }

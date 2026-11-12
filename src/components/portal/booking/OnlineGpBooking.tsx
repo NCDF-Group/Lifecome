@@ -337,11 +337,13 @@ function ReviewAppointment({ form, update, goTo, service }: StepProps & { servic
       <button type="button" onClick={() => goTo(PAYMENT_STEP)} disabled={!form.termsAgreed || !service} className={CONTINUE_BUTTON}>
         Continue
       </button>
+      {/* INSURANCE PAUSED: uncomment to bring it back
       <div className="text-center">
         <Link href={`${ROUTES.PORTAL.PROFILE}/membership/insurance`} className={TEXT_LINK}>
           Check insurance cover
         </Link>
       </div>
+      */}
     </StepLayout>
   )
 }

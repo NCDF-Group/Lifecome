@@ -7,11 +7,11 @@ import { Notice, TeamIcon } from "@/components/portal/messages/shared"
 import { ErrorState, FOCUS_RING, LoadingCards, PageContainer, PageHeader } from "@/components/portal/ui"
 import { useMessageThreads } from "@/hooks/useMessages"
 import { ROUTES } from "@/lib/constants"
-import { TEAMS, TOPIC_LABELS, formatThreadActivity, getTeamForCategory, type MessageTeam } from "@/lib/messaging"
+import { OPEN_TEAMS, TOPIC_LABELS, formatThreadActivity, getTeamForCategory, type MessageTeam } from "@/lib/messaging"
 import { cn } from "@/lib/utils"
 
 // Teams offered as conversation starters before the patient has any threads
-const STARTER_TEAMS = TEAMS.filter((team) => team.id !== "support")
+const STARTER_TEAMS = OPEN_TEAMS.filter((team) => team.id !== "support")
 
 function InboxRow({
   href,

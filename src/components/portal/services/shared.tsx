@@ -2,7 +2,7 @@
 
 import React from "react"
 import Link from "next/link"
-import { ChevronRight, type LucideIcon } from "lucide-react"
+import { Check, ChevronRight, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { FOCUS_RING, ICON_BACKGROUNDS, IconBadge, TONES, type ActionItem, type Tone } from "../ui"
 
@@ -71,6 +71,20 @@ export function ServiceTile({ item }: { item: ActionItem }) {
 }
 
 /** Tinted strip with a round icon: a session fact when it has a `label`, otherwise a note with an optional `title`. */
+/** What a service involves, as a ticked list. Information only, so nothing in it links anywhere. */
+export function ServiceChecklist({ items, label = "What this involves" }: { items: readonly string[]; label?: string }) {
+  return (
+    <ul aria-label={label} className="space-y-3">
+      {items.map((item) => (
+        <li key={item} className="flex items-start gap-3 text-[15px] text-slate-600 leading-snug">
+          <Check className="w-[18px] h-[18px] mt-px shrink-0 text-emerald-600" aria-hidden />
+          {item}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 export function ServiceInfo({
   icon,
   tone,

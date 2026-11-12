@@ -9,7 +9,8 @@ import {
   Monitor,
   Moon,
   Users,
-  Shield,
+  // Shield, // INSURANCE PAUSED: only used by the Insurance card
+  Hospital,
   Building2,
   Sparkles,
   Calendar,
@@ -41,9 +42,14 @@ export default function HomePage() {
       a: "A care assessment begins with a friendly consultation to understand your routine, personal priorities, and support requirements. Our team then prepares a bespoke care proposal tailored to your daily life.",
     },
     {
-      q: "How can I explore insurance?",
-      a: "Our insurance guidance helps you understand private health cover, care-related policies, and protection plans. You can review available products and connect with authorised providers seamlessly.",
+      q: "How do tests and health checks work?",
+      a: "Choose a check in your LifeCome account. A clinician-led assessment decides which tests are appropriate, and you get guidance on what to do next once your results are back.",
     },
+    // INSURANCE PAUSED: the tests question has taken its place. Uncomment to bring it back
+    // {
+    //   q: "How can I explore insurance?",
+    //   a: "Our insurance guidance helps you understand private health cover, care-related policies, and protection plans. You can review available products and connect with authorised providers seamlessly.",
+    // },
   ]
 
   return (
@@ -64,7 +70,8 @@ export default function HomePage() {
                 Your care. One place.
               </h1>
               <p className="text-base sm:text-lg text-slate-600 max-w-lg leading-relaxed">
-                GP appointments, everyday wellbeing, professional care and insurance support — connected around you.
+                {/* INSURANCE PAUSED: was "GP appointments, everyday wellbeing, professional care and insurance support — connected around you." */}
+                GP appointments, everyday wellbeing, professional care and health checks — connected around you.
               </p>
 
               <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -173,7 +180,27 @@ export default function HomePage() {
               </Link>
             </div>
 
-            {/* Insurance */}
+            {/* Tests & Health Checks, in the Insurance card's place */}
+            <div className="bg-white border border-slate-200/90 rounded-2xl p-6 hover:shadow-md transition-shadow flex flex-col justify-between">
+              <div>
+                <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4">
+                  <Hospital className="w-5 h-5" />
+                </div>
+                <h3 className="text-base font-bold text-slate-900">Tests & Health Checks</h3>
+                <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                  Checks, laboratory tests and sexual health.
+                </p>
+              </div>
+              <Link
+                href="/tests-health-checks"
+                className="mt-6 inline-flex items-center gap-1 text-xs font-semibold text-[#0062F5] hover:underline"
+              >
+                <span>Find out more</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            {/* INSURANCE PAUSED: uncomment (and the Shield import) to bring it back
             <div className="bg-white border border-slate-200/90 rounded-2xl p-6 hover:shadow-md transition-shadow flex flex-col justify-between">
               <div>
                 <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4">
@@ -192,6 +219,7 @@ export default function HomePage() {
                 <ChevronRight className="w-3.5 h-3.5" />
               </Link>
             </div>
+            */}
           </div>
         </section>
 

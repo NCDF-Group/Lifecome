@@ -13,7 +13,8 @@ const PLAN_DETAILS = [
   { label: "Status", value: "Not yet available" },
   { label: "Online GP", value: "Included appointments, where available" },
   { label: "Wellbeing", value: "Member resources" },
-  { label: "Care & insurance", value: "Separate service arrangements" },
+  // INSURANCE PAUSED: the label was "Care & insurance"
+  { label: "Professional care", value: "Separate service arrangements" },
   { label: "Price", value: "Shown before you join" },
 ]
 

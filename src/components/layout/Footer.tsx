@@ -21,9 +21,14 @@ export function Footer() {
             <Link href="/professional-care" className="hover:text-[#0062F5] transition-colors">
               Professional Care
             </Link>
+            <Link href="/tests-health-checks" className="hover:text-[#0062F5] transition-colors">
+              Tests & Health Checks
+            </Link>
+            {/* INSURANCE PAUSED: Tests & Health Checks has taken its place. Uncomment to bring it back
             <Link href="/insurance" className="hover:text-[#0062F5] transition-colors">
               Insurance
             </Link>
+            */}
             <span className="text-slate-300 hidden sm:inline">|</span>
             <Link href="#" className="hover:text-[#0062F5] transition-colors">
               Contact

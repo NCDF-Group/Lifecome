@@ -26,8 +26,21 @@ const LANDING_PATHS = [
   "/clinic-appointments",
   "/wellbeing",
   "/professional-care",
-  "/insurance",
+  "/tests-health-checks",
+  // "/insurance", // INSURANCE PAUSED: listed in PAUSED_PATHS below instead. Uncomment to bring it back.
 ]
+
+// INSURANCE PAUSED: insurance isn't offered for now. Its pages and code are kept, but these addresses
+// show "page not found" until it returns. Remove an entry here (and uncomment the links marked
+// INSURANCE PAUSED across the app) to bring a page back.
+const PAUSED_PATHS = [
+  "/insurance",
+  "/portal/services/insurance",
+  "/portal/profile/help/insurance",
+  "/portal/profile/membership/insurance",
+]
+// An address no page uses, so Next.js serves its "not found" page with a 404
+const NOT_FOUND_PATH = "/__paused"
 
 const matchesPath = (pathname: string, path: string) =>
   pathname === path || pathname.startsWith(`${path}/`)
@@ -43,6 +56,10 @@ export async function proxy(request: NextRequest) {
     pathname.includes(".")
   ) {
     return NextResponse.next()
+  }
+
+  if (PAUSED_PATHS.some((path) => matchesPath(pathname, path))) {
+    return NextResponse.rewrite(new URL(NOT_FOUND_PATH, request.url), { status: 404 })
   }
 
   const tokenCookie = request.cookies.get(TOKEN_COOKIE_NAME)?.value

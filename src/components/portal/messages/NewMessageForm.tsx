@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { Info, Send } from "lucide-react"
 import { getApiErrorMessage } from "@/lib/api-client"
 import { ROUTES } from "@/lib/constants"
-import { MESSAGE_MAX_LENGTH, TEAMS, type TeamId } from "@/lib/messaging"
+import { MESSAGE_MAX_LENGTH, OPEN_TEAMS, type TeamId } from "@/lib/messaging"
 import { cn } from "@/lib/utils"
 import { messagingService } from "@/services/messaging.service"
 import type { MessageTopic } from "@/types"
@@ -40,7 +40,7 @@ export function NewMessageForm({
   const bodyErrorId = useId()
   const counterId = useId()
 
-  const team = TEAMS.find((option) => option.id === teamId) ?? TEAMS[0]
+  const team = OPEN_TEAMS.find((option) => option.id === teamId) ?? OPEN_TEAMS[0]
   const isBodyMissing = !body.trim()
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -75,7 +75,7 @@ export function NewMessageForm({
         <fieldset>
           <legend className="mb-3 text-[15px] sm:text-base font-semibold text-slate-900">Send to</legend>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {TEAMS.map((option, index) => {
+            {OPEN_TEAMS.map((option, index) => {
               const Icon = option.icon
               const selected = option.id === teamId
               const green = index % 2 === 0

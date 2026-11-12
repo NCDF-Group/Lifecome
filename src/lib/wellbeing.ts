@@ -1,4 +1,4 @@
-import { Apple, Flower2, Leaf } from "lucide-react"
+import { Apple, Flower2, Leaf, Weight } from "lucide-react"
 import type { AvailabilitySlot } from "@/services/appointment.service"
 import type { Appointment } from "@/types"
 import { formatFee, formatTime, toUkDayKey } from "./appointments"
@@ -14,6 +14,7 @@ const sampleFee = (feeMinor: number) => ({ feeMinor, sampleFee: formatFee({ feeM
 
 export const WELLBEING_SERVICES = {
   "lifestyle-coaching": { title: "Lifestyle coaching", icon: Leaf, ...sampleFee(4500), ...SESSION },
+  "weight-loss": { title: "Weight loss", icon: Weight, ...sampleFee(4500), ...SESSION },
   "healthy-eating": { title: "Healthy eating support", icon: Apple, ...sampleFee(4500), ...SESSION },
   "stress-relaxation": { title: "Stress & relaxation", icon: Flower2, ...sampleFee(3500), ...SESSION },
 }
@@ -33,7 +34,11 @@ export const SAMPLE_PAYMENT_CARD = "Card ending 4242"
 
 export const WELLBEING_PLAN_PATH = `${ROUTES.PORTAL.WELLBEING}/plan`
 export const WELLBEING_CHECK_IN_PATH = `${WELLBEING_PLAN_PATH}/check-in`
+export const WELLBEING_SESSIONS_PATH = `${ROUTES.PORTAL.WELLBEING}/sessions`
 export const WELLBEING_MESSAGE_PATH = `${ROUTES.PORTAL.NEW_MESSAGE}?team=wellbeing&topic=wellbeing_coaching`
+
+/** The weekly check-in asks for a rating from 1 (needs support) to this */
+export const CHECK_IN_SCALE = 5
 
 export const SAMPLE_PLAN = {
   goal: "Build a realistic routine that fits my week.",

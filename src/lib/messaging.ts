@@ -23,6 +23,12 @@ export const TEAMS: MessageTeam[] = [
   { id: "support", name: "Account support", description: "Your account, bookings and payments", icon: Headphones, serviceCategory: "support", defaultTopic: "general_support" },
 ]
 
+/**
+ * Teams a patient can start a new conversation with. Every team stays in TEAMS, so earlier
+ * conversations still show the right team name.
+ */
+export const OPEN_TEAMS = TEAMS.filter((team) => team.id !== "insurance") // INSURANCE PAUSED: use TEAMS to bring it back
+
 export const getTeam = (id: string | null | undefined) => TEAMS.find((team) => team.id === id) ?? null
 export const getTeamForCategory = (category: MessageServiceCategory) =>
   TEAMS.find((team) => team.serviceCategory === category) ?? TEAMS[TEAMS.length - 1]

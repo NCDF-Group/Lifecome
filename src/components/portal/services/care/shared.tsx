@@ -3,11 +3,10 @@
 import React from "react"
 import Link from "next/link"
 import { ClipboardList } from "lucide-react"
-import { EmptyState, ErrorState, LoadingCards, PageContainer } from "@/components/portal/ui"
+import { EmptyState, ErrorState, LoadingCards, PageContainer, type ChipTone } from "@/components/portal/ui"
 import { useResource, type Resource } from "@/hooks/useResource"
 import { isCurrentPlan, isOpen, type CareArrangement, type CareRequest, type CareVisit } from "@/lib/care"
 import { ROUTES } from "@/lib/constants"
-import { cn } from "@/lib/utils"
 import { careService } from "@/services/care.service"
 
 const fetchMine = () => careService.getMine()
@@ -23,18 +22,7 @@ export function useMyCareRequest(): Resource<CareRequest | null> {
 /** Starts a message to the Care coordination team */
 export const COORDINATOR_HREF = `${ROUTES.PORTAL.NEW_MESSAGE}?team=care&topic=care_support`
 
-export type ChipTone = "blue" | "amber" | "green" | "grey"
-
-const CHIP_TONES: Record<ChipTone, string> = {
-  blue: "bg-blue-100 text-[#0062F5]",
-  amber: "bg-amber-100 text-amber-800",
-  green: "bg-emerald-100 text-emerald-800",
-  grey: "bg-slate-100 text-slate-600",
-}
-
-export function StatusChip({ tone, children }: { tone: ChipTone; children: React.ReactNode }) {
-  return <span className={cn("inline-flex rounded-md px-2 py-1 text-xs font-semibold", CHIP_TONES[tone])}>{children}</span>
-}
+export { StatusChip, type ChipTone } from "@/components/portal/ui"
 
 export function requestTone(request: CareRequest): ChipTone {
   const arrangement = request.status === "completed" ? request.arrangement?.status : null

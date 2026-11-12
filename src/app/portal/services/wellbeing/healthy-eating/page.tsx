@@ -1,11 +1,10 @@
 "use client"
 
 import Link from "next/link"
-import { Apple, Check, Info, Monitor, Tag, Users } from "lucide-react"
+import { Apple, Info, Monitor, Tag, Users } from "lucide-react"
 import { ActionButtonContent, actionButtonClass } from "@/components/portal/appointments/shared"
-import { ServiceInfo } from "@/components/portal/services/shared"
-import { PageContainer, PageHeader, TONES } from "@/components/portal/ui"
-import { cn } from "@/lib/utils"
+import { ServiceChecklist, ServiceInfo } from "@/components/portal/services/shared"
+import { PageContainer, PageHeader } from "@/components/portal/ui"
 import { WELLBEING_SERVICES, wellbeingPath } from "@/lib/wellbeing"
 
 const SERVICE = WELLBEING_SERVICES["healthy-eating"]
@@ -22,16 +21,7 @@ export default function HealthyEatingPage() {
         <PageHeader title="Healthy eating support" description="Practical education for everyday choices." />
       </div>
 
-      <ul className={cn("border rounded-2xl p-3.5 sm:p-4 space-y-3", TONES.green.card)}>
-        {HIGHLIGHTS.map((highlight) => (
-          <li key={highlight} className="flex items-center gap-3">
-            <span aria-hidden className="w-7 h-7 rounded-full bg-emerald-100/70 text-emerald-600 flex items-center justify-center shrink-0">
-              <Check className="w-4 h-4" />
-            </span>
-            <span className="text-[15px] sm:text-[17px] font-semibold text-slate-900 leading-snug">{highlight}</span>
-          </li>
-        ))}
-      </ul>
+      <ServiceChecklist items={HIGHLIGHTS} />
 
       <div className="space-y-2">
         <ServiceInfo icon={Monitor} tone="blue" label={SERVICE.format}>

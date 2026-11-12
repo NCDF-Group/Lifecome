@@ -10,9 +10,9 @@ import { PageContainer, PageHeader, TONES, type Tone } from "@/components/portal
 import { saveSampleCheckIn } from "@/hooks/useWellbeingSession"
 import { ROUTES } from "@/lib/constants"
 import { cn } from "@/lib/utils"
-import { WELLBEING_PLAN_PATH } from "@/lib/wellbeing"
+import { CHECK_IN_SCALE, WELLBEING_PLAN_PATH } from "@/lib/wellbeing"
 
-const RATINGS = [1, 2, 3, 4, 5]
+const RATINGS = Array.from({ length: CHECK_IN_SCALE }, (_, index) => index + 1)
 const LOWEST_LABEL = "Needs support"
 const HIGHEST_LABEL = "Going well"
 const HEADING = "text-[17px] sm:text-lg font-bold text-slate-900"
@@ -27,7 +27,8 @@ export default function WellbeingCheckInPage() {
   const [rating, setRating] = useState<number | null>(null)
 
   const handleSave = () => {
-    saveSampleCheckIn()
+    if (rating === null) return
+    saveSampleCheckIn(rating)
     router.push(WELLBEING_PLAN_PATH)
   }
 

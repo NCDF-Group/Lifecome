@@ -12,7 +12,9 @@ export interface SupportTopic {
 export const SUPPORT_TOPICS: SupportTopic[] = [
   { id: "account", label: "Account and sign-in", serviceCategory: "support", topic: "general_support" },
   { id: "booking", label: "Bookings and payments", serviceCategory: "support", topic: "booking_payments" },
-  { id: "insurance", label: "Insurance, cover and claims", serviceCategory: "insurance", topic: "insurance_query" },
+  { id: "tests", label: "Tests, health checks and results", serviceCategory: "clinical", topic: "clinical_query" },
+  // INSURANCE PAUSED: the tests topic has taken its place. Uncomment to bring it back
+  // { id: "insurance", label: "Insurance, cover and claims", serviceCategory: "insurance", topic: "insurance_query" },
   { id: "care", label: "Care at home", serviceCategory: "care", topic: "care_support" },
   { id: "wellbeing", label: "Wellbeing sessions and shop orders", serviceCategory: "wellbeing", topic: "wellbeing_coaching" },
   { id: "technical", label: "A problem with the app or website", serviceCategory: "support", topic: "general_support" },

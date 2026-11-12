@@ -8,7 +8,8 @@ import { ACCESSIBILITY_SCRIPT } from "@/lib/accessibility"
 export const metadata: Metadata = {
   title: "LifeCome Health | Your health. Your care. One place.",
   description:
-    "GP appointments, everyday wellbeing, professional care and insurance support — connected around you.",
+    // INSURANCE PAUSED: was "GP appointments, everyday wellbeing, professional care and insurance support — connected around you."
+    "GP appointments, everyday wellbeing, professional care and health checks — connected around you.",
   icons: {
     icon: "/brand/lifecomeH.png",
   },

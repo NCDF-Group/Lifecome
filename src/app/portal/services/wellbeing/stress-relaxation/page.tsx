@@ -1,22 +1,17 @@
 "use client"
 
 import Link from "next/link"
-import { CalendarDays, ClipboardCheck, Database, Flower2, Info, LifeBuoy, Monitor, User, Users } from "lucide-react"
+import { Database, Flower2, Info, LifeBuoy, Monitor, Users } from "lucide-react"
 import { ActionButtonContent, actionButtonClass } from "@/components/portal/appointments/shared"
 import { Notice } from "@/components/portal/messages/shared"
-import { ServiceInfo, ServiceRow, type ServiceRowItem } from "@/components/portal/services/shared"
+import { ServiceChecklist, ServiceInfo } from "@/components/portal/services/shared"
 import { PageContainer, PageHeader } from "@/components/portal/ui"
 import { ROUTES } from "@/lib/constants"
 import { WELLBEING_SERVICES, wellbeingPath } from "@/lib/wellbeing"
 
-const STRESS_RELAXATION = wellbeingPath("stress-relaxation")
 const SERVICE = WELLBEING_SERVICES["stress-relaxation"]
 
-const STEPS: ServiceRowItem[] = [
-  { title: "Reflect on your routines", href: `${STRESS_RELAXATION}/routines`, icon: ClipboardCheck, tone: "green" },
-  { title: "Explore general relaxation approaches", href: `${STRESS_RELAXATION}/approaches`, icon: User, tone: "blue" },
-  { title: "Plan time to recharge", href: `${STRESS_RELAXATION}/recharge`, icon: CalendarDays, tone: "green" },
-]
+const STEPS = ["Reflect on your routines", "Explore general relaxation approaches", "Plan time to recharge"]
 
 export default function StressRelaxationPage() {
   return (
@@ -30,13 +25,7 @@ export default function StressRelaxationPage() {
         <PageHeader title="Stress & relaxation" description="A supportive space for everyday pressures." />
       </div>
 
-      <ul className="space-y-2">
-        {STEPS.map((item) => (
-          <li key={item.href}>
-            <ServiceRow item={item} />
-          </li>
-        ))}
-      </ul>
+      <ServiceChecklist items={STEPS} />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
         <ServiceInfo icon={Monitor} tone="blue" label={SERVICE.format}>

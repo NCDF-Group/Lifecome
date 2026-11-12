@@ -29,8 +29,10 @@ const BACK_OVERRIDES: { pattern: RegExp; href: string }[] = [
   { pattern: /^\/portal\/appointments\/[^/]+\/cancelled$/, href: ROUTES.PORTAL.APPOINTMENTS },
   // There's no Services page, as services are listed on Home, so a service returns there
   { pattern: /^\/portal\/services\/[^/]+$/, href: ROUTES.PORTAL.DASHBOARD },
-  // There's no list of wellbeing sessions, so one session returns to the Wellbeing page
-  { pattern: /^\/portal\/services\/wellbeing\/sessions\/[^/]+$/, href: ROUTES.PORTAL.WELLBEING },
+  // There is no list of products, so a product returns to the shop
+  { pattern: /^\/portal\/services\/wellbeing\/shop\/products\/[^/]+$/, href: ROUTES.PORTAL.SHOP },
+  // Payment and Cover is opened from Home
+  { pattern: /^\/portal\/payment-and-cover$/, href: ROUTES.PORTAL.DASHBOARD },
   // Urgent help is linked from all over the portal, so its Back returns to Home
   { pattern: /^\/portal\/urgent-help$/, href: ROUTES.PORTAL.DASHBOARD },
 ]
@@ -46,6 +48,9 @@ function getBackHref(pathname: string) {
     pathname === ROUTES.PORTAL.INSURANCE_ENQUIRY ||
     pathname === ROUTES.PORTAL.INSURANCE_ENQUIRY_SENT ||
     pathname === ROUTES.PORTAL.INSURANCE_LINKED ||
+    pathname === ROUTES.PORTAL.SHOP_CHECKOUT ||
+    /^\/portal\/services\/tests\/[^/]+\/book$/.test(pathname) ||
+    /^\/portal\/services\/wellbeing\/shop\/orders\/[^/]+\/(confirmed|return\/sent)$/.test(pathname) ||
     /^\/portal\/appointments\/[^/]+\/(booked|consultation)$/.test(pathname)
   )
     return null

@@ -10,20 +10,24 @@ import {
   FileText,
   Globe,
   HandHeart,
+  Hospital,
   IdCard,
   Leaf,
-  ShieldCheck,
+  // ShieldCheck, // INSURANCE PAUSED: only used by the insurance cards above
   Stethoscope,
+  Wallet,
 } from "lucide-react"
 import { useAuth } from "@/context/AuthContext"
 import { ROUTES } from "@/lib/constants"
 import { ActionRow, PageContainer, PageHeader, PrimaryActionLink, SectionHeading, type ActionItem } from "@/components/portal/ui"
 
 const SERVICES: ActionItem[] = [
-  { title: "GP", description: "Online, clinic & menopause care", href: ROUTES.PORTAL.BOOK, icon: Stethoscope, tone: "green" },
-  { title: "Care", description: "Professional care & support", href: `${ROUTES.PORTAL.SERVICES}/care`, icon: HandHeart, tone: "blue" },
-  { title: "Wellbeing", description: "Coaching, sessions & shop", href: ROUTES.PORTAL.WELLBEING, icon: Leaf, tone: "blue" },
-  { title: "Insurance", description: "Explore cover & manage policies", href: `${ROUTES.PORTAL.SERVICES}/insurance`, icon: ShieldCheck, tone: "green" },
+  { title: "GP", description: "Online, in-clinic & menopause care", href: ROUTES.PORTAL.BOOK, icon: Stethoscope, tone: "blue" },
+  { title: "Care", description: "Professional care, built around you", href: `${ROUTES.PORTAL.SERVICES}/care`, icon: HandHeart, tone: "green" },
+  { title: "Wellbeing", description: "Support, coaching & the shop", href: ROUTES.PORTAL.WELLBEING, icon: Leaf, tone: "green" },
+  { title: "Tests & Health Checks", description: "Checks, laboratory tests & sexual health", href: ROUTES.PORTAL.TESTS, icon: Hospital, tone: "blue" },
+  // INSURANCE PAUSED: Tests & Health Checks has taken the Insurance card's place. Uncomment to bring it back.
+  // { title: "Insurance", description: "Explore cover & manage policies", href: `${ROUTES.PORTAL.SERVICES}/insurance`, icon: ShieldCheck, tone: "green" },
 ]
 
 const YOUR_CARE: ActionItem[] = [
@@ -35,7 +39,9 @@ const ACCESS_OPTIONS: ActionItem[] = [
   { title: "Pay per visit", description: "Pay for the care you need.", href: "/portal/access/pay-per-visit", icon: Globe, tone: "green" },
   { title: "Membership", description: "Additional benefits, where available.", href: `${ROUTES.PORTAL.PROFILE}/membership/lifecome`, icon: Crown, tone: "blue" },
   { title: "Employer access", description: "Through an eligible employer or sponsor.", href: `${ROUTES.PORTAL.PROFILE}/membership/employer`, icon: Building2, tone: "blue" },
-  { title: "Health plan access", description: "Check cover for your selected service.", href: `${ROUTES.PORTAL.PROFILE}/membership/insurance`, icon: ShieldCheck, tone: "green" },
+  { title: "Payment and cover", description: "Every way to fund your care.", href: ROUTES.PORTAL.PAYMENT_AND_COVER, icon: Wallet, tone: "green" },
+  // INSURANCE PAUSED: checking insurance cover is part of the paused insurance service. Uncomment to bring it back.
+  // { title: "Health plan access", description: "Check cover for your selected service.", href: `${ROUTES.PORTAL.PROFILE}/membership/insurance`, icon: ShieldCheck, tone: "green" },
 ]
 
 const ACTIVITY: ActionItem[] = [

@@ -34,17 +34,46 @@ export function clearSampleSession() {
   }
 }
 
-/** Only the date is kept. No one can read a check-in yet, so the patient's answers aren't stored. */
-export function saveSampleCheckIn() {
+export interface SampleCheckIn {
+  completedAt: string
+  /** 1 to CHECK_IN_SCALE */
+  rating: number | null
+}
+
+/**
+ * Only the date and the rating are kept, in this tab, for the plan's summary.
+ * No one can read a check-in yet, so the patient's written answers aren't stored.
+ */
+export function saveSampleCheckIn(rating: number) {
   try {
-    window.sessionStorage.setItem(CHECK_IN_KEY, new Date().toISOString())
+    window.sessionStorage.setItem(CHECK_IN_KEY, JSON.stringify({ completedAt: new Date().toISOString(), rating } satisfies SampleCheckIn))
   } catch {
     // Storage blocked; the plan keeps showing the check-in as not completed
   }
 }
 
-/** When this tab last completed a check-in, if it has. */
-export const useSampleCheckIn = () => useSyncExternalStore(noopSubscribe, () => read(CHECK_IN_KEY), () => null)
+function parseCheckIn(stored: string | null): SampleCheckIn | null {
+  if (!stored) return null
+  try {
+    const value = JSON.parse(stored) as Partial<SampleCheckIn>
+    return { completedAt: String(value.completedAt ?? ""), rating: typeof value.rating === "number" ? value.rating : null }
+  } catch {
+    // Saved before ratings were kept: just the date
+    return { completedAt: stored, rating: null }
+  }
+}
+
+/** This tab's latest check-in, if it has completed one. */
+export function useSampleCheckIn() {
+  const stored = useSyncExternalStore(noopSubscribe, () => read(CHECK_IN_KEY), () => null)
+  return useMemo(() => parseCheckIn(stored), [stored])
+}
+
+/** This tab's sample booking: null when there isn't one, undefined until the browser takes over. */
+export function useSampleSession() {
+  const stored = useSyncExternalStore(noopSubscribe, () => read(SAMPLE_KEY), () => undefined)
+  return useMemo(() => (stored === undefined ? undefined : stored ? (JSON.parse(stored) as Appointment) : null), [stored])
+}
 
 /** A real wellbeing appointment from the API, or the tab's sample booking. */
 export function useWellbeingSession(id: string) {

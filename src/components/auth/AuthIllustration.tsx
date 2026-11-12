@@ -104,11 +104,18 @@ const SERVICES: { title: string; lines: [string, string]; tone: "green" | "blue"
     ),
   },
   {
-    title: "Insurance",
-    lines: ["Explore cover and", "manage policies."],
+    title: "Tests & Health Checks",
+    lines: ["Checks, laboratory", "tests & sexual health."],
     tone: "blue",
-    icon: <path d="M12 2.8 20 5.5V11.8C20 16.6 16.8 20 12 21.6C7.2 20 4 16.6 4 11.8V5.5Z" {...LINE} stroke="#156CD5" strokeWidth="2" />,
+    icon: <path d="M5 21V4h14v17M9.5 21v-4h5v4M12 7.5v5M9.5 10h5" {...LINE} stroke="#156CD5" strokeWidth="2" />,
   },
+  // INSURANCE PAUSED: Tests & Health Checks has taken its place. Uncomment to bring it back.
+  // {
+  //   title: "Insurance",
+  //   lines: ["Explore cover and", "manage policies."],
+  //   tone: "blue",
+  //   icon: <path d="M12 2.8 20 5.5V11.8C20 16.6 16.8 20 12 21.6C7.2 20 4 16.6 4 11.8V5.5Z" {...LINE} stroke="#156CD5" strokeWidth="2" />,
+  // },
 ]
 
 /** The four services on the register panel, as real text sitting above its artwork. */

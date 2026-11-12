@@ -31,10 +31,16 @@ export function Navbar() {
       isActive: pathname === "/professional-care",
     },
     {
-      label: "Insurance",
-      href: "/insurance",
-      isActive: pathname === "/insurance",
+      label: "Tests & Health Checks",
+      href: "/tests-health-checks",
+      isActive: pathname === "/tests-health-checks",
     },
+    // INSURANCE PAUSED: Tests & Health Checks has taken its place. Uncomment to bring it back
+    // {
+    //   label: "Insurance",
+    //   href: "/insurance",
+    //   isActive: pathname === "/insurance",
+    // },
   ]
 
   return (

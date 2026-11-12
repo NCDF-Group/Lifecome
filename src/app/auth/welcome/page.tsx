@@ -9,7 +9,8 @@ import {
   Monitor,
   Moon,
   Users,
-  Shield,
+  // Shield, // INSURANCE PAUSED: only used by the Insurance card
+  Hospital,
   Calendar,
   MessageSquare,
   User,
@@ -39,9 +40,14 @@ function WelcomeContent() {
             <Link href="/portal/services/professional-care" className="hover:text-[#0062F5] transition-colors">
               Professional Care
             </Link>
+            <Link href="/portal/services/tests" className="hover:text-[#0062F5] transition-colors">
+              Tests & Health Checks
+            </Link>
+            {/* INSURANCE PAUSED: uncomment to bring it back
             <Link href="/portal/services/insurance" className="hover:text-[#0062F5] transition-colors">
               Insurance
             </Link>
+            */}
           </nav>
 
           <div className="flex items-center gap-4 text-xs font-medium text-slate-600">
@@ -168,7 +174,26 @@ function WelcomeContent() {
             </Link>
           </div>
 
-          {/* Card 4: Insurance */}
+          {/* Card 4: Tests & Health Checks, in the Insurance card's place */}
+          <div className="bg-[#F0F9FF]/70 border border-[#E0F2FE] rounded-3xl p-6 flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div>
+              <div className="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center mb-4">
+                <Hospital className="w-5 h-5" />
+              </div>
+              <h3 className="text-lg font-bold text-slate-900">Tests & Health Checks</h3>
+              <p className="text-xs text-slate-500 mt-2 leading-relaxed">
+                Checks, laboratory tests and sexual health.
+              </p>
+            </div>
+            <Link
+              href="/portal/services/tests"
+              className="mt-6 w-full bg-[#0062F5] hover:bg-[#0052cc] text-white text-xs font-semibold py-3 px-4 rounded-[4px] flex items-center justify-center gap-1 transition-colors"
+            >
+              <span>Explore tests</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+          {/* INSURANCE PAUSED: uncomment (and the Shield import) to bring it back
           <div className="bg-[#F0F9FF]/70 border border-[#E0F2FE] rounded-3xl p-6 flex flex-col justify-between hover:shadow-md transition-shadow">
             <div>
               <div className="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center mb-4">
@@ -187,6 +212,7 @@ function WelcomeContent() {
               <ChevronRight className="w-3.5 h-3.5" />
             </Link>
           </div>
+          */}
         </div>
 
         {/* Bottom Banner Card matching Figma */}
@@ -252,8 +278,8 @@ function WelcomeContent() {
             <div className="flex items-center gap-1.5 text-xs text-slate-400">
               <Info className="w-3.5 h-3.5" />
               <span>
-                No appointments, care services or insurance products have been
-                booked during setup.
+                {/* INSURANCE PAUSED: was "No appointments, care services or insurance products have been booked during setup." */}
+                No appointments, care services or tests have been booked during setup.
               </span>
             </div>
           </div>
@@ -275,9 +301,14 @@ function WelcomeContent() {
             <Link href="/portal/services/professional-care" className="hover:text-[#0062F5]">
               Professional Care
             </Link>
+            <Link href="/portal/services/tests" className="hover:text-[#0062F5]">
+              Tests & Health Checks
+            </Link>
+            {/* INSURANCE PAUSED: uncomment to bring it back
             <Link href="/portal/services/insurance" className="hover:text-[#0062F5]">
               Insurance
             </Link>
+            */}
             <span className="text-slate-300">|</span>
             <Link href="#" className="hover:text-[#0062F5]">
               Contact

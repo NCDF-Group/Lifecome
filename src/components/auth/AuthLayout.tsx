@@ -36,9 +36,14 @@ export function AuthLayout({
             <Link href="/professional-care" className="hover:text-[#0062F5] transition-colors">
               Professional Care
             </Link>
+            <Link href="/tests-health-checks" className="hover:text-[#0062F5] transition-colors">
+              Tests & Health Checks
+            </Link>
+            {/* INSURANCE PAUSED: Tests & Health Checks has taken its place. Uncomment to bring it back
             <Link href="/insurance" className="hover:text-[#0062F5] transition-colors">
               Insurance
             </Link>
+            */}
           </nav>
 
           <div className="flex items-center gap-4 text-xs font-medium text-slate-600">
@@ -94,9 +99,14 @@ export function AuthLayout({
             <Link href="/professional-care" className="hover:text-[#0062F5]">
               Professional Care
             </Link>
+            <Link href="/tests-health-checks" className="hover:text-[#0062F5]">
+              Tests & Health Checks
+            </Link>
+            {/* INSURANCE PAUSED: Tests & Health Checks has taken its place. Uncomment to bring it back
             <Link href="/insurance" className="hover:text-[#0062F5]">
               Insurance
             </Link>
+            */}
             <span className="text-slate-300">|</span>
             <Link href="#" className="hover:text-[#0062F5]">
               Contact

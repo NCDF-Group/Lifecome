@@ -11,7 +11,7 @@ import { getApiErrorMessage } from "@/lib/api-client"
 import { canManage, formatShortDate, formatTime } from "@/lib/appointments"
 import { ROUTES } from "@/lib/constants"
 import { cn } from "@/lib/utils"
-import { wellbeingSessionPath } from "@/lib/wellbeing"
+import { WELLBEING_SESSIONS_PATH, wellbeingSessionPath } from "@/lib/wellbeing"
 import { appointmentService } from "@/services/appointment.service"
 import { ServiceInfo, ServiceRow } from "../shared"
 import { SampleSessionNotice } from "./SampleSessionNotice"
@@ -54,7 +54,7 @@ export function CancelSession({ id }: { id: string }) {
     try {
       if (isSample) {
         clearSampleSession()
-        router.push(ROUTES.PORTAL.WELLBEING)
+        router.push(WELLBEING_SESSIONS_PATH)
       } else {
         await appointmentService.cancelAppointment(session.id, reason)
         router.push(appointmentPath(session.id, "cancelled"))

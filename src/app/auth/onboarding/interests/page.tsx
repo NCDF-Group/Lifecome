@@ -2,7 +2,7 @@
 
 import React, { Suspense, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { Check, ChevronLeft, ChevronRight, Info, Leaf, Monitor, Shield, Users } from "lucide-react"
+import { Check, ChevronLeft, ChevronRight, Hospital, Info, Leaf, Monitor, /* Shield, */ Users } from "lucide-react" // INSURANCE PAUSED
 import { AuthLayout } from "@/components/auth/AuthLayout"
 import { StepProgressIndicator } from "@/components/auth/StepProgressIndicator"
 import { patientService } from "@/services/patient.service"
@@ -12,7 +12,9 @@ const INTERESTS = [
   { id: "gp_services", title: "GP services", description: "Online and clinic appointments", icon: Monitor },
   { id: "wellbeing", title: "Wellbeing", description: "Coaching, healthy eating and relaxation", icon: Leaf },
   { id: "professional_care", title: "Professional Care", description: "Support for everyday needs", icon: Users },
-  { id: "insurance", title: "Insurance", description: "Explore cover and manage policies", icon: Shield },
+  { id: "tests_health_checks", title: "Tests & Health Checks", description: "Checks, laboratory tests and sexual health", icon: Hospital },
+  // INSURANCE PAUSED: Tests & Health Checks has taken its place. Uncomment (and the Shield import) to bring it back
+  // { id: "insurance", title: "Insurance", description: "Explore cover and manage policies", icon: Shield },
 ] as const
 
 function InterestsContent() {
