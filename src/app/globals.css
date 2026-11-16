@@ -103,3 +103,22 @@ html[data-reduce-motion] *::after {
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
 }
+
+/* "Download or print" on a health record prints just the record, so it can be saved as a PDF */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  [data-print-document],
+  [data-print-document] * {
+    visibility: visible;
+  }
+  [data-print-document] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    border: none !important;
+    box-shadow: none !important;
+  }
+}

@@ -108,7 +108,7 @@ export default function HealthProfilePage() {
   }
 
   return (
-    <PageContainer className="space-y-6">
+    <PageContainer narrow className="space-y-6">
       <PageHeader title="Health profile" description="Information you choose to share with your care team." />
 
       {isLoading && <LoadingCards count={2} label="Loading your health profile" />}

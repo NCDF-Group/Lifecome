@@ -127,7 +127,7 @@ export function SupportRequestForm({ kind, initialTopic }: { kind: SupportFormKi
   }
 
   return (
-    <PageContainer className="space-y-6">
+    <PageContainer narrow className="space-y-6">
       <PageHeader title={config.title} description={config.description} />
 
       <form onSubmit={handleSubmit} noValidate className="space-y-5">

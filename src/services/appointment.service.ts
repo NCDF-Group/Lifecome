@@ -8,6 +8,14 @@ export interface AvailabilitySlot {
   durationMinutes: number
   isBooked: boolean
   heldUntil: string | null
+  /** Set for an in-clinic time */
+  clinicId?: string | null
+}
+
+/** An open in-person time at a clinic, with the clinician it's with */
+export interface ClinicSlot extends AvailabilitySlot {
+  providerName: string
+  providerSpecialty: string
 }
 
 export interface OperatingClinic {
@@ -20,6 +28,7 @@ export interface OperatingClinic {
   accessibilityDetails: string | null
   directions: string | null
   arrivalInstructions: string | null
+  openingHours: string | null
   isActive: boolean
 }
 
@@ -59,6 +68,8 @@ export interface CreateAppointmentInput {
   clinicalServiceId: string
   availabilitySlotId: string
   consultationMode: "video" | "audio" | "in_person"
+  /** In-clinic visits: the clinic chosen. The API fills in its name and address. */
+  clinicId?: string
   presentingConcern?: string
   fundingRoute?: "pay_per_visit" | "lifecome_benefits" | "workplace" | "membership"
   serviceCategory?: "gp" | "menopause" | "care" | "wellbeing"
@@ -117,10 +128,20 @@ export const appointmentService = {
     return data
   },
 
-  async getAvailability(providerId: string): Promise<AvailabilitySlot[]> {
+  /** A clinician's open times at `clinicId`, or their online times when it's left out */
+  async getAvailability(providerId: string, clinicId?: string | null): Promise<AvailabilitySlot[]> {
     const { data } = await apiClient.get<AvailabilitySlot[]>(
-      `/scheduling/providers/${encodeURIComponent(providerId)}/availability`
+      `/scheduling/providers/${encodeURIComponent(providerId)}/availability`,
+      { params: clinicId ? { clinicId } : undefined }
     )
+    return data
+  },
+
+  /** Open in-person times at a clinic, soonest first, optionally for one specialty */
+  async getClinicAvailability(clinicId: string, specialty?: string): Promise<ClinicSlot[]> {
+    const { data } = await apiClient.get<ClinicSlot[]>(`/gp/clinics/${encodeURIComponent(clinicId)}/availability`, {
+      params: specialty ? { specialty } : undefined,
+    })
     return data
   },
 

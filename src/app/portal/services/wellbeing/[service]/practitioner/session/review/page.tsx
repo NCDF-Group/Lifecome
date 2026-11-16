@@ -10,9 +10,9 @@ export default async function ReviewBookingPage({
   searchParams,
 }: {
   params: Promise<{ service: string }>
-  searchParams: Promise<{ date?: string; time?: string }>
+  searchParams: Promise<{ practitioner?: string; slot?: string }>
 }) {
-  const [{ service }, { date, time }] = await Promise.all([params, searchParams])
+  const [{ service }, { practitioner, slot }] = await Promise.all([params, searchParams])
   if (!isWellbeingService(service)) notFound()
-  return <ReviewBooking serviceId={service} date={date} time={time} />
+  return <ReviewBooking serviceId={service} practitionerId={practitioner} slotId={slot} />
 }

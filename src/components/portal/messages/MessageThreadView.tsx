@@ -122,7 +122,7 @@ export function MessageThreadView({ id }: { id: string }) {
   }
 
   return (
-    <PageContainer wide className="space-y-5 sm:space-y-5">
+    <PageContainer narrow className="space-y-5 sm:space-y-5">
       <PageHeader title={thread ? team.name : "Care team messages"} description={thread?.topic ? TOPIC_LABELS[thread.topic] : "Patient support."} />
 
       {isLoading && <LoadingCards count={3} label="Loading conversation" />}

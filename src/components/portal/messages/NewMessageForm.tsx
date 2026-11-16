@@ -68,7 +68,7 @@ export function NewMessageForm({
   }
 
   return (
-    <PageContainer className="space-y-6">
+    <PageContainer narrow className="space-y-6">
       <PageHeader title="New message" description="Choose the team that can help." />
 
       <form onSubmit={handleSubmit} noValidate className="space-y-6">

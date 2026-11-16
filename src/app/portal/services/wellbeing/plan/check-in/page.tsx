@@ -6,38 +6,53 @@ import { useRouter } from "next/navigation"
 import { FileText, Info, Save } from "lucide-react"
 import { ActionButtonContent, actionButtonClass } from "@/components/portal/appointments/shared"
 import { Notice } from "@/components/portal/messages/shared"
-import { PageContainer, PageHeader, TONES, type Tone } from "@/components/portal/ui"
-import { saveSampleCheckIn } from "@/hooks/useWellbeingSession"
+import { ErrorState, PageContainer, PageHeader, TONES, type Tone } from "@/components/portal/ui"
+import { getApiErrorMessage } from "@/lib/api-client"
 import { ROUTES } from "@/lib/constants"
 import { cn } from "@/lib/utils"
 import { CHECK_IN_SCALE, WELLBEING_PLAN_PATH } from "@/lib/wellbeing"
+import { wellbeingService } from "@/services/wellbeing.service"
 
 const RATINGS = Array.from({ length: CHECK_IN_SCALE }, (_, index) => index + 1)
 const LOWEST_LABEL = "Needs support"
 const HIGHEST_LABEL = "Going well"
 const HEADING = "text-[17px] sm:text-lg font-bold text-slate-900"
 
-const QUESTIONS: { id: string; label: string; placeholder: string; tone: Tone }[] = [
-  { id: "went-well", label: "What went well?", placeholder: "Share what went well this week...", tone: "blue" },
-  { id: "help-with", label: "What would you like help with?", placeholder: "Tell us what you would like support with...", tone: "green" },
+const QUESTIONS: { id: "wentWell" | "helpWith"; label: string; placeholder: string; tone: Tone }[] = [
+  { id: "wentWell", label: "What went well?", placeholder: "Share what went well this week...", tone: "blue" },
+  { id: "helpWith", label: "What would you like help with?", placeholder: "Tell us what you would like support with...", tone: "green" },
 ]
 
 export default function WellbeingCheckInPage() {
   const router = useRouter()
   const [rating, setRating] = useState<number | null>(null)
+  const [answers, setAnswers] = useState({ wentWell: "", helpWith: "" })
+  const [isSaving, setIsSaving] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (rating === null) return
-    saveSampleCheckIn(rating)
-    router.push(WELLBEING_PLAN_PATH)
+    setSaveError(null)
+    setIsSaving(true)
+    try {
+      await wellbeingService.submitCheckIn({
+        rating,
+        wentWell: answers.wentWell.trim() || undefined,
+        helpWith: answers.helpWith.trim() || undefined,
+      })
+      router.push(WELLBEING_PLAN_PATH)
+    } catch (cause) {
+      setSaveError(getApiErrorMessage(cause, "We couldn't save your check-in. Please try again."))
+      setIsSaving(false)
+    }
   }
 
   return (
-    <PageContainer className="space-y-3.5 sm:space-y-3.5">
+    <PageContainer narrow className="space-y-3.5 sm:space-y-3.5">
       <PageHeader title="Wellbeing check-in" description="Reflect on your week." />
 
-      <Notice icon={Info} title="Sample check-in">
-        Your answers won&apos;t be saved or read by anyone yet. If you need help now,{" "}
+      <Notice icon={Info}>
+        The wellbeing team reads check-ins during working hours, so they aren&apos;t for urgent problems. If you need help now,{" "}
         <Link href={ROUTES.PORTAL.URGENT_HELP} className="font-semibold text-[#0062F5] underline underline-offset-2">
           view urgent help
         </Link>
@@ -88,16 +103,20 @@ export default function WellbeingCheckInPage() {
             id={id}
             rows={4}
             maxLength={1000}
+            value={answers[id]}
+            onChange={(event) => setAnswers((current) => ({ ...current, [id]: event.target.value }))}
             placeholder={placeholder}
             className="mt-2 block w-full resize-none rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-[15px] leading-snug text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-[#0062F5] focus:ring-2 focus:ring-blue-100"
           />
         </div>
       ))}
 
+      {saveError && <ErrorState message={saveError} />}
+
       <div className="space-y-2.5 pt-1.5">
-        <button type="button" onClick={handleSave} disabled={rating === null} className={actionButtonClass("primary")}>
+        <button type="button" onClick={handleSave} disabled={rating === null || isSaving} className={actionButtonClass("primary")}>
           <ActionButtonContent icon={Save} align="start">
-            {rating === null ? "Choose a rating to continue" : "Save check-in"}
+            {rating === null ? "Choose a rating to continue" : isSaving ? "Saving…" : "Save check-in"}
           </ActionButtonContent>
         </button>
         <Link href={WELLBEING_PLAN_PATH} className={actionButtonClass("soft", "[&>svg:first-child]:text-[#0062F5] [&>svg:last-child]:text-[#0062F5]")}>

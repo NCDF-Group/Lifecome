@@ -41,7 +41,8 @@ function SummaryCard({ tone, title, when, note }: { tone: "green" | "blue"; titl
 export function RescheduleAppointment({ id }: { id: string }) {
   const router = useRouter()
   const { data: appointment, error, reload } = useAppointment(id)
-  const availability = useAvailability(appointment && canManage(appointment) ? appointment.providerId : null)
+  // An in-clinic appointment moves to another time at the same clinic
+  const availability = useAvailability(appointment && canManage(appointment) ? appointment.providerId : null, appointment?.clinicId)
   const [chosenDay, setChosenDay] = useState<string | null>(null)
   const [chosenSlotId, setChosenSlotId] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -56,7 +57,7 @@ export function RescheduleAppointment({ id }: { id: string }) {
 
   if (!canManage(appointment)) {
     return (
-      <PageContainer wide>
+      <PageContainer narrow>
         <PageHeader title="Reschedule appointment" />
         <EmptyState
           icon={CalendarX}
@@ -90,7 +91,7 @@ export function RescheduleAppointment({ id }: { id: string }) {
   }
 
   return (
-    <PageContainer wide className="space-y-6 sm:space-y-8">
+    <PageContainer narrow className="space-y-6 sm:space-y-8">
       <PageHeader title="Reschedule appointment" description="Find a new time for your appointment." />
 
       {appointment.startsAt && (

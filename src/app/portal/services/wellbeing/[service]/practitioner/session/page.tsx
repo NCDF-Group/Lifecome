@@ -5,8 +5,14 @@ import { isWellbeingService } from "@/lib/wellbeing"
 
 export const metadata: Metadata = { title: "Choose wellbeing session | LifeCome Health" }
 
-export default async function ChooseSessionPage({ params }: { params: Promise<{ service: string }> }) {
-  const { service } = await params
+export default async function ChooseSessionPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ service: string }>
+  searchParams: Promise<{ practitioner?: string }>
+}) {
+  const [{ service }, { practitioner }] = await Promise.all([params, searchParams])
   if (!isWellbeingService(service)) notFound()
-  return <ChooseSession serviceId={service} />
+  return <ChooseSession serviceId={service} practitionerId={practitioner} />
 }

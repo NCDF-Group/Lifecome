@@ -13,7 +13,7 @@ import { createLocalStore } from "@/lib/local-store"
 import { cn } from "@/lib/utils"
 import { NotificationsLink, RegionBadge, UserMenu } from "./HeaderControls"
 import { PortalSearch } from "./PortalSearch"
-import { Avatar, FOCUS_RING } from "./ui"
+import { Avatar, FOCUS_RING, PAGE_WIDTH } from "./ui"
 
 // Navigation stays within the patient session
 const NAV_ITEMS = [
@@ -35,6 +35,9 @@ const BACK_OVERRIDES: { pattern: RegExp; href: string }[] = [
   { pattern: /^\/portal\/payment-and-cover$/, href: ROUTES.PORTAL.DASHBOARD },
   // Urgent help is linked from all over the portal, so its Back returns to Home
   { pattern: /^\/portal\/urgent-help$/, href: ROUTES.PORTAL.DASHBOARD },
+  // Health records is opened from Home, and care plans are one of its sections
+  { pattern: /^\/portal\/records$/, href: ROUTES.PORTAL.DASHBOARD },
+  { pattern: /^\/portal\/care-plans$/, href: ROUTES.PORTAL.RECORDS },
 ]
 
 /** Pages below a top-level section get a Back link to their parent. */
@@ -42,8 +45,10 @@ function getBackHref(pathname: string) {
   // Booking, the care request and the insurance enquiry have their own Back, which steps through them, and finished journeys and calls have none
   if (
     pathname === ROUTES.PORTAL.BOOK_ONLINE_GP ||
+    pathname === ROUTES.PORTAL.BOOK_CLINIC_GP ||
     pathname === ROUTES.PORTAL.CARE_REQUEST ||
     pathname === ROUTES.PORTAL.SUPPORT_SENT ||
+    pathname === ROUTES.PORTAL.MENOPAUSE_ASSESSMENT ||
     pathname === ROUTES.PORTAL.CARE_REQUEST_SENT ||
     pathname === ROUTES.PORTAL.INSURANCE_ENQUIRY ||
     pathname === ROUTES.PORTAL.INSURANCE_ENQUIRY_SENT ||
@@ -212,16 +217,16 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
         id="portal-sidebar"
         className={cn(
           "hidden lg:flex shrink-0 flex-col border-r border-slate-100 bg-white sticky top-0 h-screen transition-[width] duration-200 ease-out motion-reduce:transition-none",
-          collapsed ? "w-[76px]" : "w-60 xl:w-64"
+          collapsed ? "w-[68px]" : "w-52"
         )}
       >
-        <div className={cn("h-[72px] flex items-center shrink-0", collapsed ? "justify-center" : "px-5")}>
-          {collapsed ? <BrandMark href={ROUTES.PORTAL.DASHBOARD} /> : <BrandLogo variant="live" href={ROUTES.PORTAL.DASHBOARD} size="lg" />}
+        <div className={cn("h-[72px] flex items-center shrink-0", collapsed ? "justify-center" : "px-4")}>
+          {collapsed ? <BrandMark href={ROUTES.PORTAL.DASHBOARD} /> : <BrandLogo variant="live" href={ROUTES.PORTAL.DASHBOARD} size="md" />}
         </div>
-        <div className={cn("flex-1 overflow-y-auto pt-4", collapsed ? "px-2" : "px-3")}>
+        <div className={cn("flex-1 overflow-y-auto pt-4", collapsed ? "px-2" : "px-2.5")}>
           <NavLinks isActive={isActive} unreadMessages={unreadMessages} collapsed={collapsed} />
         </div>
-        <div className={cn("border-t border-slate-100 py-4", collapsed ? "px-2" : "px-3")}>
+        <div className={cn("border-t border-slate-100 py-4", collapsed ? "px-2" : "px-2.5")}>
           <SignOutButton onClick={logout} collapsed={collapsed} />
         </div>
       </aside>
@@ -331,7 +336,11 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
         </header>
 
         <main id="main-content" className="flex-1 px-4 sm:px-6 lg:px-8 pt-5 pb-10 sm:pt-6 lg:pt-8 lg:pb-12">
-          {backHref && <BackLink href={backHref} />}
+          {backHref && (
+            <div className={PAGE_WIDTH}>
+              <BackLink href={backHref} />
+            </div>
+          )}
           {children}
         </main>
       </div>

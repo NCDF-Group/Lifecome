@@ -4,7 +4,8 @@ import Link from "next/link"
 import { Apple, Info, Monitor, Tag, Users } from "lucide-react"
 import { ActionButtonContent, actionButtonClass } from "@/components/portal/appointments/shared"
 import { ServiceChecklist, ServiceInfo } from "@/components/portal/services/shared"
-import { PageContainer, PageHeader } from "@/components/portal/ui"
+import { PageColumns, PageContainer, PageHeader, SidePanel } from "@/components/portal/ui"
+import { feeLabel, useWellbeingService } from "@/hooks/useWellbeingSession"
 import { WELLBEING_SERVICES, wellbeingPath } from "@/lib/wellbeing"
 
 const SERVICE = WELLBEING_SERVICES["healthy-eating"]
@@ -12,6 +13,8 @@ const SERVICE = WELLBEING_SERVICES["healthy-eating"]
 const HIGHLIGHTS = ["Explore food routines", "Learn general healthy-eating principles", "Choose a practical next step"]
 
 export default function HealthyEatingPage() {
+  const pricing = useWellbeingService("healthy-eating")
+
   return (
     <PageContainer className="space-y-5 sm:space-y-5">
       <div className="flex items-center gap-3 sm:gap-5">
@@ -21,28 +24,34 @@ export default function HealthyEatingPage() {
         <PageHeader title="Healthy eating support" description="Practical education for everyday choices." />
       </div>
 
-      <ServiceChecklist items={HIGHLIGHTS} />
+      <PageColumns
+        aside={
+          <SidePanel>
+            <div>
+              <Link href={wellbeingPath("healthy-eating", "practitioner")} className={actionButtonClass("primary")}>
+                <ActionButtonContent icon={Users} align="start">
+                  Choose a practitioner
+                </ActionButtonContent>
+              </Link>
+            </div>
+          </SidePanel>
+        }
+      >
+        <ServiceChecklist items={HIGHLIGHTS} />
 
-      <div className="space-y-2">
-        <ServiceInfo icon={Monitor} tone="blue" label={SERVICE.format}>
-          {SERVICE.length}
+        <div className="space-y-2">
+          <ServiceInfo icon={Monitor} tone="blue" label={SERVICE.format}>
+            {SERVICE.length}
+          </ServiceInfo>
+          <ServiceInfo icon={Tag} tone="green" label="Fee">
+            {feeLabel(pricing)}
+          </ServiceInfo>
+        </div>
+
+        <ServiceInfo icon={Info} tone="blue">
+          For clinical dietary needs, ask your GP about appropriate support.
         </ServiceInfo>
-        <ServiceInfo icon={Tag} tone="green" label="Sample fee">
-          {SERVICE.sampleFee}
-        </ServiceInfo>
-      </div>
-
-      <ServiceInfo icon={Info} tone="blue">
-        For clinical dietary needs, ask your GP about appropriate support.
-      </ServiceInfo>
-
-      <div className="pt-3 sm:pt-5">
-        <Link href={wellbeingPath("healthy-eating", "practitioner")} className={actionButtonClass("primary")}>
-          <ActionButtonContent icon={Users} align="start">
-            Choose a practitioner
-          </ActionButtonContent>
-        </Link>
-      </div>
+      </PageColumns>
     </PageContainer>
   )
 }

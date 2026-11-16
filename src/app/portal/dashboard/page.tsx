@@ -1,22 +1,7 @@
 "use client"
 
 import React, { useSyncExternalStore } from "react"
-import {
-  Asterisk,
-  Building2,
-  Calendar,
-  CalendarPlus,
-  Crown,
-  FileText,
-  Globe,
-  HandHeart,
-  Hospital,
-  IdCard,
-  Leaf,
-  // ShieldCheck, // INSURANCE PAUSED: only used by the insurance cards above
-  Stethoscope,
-  Wallet,
-} from "lucide-react"
+import { Asterisk, Calendar, CalendarPlus, FileText, HandHeart, Hospital, Leaf, ShieldCheck, Stethoscope, Video, Wallet } from "lucide-react"
 import { useAuth } from "@/context/AuthContext"
 import { ROUTES } from "@/lib/constants"
 import { ActionRow, PageContainer, PageHeader, PrimaryActionLink, SectionHeading, type ActionItem } from "@/components/portal/ui"
@@ -30,32 +15,21 @@ const SERVICES: ActionItem[] = [
   // { title: "Insurance", description: "Explore cover & manage policies", href: `${ROUTES.PORTAL.SERVICES}/insurance`, icon: ShieldCheck, tone: "green" },
 ]
 
-const YOUR_CARE: ActionItem[] = [
-  { title: "Appointments", description: "View upcoming visits.", href: ROUTES.PORTAL.APPOINTMENTS, icon: Calendar, tone: "green" },
-  { title: "Health records", description: "Records and care plans.", href: ROUTES.PORTAL.RECORDS, icon: FileText, tone: "blue" },
-]
-
-const ACCESS_OPTIONS: ActionItem[] = [
-  { title: "Pay per visit", description: "Pay for the care you need.", href: "/portal/access/pay-per-visit", icon: Globe, tone: "green" },
-  { title: "Membership", description: "Additional benefits, where available.", href: `${ROUTES.PORTAL.PROFILE}/membership/lifecome`, icon: Crown, tone: "blue" },
-  { title: "Employer access", description: "Through an eligible employer or sponsor.", href: `${ROUTES.PORTAL.PROFILE}/membership/employer`, icon: Building2, tone: "blue" },
-  { title: "Payment and cover", description: "Every way to fund your care.", href: ROUTES.PORTAL.PAYMENT_AND_COVER, icon: Wallet, tone: "green" },
-  // INSURANCE PAUSED: checking insurance cover is part of the paused insurance service. Uncomment to bring it back.
-  // { title: "Health plan access", description: "Check cover for your selected service.", href: `${ROUTES.PORTAL.PROFILE}/membership/insurance`, icon: ShieldCheck, tone: "green" },
-]
-
-const ACTIVITY: ActionItem[] = [
-  { title: "Visits", description: "Appointments & care visits", href: ROUTES.PORTAL.APPOINTMENTS, icon: Calendar, tone: "green" },
-  { title: "Health records", description: "Your records & care plans", href: ROUTES.PORTAL.RECORDS, icon: FileText, tone: "blue" },
-]
-
-const MEMBERSHIP: ActionItem = {
-  title: "Membership & benefits",
-  description: "View your access and funding",
-  href: `${ROUTES.PORTAL.PROFILE}/membership`,
-  icon: IdCard,
+const NEXT_STEP: ActionItem = {
+  title: "Book a GP appointment",
+  description: "Choose a time that works for you",
+  href: ROUTES.PORTAL.BOOK,
+  icon: Video,
   tone: "blue",
 }
+
+const YOUR_HEALTH: ActionItem[] = [
+  { title: "Visits & appointments", description: "Bookings across your services", href: ROUTES.PORTAL.APPOINTMENTS, icon: Calendar, tone: "blue" },
+  { title: "Health records", description: "Consultation notes, referrals & results", href: ROUTES.PORTAL.RECORDS, icon: FileText, tone: "blue" },
+  { title: "Membership & benefits", description: "Your plan and employer access", href: `${ROUTES.PORTAL.PROFILE}/membership`, icon: ShieldCheck, tone: "green" },
+  // Also leads on to Pay per visit
+  { title: "Payment and cover", description: "Every way to fund your care", href: ROUTES.PORTAL.PAYMENT_AND_COVER, icon: Wallet, tone: "green" },
+]
 
 const URGENT_HELP: ActionItem = {
   title: "Need urgent help?",
@@ -102,33 +76,17 @@ export default function PatientDashboardPage() {
         </PrimaryActionLink>
       </section>
 
-      <section aria-labelledby="your-care" className="space-y-3">
-        <SectionHeading id="your-care" title="Your care" action={{ label: "View all", href: ROUTES.PORTAL.APPOINTMENTS }} />
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-          {YOUR_CARE.map((item) => (
-            <ActionRow key={item.title} item={item} size="lg" />
-          ))}
-        </div>
+      <section aria-labelledby="your-next-step" className="space-y-3">
+        <SectionHeading id="your-next-step" title="Your next step" />
+        <ActionRow item={NEXT_STEP} size="lg" />
       </section>
 
-      <section aria-labelledby="ways-to-pay" className="space-y-3">
-        <SectionHeading id="ways-to-pay" title="Ways to pay and access care" description="Choose an option when you book." />
+      <section aria-labelledby="your-health" className="space-y-3">
+        <SectionHeading id="your-health" title="Your health, together" />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-          {ACCESS_OPTIONS.map((item) => (
+          {YOUR_HEALTH.map((item) => (
             <ActionRow key={item.href} item={item} size="lg" />
           ))}
-        </div>
-      </section>
-
-      <section aria-labelledby="your-activity" className="space-y-3">
-        <SectionHeading id="your-activity" title="Your activity" />
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-          {ACTIVITY.map((item) => (
-            <ActionRow key={item.title} item={item} size="lg" />
-          ))}
-          <div className="sm:col-span-2">
-            <ActionRow item={MEMBERSHIP} />
-          </div>
         </div>
       </section>
 

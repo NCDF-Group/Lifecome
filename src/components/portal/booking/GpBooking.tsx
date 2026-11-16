@@ -3,21 +3,34 @@
 import React, { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { CalendarX, ChevronRight, Info, UserRoundX } from "lucide-react"
+import { CalendarX, ChevronRight, ExternalLink, Hospital, Info, MapPin, MapPinOff, UserRoundX } from "lucide-react"
 import { SummaryList, actionButtonClass, appointmentPath } from "@/components/portal/appointments/shared"
 import { Notice } from "@/components/portal/messages/shared"
+import { ServiceChecklist } from "@/components/portal/services/shared"
 import { Avatar, EmptyState, ErrorState, FOCUS_RING, LoadingCards } from "@/components/portal/ui"
-import { useAvailability, useClinicalServices, useOnlineProviders } from "@/hooks/useAppointments"
+import { useAvailability, useClinicAvailability, useClinicalServices, useClinics, useOnlineProviders } from "@/hooks/useAppointments"
+import type { Resource } from "@/hooks/useResource"
 import { getApiErrorMessage, type ApiError } from "@/lib/api-client"
 import { MODE_LABELS, formatDateTile, formatFee, formatLongDate, formatTime, groupOpenSlots, toUkDayKey } from "@/lib/appointments"
 import { ROUTES } from "@/lib/constants"
 import { cn } from "@/lib/utils"
-import { appointmentService, type AvailabilitySlot, type ClinicalService, type CreateAppointmentInput } from "@/services/appointment.service"
+import {
+  appointmentService,
+  type AvailabilitySlot,
+  type ClinicalService,
+  type CreateAppointmentInput,
+  type OperatingClinic,
+} from "@/services/appointment.service"
 import type { Doctor } from "@/types"
 import { CheckboxField, FIELD, FIELD_LABEL, RadioCard, SelectField, StepLayout, optionState } from "./shared"
 
-const BOOKING_PATH = ROUTES.PORTAL.BOOK_ONLINE_GP
-const stepPath = (step: number) => `${BOOKING_PATH}?step=${step}`
+/** GP appointments are booked online (by video) or in person at one of our clinics */
+export type BookingMode = "online" | "clinic"
+
+const MODES = {
+  online: { path: ROUTES.PORTAL.BOOK_ONLINE_GP, service: "Online GP", appointments: "Online GP appointments", consultationMode: "video" },
+  clinic: { path: ROUTES.PORTAL.BOOK_CLINIC_GP, service: "In-clinic GP", appointments: "In-clinic GP appointments", consultationMode: "in_person" },
+} as const
 
 const COUNTRY_UK = "United Kingdom"
 const PAYMENT_ROUTE = "Pay as you go"
@@ -27,6 +40,7 @@ const CONTINUE_BUTTON = actionButtonClass("primary", "justify-center")
 const OUTLINE_BUTTON = actionButtonClass("outline", "justify-center border-blue-200")
 const TEXT_LINK = cn("inline-block rounded-lg px-3 py-2 text-sm sm:text-[15px] font-medium text-[#0062F5] hover:underline cursor-pointer", FOCUS_RING)
 const TILE_FOCUS = "peer-focus-visible:ring-2 peer-focus-visible:ring-[#0062F5] peer-focus-visible:ring-offset-2"
+const ROW_BUTTON = cn("group w-full flex items-center gap-3 sm:gap-4 rounded-2xl text-left cursor-pointer", FOCUS_RING)
 
 const WHO_OPTIONS = [
   { value: "self", label: "Myself · age 18 or over" },
@@ -37,6 +51,7 @@ const WHERE_OPTIONS = [
   { value: "elsewhere", label: "Somewhere else" },
 ]
 const DURATION_OPTIONS = ["Less than a week", "1 to 4 weeks", "1 to 6 months", "More than 6 months"].map((value) => ({ value, label: value }))
+const CLINIC_CHECKLIST = ["Bring photo identification", "Bring a list of current medicines", "Arrive before your appointment time"]
 
 // The catalogue has no separate medication review or menopause service, so those are booked as a
 // GP consultation, with the reason going to the clinician in the intake
@@ -48,18 +63,23 @@ const REASONS = [
 ] as const
 
 type Reason = (typeof REASONS)[number]
+/** In a clinic, the time comes with whichever clinician is free then */
+type ChosenSlot = AvailabilitySlot & { providerName?: string }
 
 interface BookingForm {
   who: string
   where: string
   understood: boolean
   reason: Reason
+  /** Online: the GP chosen. In-clinic bookings choose a clinic and time instead. */
   provider: Doctor | null
+  clinic: OperatingClinic | null
   day: string | null
-  slot: AvailabilitySlot | null
+  slot: ChosenSlot | null
   /** Null until edited, so it can follow whichever reason was chosen. */
   discuss: string | null
   medicines: string
+  accessNeeds: string
   duration: string
   sharingAgreed: boolean
   termsAgreed: boolean
@@ -71,10 +91,12 @@ const INITIAL_FORM: BookingForm = {
   understood: false,
   reason: REASONS[0],
   provider: null,
+  clinic: null,
   day: null,
   slot: null,
   discuss: null,
   medicines: "",
+  accessNeeds: "",
   duration: DURATION_OPTIONS[0].value,
   sharingAgreed: false,
   termsAgreed: false,
@@ -84,11 +106,12 @@ const PAYMENT_STEP = 7
 
 const getDiscussion = (form: BookingForm) => form.discuss ?? form.reason.title
 const canPassEligibility = (form: BookingForm) => form.who === "self" && form.where === "uk" && form.understood
+const formatClinicAddress = (clinic: OperatingClinic) => `${clinic.address}, ${clinic.postcode}`
 
 /** A step can only be opened once the ones before it are complete, e.g. after a refresh clears the form. */
-function getFurthestStep(form: BookingForm) {
+function getFurthestStep(form: BookingForm, mode: BookingMode) {
   if (!canPassEligibility(form)) return 1
-  if (!form.provider) return 3
+  if (mode === "clinic" ? !form.clinic : !form.provider) return 3
   if (!form.slot) return 4
   if (!getDiscussion(form).trim() || !form.sharingAgreed) return 5
   if (!form.termsAgreed) return 6
@@ -96,12 +119,15 @@ function getFurthestStep(form: BookingForm) {
 }
 
 interface StepProps {
+  mode: BookingMode
   form: BookingForm
   update: (changes: Partial<BookingForm>) => void
   goTo: (step: number) => void
+  stepPath: (step: number) => string
 }
 
-function BeforeYouBook({ form, update, goTo }: StepProps) {
+function BeforeYouBook({ mode, form, update, goTo }: StepProps) {
+  const { appointments } = MODES[mode]
   return (
     <StepLayout step={1} backHref={ROUTES.PORTAL.BOOK} title="Before you book" description="A few details to guide you to the right appointment.">
       <SelectField id="booking-who" label="Who is the appointment for?" value={form.who} options={WHO_OPTIONS} onChange={(who) => update({ who })} />
@@ -111,10 +137,10 @@ function BeforeYouBook({ form, update, goTo }: StepProps) {
       </CheckboxField>
       <Notice icon={Info}>
         {form.who !== "self"
-          ? "Online GP appointments can only be booked for yourself at the moment."
+          ? `${appointments} can only be booked for yourself at the moment.`
           : form.where !== "uk"
-            ? `Online GP appointments are only available in the ${COUNTRY_UK} at the moment.`
-            : `Online GP appointments are for adults in the ${COUNTRY_UK}.`}
+            ? `${appointments} are only available in the ${COUNTRY_UK} at the moment.`
+            : `${appointments} are for adults in the ${COUNTRY_UK}.`}
       </Notice>
       <button type="button" onClick={() => goTo(2)} disabled={!canPassEligibility(form)} className={CONTINUE_BUTTON}>
         Continue
@@ -128,7 +154,16 @@ function BeforeYouBook({ form, update, goTo }: StepProps) {
   )
 }
 
-function WhatCanWeHelpWith({ form, update, goTo, services, servicesError, reloadServices }: StepProps & { services: ClinicalService[] | null; servicesError: string | null; reloadServices: () => void }) {
+function WhatCanWeHelpWith({
+  mode,
+  form,
+  update,
+  goTo,
+  stepPath,
+  services,
+  servicesError,
+  reloadServices,
+}: StepProps & { services: ClinicalService[] | null; servicesError: string | null; reloadServices: () => void }) {
   const isUnavailable = services !== null && !services.some((service) => service.code === form.reason.serviceCode && service.isActive)
   return (
     <StepLayout step={2} backHref={stepPath(1)} onBack={() => goTo(1)} title="What can we help with?" description="Choose the closest match. You can tell your GP more before the appointment.">
@@ -140,13 +175,17 @@ function WhatCanWeHelpWith({ form, update, goTo, services, servicesError, reload
             title={reason.title}
             description={reason.description}
             checked={form.reason.id === reason.id}
-            // A different specialty means a different list of clinicians, so any choice made is cleared
+            // A different specialty means different clinicians, so any clinician or time chosen is cleared
             onChange={() => update(reason.specialty === form.reason.specialty ? { reason } : { reason, provider: null, day: null, slot: null })}
           />
         ))}
       </div>
       {servicesError && <ErrorState message={servicesError} onRetry={reloadServices} />}
-      {isUnavailable && <Notice icon={Info}>This appointment type can&apos;t be booked online at the moment. Please choose another or message your GP team.</Notice>}
+      {isUnavailable && (
+        <Notice icon={Info}>
+          This appointment type can&apos;t be booked {mode === "clinic" ? "in a clinic" : "online"} at the moment. Please choose another or message your GP team.
+        </Notice>
+      )}
       <button type="button" onClick={() => goTo(3)} disabled={!services || isUnavailable} className={CONTINUE_BUTTON}>
         Continue
       </button>
@@ -154,7 +193,9 @@ function WhatCanWeHelpWith({ form, update, goTo, services, servicesError, reload
   )
 }
 
-function ChooseGp({ form, update, goTo }: StepProps) {
+// ─── Online: choose a GP ─────────────────────────────────────────────────────
+
+function ChooseGp({ form, update, goTo, stepPath }: StepProps) {
   const providers = useOnlineProviders(form.reason.specialty)
   const [isFinding, setIsFinding] = useState(false)
   const [findError, setFindError] = useState<string | null>(null)
@@ -203,7 +244,7 @@ function ChooseGp({ form, update, goTo }: StepProps) {
           <ul>
             {providers.data.map((provider) => (
               <li key={provider.id}>
-                <button type="button" onClick={() => choose(provider)} className={cn("group w-full flex items-center gap-3 sm:gap-4 rounded-2xl text-left cursor-pointer", FOCUS_RING)}>
+                <button type="button" onClick={() => choose(provider)} className={ROW_BUTTON}>
                   <Avatar name={provider.displayName} tone="blue" className="w-[60px] h-[60px] text-xl underline" />
                   <span className="flex-1 min-w-0">
                     <span className="block text-base sm:text-[17px] font-semibold text-[#0062F5] leading-snug underline">{provider.displayName}</span>
@@ -226,19 +267,178 @@ function ChooseGp({ form, update, goTo }: StepProps) {
   )
 }
 
-function ChooseTime({ form, update, goTo, slotError }: StepProps & { slotError: string | null }) {
-  const availability = useAvailability(form.provider?.id ?? null)
+// ─── In-clinic: choose a clinic ──────────────────────────────────────────────
+
+const clinicPath = (stepPath: StepProps["stepPath"], clinicId: string) => `${stepPath(3)}&clinic=${encodeURIComponent(clinicId)}`
+
+function ChooseClinic(props: StepProps) {
+  const { form, update, goTo, stepPath } = props
+  const clinics = useClinics()
+  const viewingId = useSearchParams().get("clinic")
+  const viewing = viewingId ? clinics.data?.find((clinic) => clinic.id === viewingId) : undefined
+
+  const open = (clinic: OperatingClinic) => {
+    window.history.pushState(null, "", clinicPath(stepPath, clinic.id))
+    window.scrollTo(0, 0)
+  }
+
+  if (viewing) {
+    return (
+      <ClinicDetails
+        {...props}
+        clinic={viewing}
+        onChoose={() => {
+          // Times belong to one clinic, so a time chosen somewhere else can't carry over
+          update(viewing.id === form.clinic?.id ? {} : { clinic: viewing, day: null, slot: null })
+          goTo(4)
+        }}
+      />
+    )
+  }
+
+  return (
+    <StepLayout step={3} backHref={stepPath(2)} onBack={() => goTo(2)} title="Choose a clinic" description="See a GP in person at one of our clinics.">
+      {clinics.isLoading && <LoadingCards label="Loading clinics" />}
+      {clinics.error && <ErrorState message={clinics.error} onRetry={clinics.reload} />}
+      {clinics.data?.length === 0 && (
+        <EmptyState icon={MapPinOff} title="No clinics available" description="There are no clinics taking bookings right now. You can book an online GP appointment instead." />
+      )}
+      {clinics.data && clinics.data.length > 0 && (
+        <ul className="space-y-4">
+          {clinics.data.map((clinic) => (
+            <li key={clinic.id}>
+              <button type="button" onClick={() => open(clinic)} className={ROW_BUTTON}>
+                <span className="w-[60px] h-[60px] shrink-0 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                  <Hospital className="w-7 h-7" aria-hidden />
+                </span>
+                <span className="flex-1 min-w-0">
+                  <span className="block text-base sm:text-[17px] font-semibold text-[#0062F5] leading-snug underline">{clinic.name}</span>
+                  <span className="block text-sm sm:text-[15px] text-slate-500 leading-snug mt-1">{formatClinicAddress(clinic)}</span>
+                  {clinic.openingHours && <span className="block text-sm text-slate-500 leading-snug mt-0.5">{clinic.openingHours}</span>}
+                </span>
+                <ChevronRight className="w-6 h-6 shrink-0 text-[#0062F5] transition-transform group-hover:translate-x-0.5" aria-hidden />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </StepLayout>
+  )
+}
+
+/** The clinic's address, access and what to bring, before choosing a time there */
+function ClinicDetails({ clinic, goTo, stepPath, onChoose }: StepProps & { clinic: OperatingClinic; onChoose: () => void }) {
+  const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${clinic.name}, ${formatClinicAddress(clinic)}`)}`
+  const rows = [
+    { label: "Address", value: formatClinicAddress(clinic) },
+    ...(clinic.openingHours ? [{ label: "Opening hours", value: clinic.openingHours }] : []),
+    ...(clinic.accessibilityDetails ? [{ label: "Access", value: clinic.accessibilityDetails }] : []),
+    ...(clinic.phone
+      ? [
+          {
+            label: "Phone",
+            value: (
+              <a href={`tel:${clinic.phone.replace(/\s+/g, "")}`} className="text-[#0062F5] hover:underline">
+                {clinic.phone}
+              </a>
+            ),
+          },
+        ]
+      : []),
+    { label: "Appointment", value: "In-person GP consultation" },
+  ]
+
+  return (
+    <StepLayout backHref={stepPath(3)} onBack={() => goTo(3)} title={clinic.name} description={`${clinic.city} · GP clinic`}>
+      <a
+        href={mapsHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={cn("relative block h-[150px] sm:h-[180px] overflow-hidden rounded-2xl bg-[#E9F2EC]", FOCUS_RING)}
+      >
+        {/* A simple street pattern behind the pin */}
+        <span aria-hidden className="absolute -left-6 top-[38%] h-7 w-[130%] -rotate-[14deg] bg-white/80" />
+        <span aria-hidden className="absolute left-[18%] -top-6 h-[140%] w-6 rotate-[24deg] bg-white/80" />
+        <span aria-hidden className="absolute right-[22%] -top-6 h-[140%] w-5 -rotate-[32deg] bg-white/70" />
+        <MapPin aria-hidden className="absolute left-1/2 top-1/2 h-10 w-10 -translate-x-1/2 -translate-y-[70%] text-[#0062F5]" strokeWidth={2.25} />
+        <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-md bg-white/95 px-2.5 py-1 text-xs sm:text-[13px] font-medium text-slate-700 shadow-sm">
+          Open in Google Maps
+          <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+          <span className="sr-only">(opens in a new tab)</span>
+        </span>
+      </a>
+
+      <SummaryList rows={rows} />
+
+      <ServiceChecklist items={CLINIC_CHECKLIST} label="Before your appointment" />
+
+      {(clinic.directions || clinic.arrivalInstructions) && (
+        <section aria-labelledby="clinic-getting-there" className="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+          <h2 id="clinic-getting-there" className="text-base sm:text-[17px] font-bold text-slate-900">
+            Getting there
+          </h2>
+          {clinic.directions && <p className="mt-1.5 text-sm sm:text-[15px] text-slate-500 leading-relaxed">{clinic.directions}</p>}
+          {clinic.arrivalInstructions && <p className="mt-1.5 text-sm sm:text-[15px] text-slate-500 leading-relaxed">{clinic.arrivalInstructions}</p>}
+        </section>
+      )}
+
+      <button type="button" onClick={onChoose} className={CONTINUE_BUTTON}>
+        Choose a clinic appointment
+      </button>
+    </StepLayout>
+  )
+}
+
+// ─── Choose a time ───────────────────────────────────────────────────────────
+
+function OnlineTime(props: StepProps & { slotError: string | null }) {
+  const availability = useAvailability(props.form.provider?.id ?? null)
+  return (
+    <ChooseTime
+      {...props}
+      availability={availability}
+      description={`${props.form.provider?.displayName} · ${MODES.online.service}`}
+      emptyDescription="This clinician has no open times right now. Please go back and choose someone else."
+    />
+  )
+}
+
+function ClinicTime(props: StepProps & { slotError: string | null }) {
+  const availability = useClinicAvailability(props.form.clinic?.id ?? null, props.form.reason.specialty)
+  // Several clinicians can be free at once, so each time is offered once, with the first of them
+  const slots = useMemo(() => {
+    const seen = new Set<string>()
+    return availability.data?.filter((slot) => !seen.has(slot.startsAt) && Boolean(seen.add(slot.startsAt))) ?? null
+  }, [availability.data])
+  return (
+    <ChooseTime
+      {...props}
+      availability={{ ...availability, data: slots }}
+      description={`${props.form.clinic?.name} · ${MODES.clinic.service}`}
+      emptyDescription="This clinic has no open times for this appointment right now. Please go back and choose another clinic, or check again later."
+    />
+  )
+}
+
+function ChooseTime<T extends ChosenSlot>({
+  form,
+  update,
+  goTo,
+  stepPath,
+  slotError,
+  availability,
+  description,
+  emptyDescription,
+}: StepProps & { slotError: string | null; availability: Resource<T[]>; description: string; emptyDescription: string }) {
   const days = useMemo(() => (availability.data ? groupOpenSlots(availability.data, "") : []), [availability.data])
   const activeDay = days.find((day) => day.key === form.day) ?? days[0]
 
   return (
-    <StepLayout step={4} backHref={stepPath(3)} onBack={() => goTo(3)} title="Choose your time" description={`${form.provider?.displayName} · Online GP`}>
+    <StepLayout step={4} backHref={stepPath(3)} onBack={() => goTo(3)} title="Choose your time" description={description}>
       {slotError && <ErrorState message={slotError} />}
       {availability.isLoading && <LoadingCards label="Loading available times" />}
       {availability.error && <ErrorState message={availability.error} onRetry={availability.reload} />}
-      {availability.data && days.length === 0 && (
-        <EmptyState icon={CalendarX} title="No times available" description="This clinician has no open times right now. Please go back and choose someone else." />
-      )}
+      {availability.data && days.length === 0 && <EmptyState icon={CalendarX} title="No times available" description={emptyDescription} />}
       {activeDay && (
         <>
           <fieldset>
@@ -276,6 +476,11 @@ function ChooseTime({ form, update, goTo, slotError }: StepProps & { slotError: 
               })}
             </div>
           </fieldset>
+          {form.slot?.providerName && (
+            <p className="text-sm sm:text-[15px] text-slate-500" aria-live="polite">
+              With {form.slot.providerName}
+            </p>
+          )}
           <button type="button" onClick={() => goTo(5)} disabled={!form.slot} className={CONTINUE_BUTTON}>
             {form.slot ? "Continue" : "Choose a time to continue"}
           </button>
@@ -285,22 +490,34 @@ function ChooseTime({ form, update, goTo, slotError }: StepProps & { slotError: 
   )
 }
 
-function HelpYourGpPrepare({ form, update, goTo }: StepProps) {
+// ─── Prepare, review and pay ─────────────────────────────────────────────────
+
+function TextAreaField({ id, label, value, max, onChange }: { id: string; label: string; value: string; max: number; onChange: (value: string) => void }) {
+  return (
+    <div>
+      <label htmlFor={id} className={FIELD_LABEL}>
+        {label}
+      </label>
+      <textarea id={id} rows={4} maxLength={max} value={value} onChange={(event) => onChange(event.target.value)} className={cn(FIELD, "py-3 resize-y")} />
+    </div>
+  )
+}
+
+function HelpYourGpPrepare({ mode, form, update, goTo, stepPath }: StepProps) {
   const discussion = getDiscussion(form)
   return (
     <StepLayout step={5} backHref={stepPath(4)} onBack={() => goTo(4)} title="Help your GP prepare" description="This helps your GP get ready for your appointment.">
-      <div>
-        <label htmlFor="booking-discuss" className={FIELD_LABEL}>
-          What would you like to discuss?
-        </label>
-        <textarea id="booking-discuss" rows={4} maxLength={1500} value={discussion} onChange={(event) => update({ discuss: event.target.value })} className={cn(FIELD, "py-3 resize-y")} />
-      </div>
-      <div>
-        <label htmlFor="booking-medicines" className={FIELD_LABEL}>
-          Current medication or allergies (optional)
-        </label>
-        <textarea id="booking-medicines" rows={4} maxLength={2000} value={form.medicines} onChange={(event) => update({ medicines: event.target.value })} className={cn(FIELD, "py-3 resize-y")} />
-      </div>
+      <TextAreaField id="booking-discuss" label="What would you like to discuss?" value={discussion} max={1500} onChange={(discuss) => update({ discuss })} />
+      <TextAreaField id="booking-medicines" label="Current medication or allergies (optional)" value={form.medicines} max={2000} onChange={(medicines) => update({ medicines })} />
+      {mode === "clinic" && (
+        <TextAreaField
+          id="booking-access"
+          label="Access or support needs at the clinic (optional)"
+          value={form.accessNeeds}
+          max={1000}
+          onChange={(accessNeeds) => update({ accessNeeds })}
+        />
+      )}
       <SelectField id="booking-duration" label="How long has this been a concern?" value={form.duration} options={DURATION_OPTIONS} onChange={(duration) => update({ duration })} />
       <CheckboxField checked={form.sharingAgreed} onChange={(sharingAgreed) => update({ sharingAgreed })}>
         I agree to share this information with the care team for this appointment.
@@ -312,14 +529,14 @@ function HelpYourGpPrepare({ form, update, goTo }: StepProps) {
   )
 }
 
-function ReviewAppointment({ form, update, goTo, service }: StepProps & { service: ClinicalService | undefined }) {
+function ReviewAppointment({ mode, form, update, goTo, stepPath, service }: StepProps & { service: ClinicalService | undefined }) {
   const startsAt = form.slot?.startsAt ?? ""
   const rows = [
-    { label: "Service", value: "Online GP" },
-    { label: "Clinician", value: form.provider?.displayName },
+    { label: "Service", value: MODES[mode].service },
+    { label: "Clinician", value: form.provider?.displayName ?? form.slot?.providerName },
     { label: "Date", value: formatLongDate(startsAt) },
     { label: "Time", value: `${formatTime(startsAt)} · UK time` },
-    { label: "Location", value: MODE_LABELS.video.location },
+    { label: "Location", value: form.clinic ? `${form.clinic.name}, ${formatClinicAddress(form.clinic)}` : MODE_LABELS.video.location },
   ]
 
   return (
@@ -348,7 +565,14 @@ function ReviewAppointment({ form, update, goTo, service }: StepProps & { servic
   )
 }
 
-function CompleteBooking({ goTo, service, onBook, isBooking, bookError }: StepProps & { service: ClinicalService | undefined; onBook: () => void; isBooking: boolean; bookError: string | null }) {
+function CompleteBooking({
+  goTo,
+  stepPath,
+  service,
+  onBook,
+  isBooking,
+  bookError,
+}: StepProps & { service: ClinicalService | undefined; onBook: () => void; isBooking: boolean; bookError: string | null }) {
   return (
     <StepLayout backHref={stepPath(6)} onBack={() => goTo(6)} title="Complete your booking" description="Review your payment before confirming.">
       <SummaryList
@@ -367,15 +591,26 @@ function CompleteBooking({ goTo, service, onBook, isBooking, bookError }: StepPr
   )
 }
 
-export function OnlineGpBooking() {
+/** Errors that mean the time chosen can't be booked, so the patient goes back to choose another */
+const SLOT_ERRORS = new Set(["SLOT_UNAVAILABLE", "SLOT_CLINIC_MISMATCH", "SLOT_IN_PAST"])
+
+export function GpBooking({ mode }: { mode: BookingMode }) {
   const router = useRouter()
-  const requestedStep = Number(useSearchParams().get("step")) || 1
+  const searchParams = useSearchParams()
+  const requestedStep = Number(searchParams.get("step")) || 1
   const services = useClinicalServices()
-  const [form, setForm] = useState(INITIAL_FORM)
+  // Other pages can open the booking on a reason, e.g. Menopause Care's "Book a review"
+  const [form, setForm] = useState<BookingForm>(() => {
+    const reason = REASONS.find((option) => option.id === searchParams.get("reason"))
+    const discuss = searchParams.get("discuss")?.trim().slice(0, 1500)
+    return { ...INITIAL_FORM, ...(reason && { reason }), ...(discuss && { discuss }) }
+  })
   const [isBooking, setIsBooking] = useState(false)
   const [bookError, setBookError] = useState<string | null>(null)
   const [slotError, setSlotError] = useState<string | null>(null)
 
+  const { path, consultationMode } = MODES[mode]
+  const stepPath = (step: number) => `${path}?step=${step}`
   const update = (changes: Partial<BookingForm>) => setForm((current) => ({ ...current, ...changes }))
   // Steps change in the browser, as a failed trip to the server would reload the page and lose the form
   const goTo = (step: number) => {
@@ -385,33 +620,37 @@ export function OnlineGpBooking() {
     window.scrollTo(0, 0)
   }
 
-  const step = Math.min(requestedStep, getFurthestStep(form))
+  const step = Math.min(requestedStep, getFurthestStep(form, mode))
   const service = services.data?.find((option) => option.code === form.reason.serviceCode)
-  const stepProps = { form, update, goTo }
+  const stepProps = { mode, form, update, goTo, stepPath }
 
   // Brings the URL back to the step shown, or finishing that step would skip ahead to the old one
   useEffect(() => {
     if (requestedStep > step) window.history.replaceState(null, "", stepPath(step))
+    // stepPath only changes with the mode, which a page never changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [requestedStep, step])
 
   const handleBook = async () => {
-    if (!service || !form.provider || !form.slot) return
+    if (!service || !form.slot) return
     setBookError(null)
     setIsBooking(true)
     const discussion = getDiscussion(form).trim()
     const input: CreateAppointmentInput = {
-      providerId: form.provider.id,
+      providerId: form.slot.providerId,
       clinicalServiceId: service.id,
       availabilitySlotId: form.slot.id,
-      consultationMode: "video",
+      consultationMode,
+      ...(form.clinic && mode === "clinic" && { clinicId: form.clinic.id }),
       presentingConcern: discussion,
       fundingRoute: "pay_per_visit",
       serviceCategory: form.reason.category,
       intake: {
         reason: `${form.reason.title}: ${discussion}\nHow long: ${form.duration}`,
         medicinesAndAllergies: form.medicines.trim() || undefined,
+        accessibilitySupport: (mode === "clinic" && form.accessNeeds.trim()) || undefined,
         patientLocation: COUNTRY_UK,
-        understoodRemoteLimits: form.understood,
+        understoodRemoteLimits: mode === "online" ? form.understood : undefined,
       },
     }
 
@@ -420,7 +659,7 @@ export function OnlineGpBooking() {
       appointmentId = (await appointmentService.bookAppointment(input)).id
     } catch (cause) {
       const message = getApiErrorMessage(cause, "We couldn't book this appointment. Please try again.")
-      if ((cause as ApiError).code === "SLOT_UNAVAILABLE") {
+      if (SLOT_ERRORS.has((cause as ApiError).code ?? "")) {
         // Taken while the patient was on this page, so they go back to choose a time that's still open
         setSlotError(message)
         update({ slot: null })
@@ -441,9 +680,9 @@ export function OnlineGpBooking() {
     case 2:
       return <WhatCanWeHelpWith {...stepProps} services={services.data} servicesError={services.error} reloadServices={services.reload} />
     case 3:
-      return <ChooseGp {...stepProps} />
+      return mode === "clinic" ? <ChooseClinic {...stepProps} /> : <ChooseGp {...stepProps} />
     case 4:
-      return <ChooseTime {...stepProps} slotError={slotError} />
+      return mode === "clinic" ? <ClinicTime {...stepProps} slotError={slotError} /> : <OnlineTime {...stepProps} slotError={slotError} />
     case 5:
       return <HelpYourGpPrepare {...stepProps} />
     case 6:

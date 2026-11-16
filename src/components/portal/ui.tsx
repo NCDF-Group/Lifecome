@@ -45,7 +45,7 @@ export const ICON_BACKGROUNDS: Record<Tone, string> = {
   teal: "bg-teal-100/70",
 }
 
-import { FOCUS_RING, PRIMARY_BUTTON } from "./styles"
+import { CARD_GRID, FOCUS_RING, FULL_WIDTH_BUTTONS, PRIMARY_BUTTON } from "./styles"
 
 export function IconBadge({
   icon: Icon,
@@ -198,7 +198,7 @@ export function PageHeader({ eyebrow, title, description }: { eyebrow?: React.Re
       <h1 className={cn("text-[28px] sm:text-[32px] font-bold text-slate-900 tracking-tight leading-tight", eyebrow && "mt-1")}>
         {title}
       </h1>
-      {description && <p className="text-sm sm:text-[15px] text-slate-500 mt-1.5">{description}</p>}
+      {description && <p className="text-sm sm:text-[15px] text-slate-500 mt-1.5 max-w-2xl">{description}</p>}
     </header>
   )
 }
@@ -236,9 +236,44 @@ export function SectionHeading({
   )
 }
 
-/** Keeps every portal page on the same readable column width. `wide` stretches it to Home's card width, from the left. */
-export function PageContainer({ children, className, wide = false }: { children: React.ReactNode; className?: string; wide?: boolean }) {
-  return <div className={cn("w-full space-y-6 sm:space-y-8", wide ? "max-w-[1200px]" : "max-w-[968px] mx-auto", className)}>{children}</div>
+/** Same centred width as every portal page, so the Back link lines up with the page heading. */
+export const PAGE_WIDTH = "w-full max-w-[1200px] mx-auto"
+
+/**
+ * Every portal page sits in the same centred column, so headings line up from page to page.
+ * `narrow` is for forms and confirmations, which read best in a shorter line, with full-width buttons.
+ */
+export function PageContainer({ children, className, narrow = false }: { children: React.ReactNode; className?: string; narrow?: boolean }) {
+  return (
+    <div className={cn("w-full mx-auto space-y-6 sm:space-y-8", narrow ? cn("max-w-[720px]", FULL_WIDTH_BUTTONS) : "max-w-[1200px]", className)}>
+      {children}
+    </div>
+  )
+}
+
+/**
+ * Detail pages on a computer: the main content, with key facts and actions in a panel beside it
+ * that stays in view while scrolling. On phones and tablets the panel follows the content, as before.
+ * `after` is more content under the main column that comes after the panel on a phone.
+ */
+export function PageColumns({ children, aside, after, className }: { children: React.ReactNode; aside: React.ReactNode; after?: React.ReactNode; className?: string }) {
+  return (
+    <div className={cn("grid gap-5 lg:gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start", className)}>
+      <div className="min-w-0 space-y-5">{children}</div>
+      <aside className={cn("min-w-0 space-y-4 lg:sticky lg:top-24 lg:[&_.action-button]:w-full lg:[&_.action-button]:min-w-0", after !== undefined && "lg:row-span-2")}>{aside}</aside>
+      {after !== undefined && <div className="min-w-0 space-y-5">{after}</div>}
+    </div>
+  )
+}
+
+/** The side panel's box. On phones its contents sit in the page as they always have, with no box or title. */
+export function SidePanel({ title, children, className }: { title?: string; children: React.ReactNode; className?: string }) {
+  return (
+    <section className={cn("space-y-4 lg:rounded-2xl lg:border lg:border-slate-200 lg:bg-white lg:p-5", className)}>
+      {title && <h2 className="hidden lg:block text-[17px] font-bold text-slate-900">{title}</h2>}
+      {children}
+    </section>
+  )
 }
 
 // ─── Settings ────────────────────────────────────────────────────────────────
@@ -425,4 +460,4 @@ export function StatusChip({ tone, children }: { tone: ChipTone; children: React
   return <span className={cn("inline-flex rounded-md px-2 py-1 text-xs font-semibold", CHIP_TONES[tone])}>{children}</span>
 }
 
-export { FOCUS_RING, PRIMARY_BUTTON }
+export { CARD_GRID, FOCUS_RING, FULL_WIDTH_BUTTONS, PRIMARY_BUTTON }

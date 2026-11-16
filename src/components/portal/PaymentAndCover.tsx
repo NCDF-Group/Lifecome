@@ -5,6 +5,7 @@ import { Check, CreditCard, FileText, MessageSquareText, ShieldCheck, Star, User
 import { PageContainer, PageHeader, type ActionItem } from "@/components/portal/ui"
 import { ROUTES } from "@/lib/constants"
 import { ServiceRow } from "./services/shared"
+import { CARD_GRID } from "@/components/portal/styles"
 
 const HUB = ROUTES.PORTAL.PAYMENT_AND_COVER
 const MEMBERSHIP = `${ROUTES.PORTAL.PROFILE}/membership`
@@ -33,7 +34,7 @@ export function PaymentAndCover() {
   return (
     <PageContainer className="space-y-5">
       <PageHeader title="Payment and Cover" description="Choose how to fund your care. Eligibility is checked for each service." />
-      <ul className="space-y-2.5">
+      <ul className={CARD_GRID}>
         {OPTIONS.map((item) => (
           <li key={item.title}>
             <ServiceRow item={item} size="lg" />

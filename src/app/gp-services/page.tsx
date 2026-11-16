@@ -62,18 +62,18 @@ export default function GpServicesPage() {
 
         {/* 1. HERO SECTION matching Figma */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 lg:pt-12 lg:pb-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
             {/* Left Content */}
             <div className="lg:col-span-6 space-y-6">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 GP Services
               </span>
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.1]">
+              <h1 className="text-[34px] sm:text-[42px] lg:text-[50px] font-extrabold text-slate-900 tracking-tight leading-[1.08]">
                 Speak to a GP.<br />
                 Wherever you feel<br />
                 comfortable.
               </h1>
-              <p className="text-base sm:text-lg text-slate-600 max-w-lg leading-relaxed">
+              <p className="text-[15px] sm:text-[17px] text-slate-600 max-w-lg leading-relaxed">
                 Private GP appointments by secure video, for adults aged 18+ physically in England.
               </p>
 
@@ -98,8 +98,10 @@ export default function GpServicesPage() {
             </div>
 
             {/* Right Hero Video Mockup Image */}
-            <div className="lg:col-span-6 relative">
-              <div className="relative rounded-3xl overflow-hidden shadow-lg border border-slate-100 aspect-[4/3] w-full max-w-lg mx-auto lg:max-w-none">
+            <div className="lg:col-span-6 relative max-w-lg mx-auto w-full lg:max-w-none">
+              {/* A soft tint in the brand colours, offset behind the photo, so it sits into the page */}
+              <div aria-hidden className="absolute inset-0 translate-x-3 translate-y-3 sm:translate-x-4 sm:translate-y-4 rounded-[28px] bg-gradient-to-br from-[#EAF2FE] to-[#E8F7EE]" />
+              <div className="relative rounded-[28px] overflow-hidden shadow-[0_24px_60px_-28px_rgba(15,23,42,0.35)] ring-1 ring-black/5 aspect-[4/3] w-full">
                 <Image
                   src="/images/landing/online-gp-consultation.webp"
                   alt="Doctor during an online video consultation"
@@ -124,7 +126,7 @@ export default function GpServicesPage() {
         <section id="how-it-works" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
           <div className="rounded-3xl border border-[#E4F0FB] bg-[#F0F7FD] p-6 sm:p-8">
             <div className="mb-8">
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              <h2 className="text-[22px] sm:text-[28px] font-extrabold text-slate-900 tracking-tight">
                 A clear path to your consultation
               </h2>
               <p className="text-sm text-slate-500 mt-1">
@@ -187,7 +189,7 @@ export default function GpServicesPage() {
             {/* Left: Prepare for appointment */}
             <div className="lg:col-span-7 space-y-6">
               <div>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                <h2 className="text-[22px] sm:text-[28px] font-extrabold text-slate-900 tracking-tight">
                   Prepare for your appointment
                 </h2>
                 <p className="text-sm text-slate-500 mt-1">
@@ -298,7 +300,7 @@ export default function GpServicesPage() {
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
           <div className="rounded-3xl border border-[#E0F2FE] bg-[#F0F9FF] p-6 sm:p-8">
             <div className="mb-8">
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              <h2 className="text-[22px] sm:text-[28px] font-extrabold text-slate-900 tracking-tight">
                 Support for your health concerns
               </h2>
               <p className="text-sm text-slate-500 mt-1">
@@ -420,7 +422,7 @@ export default function GpServicesPage() {
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
             <div className="lg:col-span-5">
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              <h2 className="text-[22px] sm:text-[28px] font-extrabold text-slate-900 tracking-tight">
                 Frequently asked questions
               </h2>
               <p className="text-sm text-slate-500 mt-1">
@@ -467,7 +469,7 @@ export default function GpServicesPage() {
           <div className="bg-[#EFF9F5] border border-emerald-100 rounded-3xl overflow-hidden grid grid-cols-1 sm:grid-cols-12 items-center">
             <div className="sm:col-span-8 p-8 sm:p-10 flex flex-col lg:flex-row items-center sm:items-start lg:items-center justify-between gap-6">
               <div className="space-y-2 text-center sm:text-left">
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                <h2 className="text-[22px] sm:text-[28px] font-extrabold text-slate-900 tracking-tight">
                   Find a time that works for you
                 </h2>
                 <p className="text-sm text-slate-600">

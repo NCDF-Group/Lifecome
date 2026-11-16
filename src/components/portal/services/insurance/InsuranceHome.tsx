@@ -9,6 +9,7 @@ import { PageContainer, PageHeader, SectionHeading, type ActionItem } from "@/co
 import { COVER_CATEGORIES, type CoverCategory } from "@/lib/insurance"
 import { ROUTES } from "@/lib/constants"
 import { ServiceRow } from "../shared"
+import { CARD_GRID } from "@/components/portal/styles"
 
 /** Starts a message to the insurance support team */
 export const INSURANCE_SUPPORT_HREF = `${ROUTES.PORTAL.NEW_MESSAGE}?team=insurance&topic=insurance_query`
@@ -33,7 +34,7 @@ export function InsuranceHome() {
         description="Understand your options and manage your policies."
       />
 
-      <ul className="space-y-2.5">
+      <ul className={CARD_GRID}>
         {START.map((item) => (
           <li key={item.title}>
             <ServiceRow item={item} size="lg" />
@@ -43,7 +44,7 @@ export function InsuranceHome() {
 
       <section aria-labelledby="your-insurance" className="space-y-3 pt-2">
         <SectionHeading id="your-insurance" title="Your insurance" />
-        <ul className="space-y-2.5">
+        <ul className={CARD_GRID}>
           {YOUR_INSURANCE.map((item) => (
             <li key={item.title}>
               <ServiceRow item={item} size="lg" />
@@ -70,7 +71,7 @@ export function InsuranceExplore() {
     <PageContainer className="space-y-5">
       <PageHeader title="Explore your cover options" description="The types of cover our insurance team can help you with." />
 
-      <ul className="space-y-2.5">
+      <ul className={CARD_GRID}>
         {COVER_CATEGORIES.map((category) => (
           <li key={category.slug}>
             <ServiceRow

@@ -3,48 +3,82 @@
 import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { CalendarDays, CalendarPlus, CalendarX, ChevronRight, Clock, CreditCard, FileText, Info, Monitor, User, Video } from "lucide-react"
+import { CalendarDays, CalendarPlus, CalendarX, Clock, FileText, Info, Monitor, User, Video } from "lucide-react"
 import { ActionButtonContent, actionButtonClass } from "@/components/portal/appointments/shared"
 import { Notice } from "@/components/portal/messages/shared"
-import { EmptyState, IconBadge, PageContainer, PageHeader, TONES } from "@/components/portal/ui"
-import { saveSampleSession } from "@/hooks/useWellbeingSession"
-import { formatShortDate } from "@/lib/appointments"
+import { EmptyState, ErrorState, IconBadge, LoadingCards, PageContainer, PageHeader, TONES } from "@/components/portal/ui"
+import { useAvailability } from "@/hooks/useAppointments"
+import { feeLabel, useWellbeingPractitioners, useWellbeingService } from "@/hooks/useWellbeingSession"
+import { getApiErrorMessage, type ApiError } from "@/lib/api-client"
+import { formatShortDate, formatTime } from "@/lib/appointments"
 import { ROUTES } from "@/lib/constants"
 import { cn } from "@/lib/utils"
-import {
-  SAMPLE_PAYMENT_CARD,
-  SAMPLE_PRACTITIONER,
-  SAMPLE_SESSION_ID,
-  SAMPLE_SESSION_TIMES,
-  WELLBEING_SERVICES,
-  buildSampleSession,
-  dayKeyToIso,
-  getSampleSessionDays,
-  wellbeingPath,
-  wellbeingSessionPath,
-  type WellbeingServiceId,
-} from "@/lib/wellbeing"
+import { WELLBEING_SERVICES, wellbeingPath, wellbeingSessionPath, type WellbeingServiceId } from "@/lib/wellbeing"
+import { appointmentService } from "@/services/appointment.service"
 
 const CARD = cn("border rounded-2xl p-4", TONES.blue.card)
 const CARD_HEADING = "text-[17px] sm:text-lg font-bold text-slate-900"
 
-export function ReviewBooking({ serviceId, date, time }: { serviceId: WellbeingServiceId; date?: string; time?: string }) {
+/** Errors that mean the time chosen can't be booked, so the patient goes back to choose another */
+const SLOT_ERRORS = new Set(["SLOT_UNAVAILABLE", "SLOT_IN_PAST", "SLOT_PROVIDER_MISMATCH", "SLOT_CLINIC_MISMATCH"])
+
+export function ReviewBooking({ serviceId, practitionerId, slotId }: { serviceId: WellbeingServiceId; practitionerId?: string; slotId?: string }) {
   const router = useRouter()
   const service = WELLBEING_SERVICES[serviceId]
-  const [days] = useState(() => getSampleSessionDays())
+  const pricing = useWellbeingService(serviceId)
+  const practitioners = useWellbeingPractitioners()
+  const availability = useAvailability(practitionerId ?? null)
   const [goal, setGoal] = useState("")
   const [hasReviewed, setHasReviewed] = useState(false)
+  const [isBooking, setIsBooking] = useState(false)
+  const [bookError, setBookError] = useState<string | null>(null)
+  const [slotTaken, setSlotTaken] = useState(false)
 
-  if (!date || !time || !days.includes(date) || !SAMPLE_SESSION_TIMES.includes(time)) {
+  const practitioner = practitioners.data?.find((option) => option.id === practitionerId)
+  const slot = availability.data?.find((option) => option.id === slotId)
+  // Judged against when the times loaded; the API refuses a time that has passed since
+  const isOpen = slot && !slot.isBooked && !slot.clinicId && new Date(slot.startsAt).getTime() > (availability.loadedAt ?? 0)
+  const isLoading = availability.isLoading || practitioners.isLoading || pricing.isLoading
+
+  if (isLoading) {
     return (
-      <PageContainer>
+      <PageContainer narrow className="space-y-5 sm:space-y-5">
+        <PageHeader title="Review wellbeing booking" />
+        <LoadingCards count={2} label="Loading your session" />
+      </PageContainer>
+    )
+  }
+
+  const loadError = availability.error ?? practitioners.error ?? pricing.error
+  if (loadError) {
+    return (
+      <PageContainer narrow className="space-y-5 sm:space-y-5">
+        <PageHeader title="Review wellbeing booking" />
+        <ErrorState
+          message={loadError}
+          onRetry={() => {
+            availability.reload()
+            practitioners.reload()
+            pricing.reload()
+          }}
+        />
+      </PageContainer>
+    )
+  }
+
+  if (!practitionerId || !practitioner || !slot || !isOpen || slotTaken || !pricing.service) {
+    return (
+      <PageContainer narrow>
         <PageHeader title="Review wellbeing booking" />
         <EmptyState
           icon={CalendarX}
-          title="This session is no longer available"
-          description="Please choose another date and time."
+          title={pricing.service ? "This session is no longer available" : "This session type can't be booked online at the moment"}
+          description={pricing.service ? "Please choose another date and time." : "Please message the wellbeing team and they will help you book."}
           action={
-            <Link href={wellbeingPath(serviceId, "session")} className="text-sm font-semibold text-[#0062F5] hover:underline">
+            <Link
+              href={practitionerId ? wellbeingPath(serviceId, "session", { practitioner: practitionerId }) : wellbeingPath(serviceId, "practitioner")}
+              className="text-sm font-semibold text-[#0062F5] hover:underline"
+            >
               Choose a session
             </Link>
           }
@@ -53,22 +87,49 @@ export function ReviewBooking({ serviceId, date, time }: { serviceId: WellbeingS
     )
   }
 
-  // No payment gateway is connected yet, so this continues as a sample rather than taking money or booking
-  const handlePay = () => {
-    saveSampleSession(buildSampleSession(serviceId, date, time, goal.trim()))
-    router.push(wellbeingSessionPath(SAMPLE_SESSION_ID, "confirmed"))
+  const fee = feeLabel(pricing)
+  const clinicalServiceId = pricing.service.id
+
+  const handleBook = async () => {
+    setBookError(null)
+    setIsBooking(true)
+    let appointmentId: string
+    try {
+      const booked = await appointmentService.bookAppointment({
+        providerId: practitioner.id,
+        clinicalServiceId,
+        availabilitySlotId: slot.id,
+        consultationMode: "video",
+        presentingConcern: goal.trim() || undefined,
+        fundingRoute: "pay_per_visit",
+        serviceCategory: "wellbeing",
+        intake: goal.trim() ? { reason: `${service.title}: ${goal.trim()}` } : undefined,
+      })
+      appointmentId = booked.id
+    } catch (cause) {
+      // Taken while the patient was on this page, so they go back to choose a time that's still open
+      if (SLOT_ERRORS.has((cause as ApiError).code ?? "")) setSlotTaken(true)
+      else setBookError(getApiErrorMessage(cause, "We couldn't book this session. Please try again."))
+      setIsBooking(false)
+      return
+    }
+
+    // The API refuses this until a booking can be confirmed without payment. The booking is still
+    // made, and the session page shows it as awaiting confirmation.
+    await appointmentService.confirmAppointment(appointmentId).catch(() => undefined)
+    router.push(wellbeingSessionPath(appointmentId, "confirmed"))
   }
 
   const sessionDetails = [
-    { icon: User, label: SAMPLE_PRACTITIONER.name },
-    { icon: CalendarDays, label: formatShortDate(dayKeyToIso(date)) },
-    { icon: Clock, label: `${time} UK time` },
-    { icon: Video, label: service.length },
+    { icon: User, label: practitioner.displayName },
+    { icon: CalendarDays, label: formatShortDate(slot.startsAt) },
+    { icon: Clock, label: `${formatTime(slot.startsAt)} UK time` },
+    { icon: Video, label: `${slot.durationMinutes} minutes` },
     { icon: Monitor, label: service.format },
   ]
 
   return (
-    <PageContainer className="space-y-5 sm:space-y-5">
+    <PageContainer narrow className="space-y-5 sm:space-y-5">
       <PageHeader title="Review wellbeing booking" description="Please check the details below before confirming your booking." />
 
       <div className={cn(CARD, "flex items-start gap-3 sm:gap-3.5")}>
@@ -88,14 +149,14 @@ export function ReviewBooking({ serviceId, date, time }: { serviceId: WellbeingS
 
       <section className={CARD}>
         <label htmlFor="booking-goal" className={CARD_HEADING}>
-          Your goal
+          Your goal <span className="text-sm font-normal text-slate-500">(optional)</span>
         </label>
         <textarea
           id="booking-goal"
           value={goal}
           onChange={(event) => setGoal(event.target.value)}
           maxLength={200}
-          placeholder="Build a realistic routine that fits my week."
+          placeholder="What would you like to work on?"
           className="mt-2 block w-full h-[76px] sm:h-[54px] resize-none rounded-xl border border-slate-200 bg-white px-3.5 py-3.5 text-[15px] leading-snug text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-[#0062F5] focus:ring-2 focus:ring-blue-100"
         />
       </section>
@@ -104,21 +165,13 @@ export function ReviewBooking({ serviceId, date, time }: { serviceId: WellbeingS
         <h2 id="booking-payment" className={CARD_HEADING}>
           Payment
         </h2>
-        <div className="mt-1.5 pb-2.5 border-b border-[#DCE8FB] flex items-center gap-3">
-          <CreditCard className="w-5 h-5 shrink-0 text-emerald-700" aria-hidden />
-          <span className="flex-1 min-w-0 text-[15px] text-slate-700">{SAMPLE_PAYMENT_CARD}</span>
-          <Link
-            href={`${ROUTES.PORTAL.PROFILE}/payment-methods`}
-            aria-label="Change payment method"
-            className="inline-flex items-center gap-0.5 shrink-0 rounded-md text-sm font-semibold text-[#0062F5] hover:underline"
-          >
-            Change
-            <ChevronRight className="w-4 h-4" aria-hidden />
-          </Link>
+        <div className="mt-1.5 pb-2.5 border-b border-[#DCE8FB] flex items-center justify-between gap-4 text-[15px] text-slate-700">
+          <span>Payment route</span>
+          <span className="font-semibold text-slate-900">Pay per visit</span>
         </div>
         <div className="mt-2.5 flex items-center justify-between gap-4">
           <span className="text-[17px] font-bold text-slate-900">Total</span>
-          <span className="text-2xl font-bold text-slate-900">{service.sampleFee}</span>
+          <span className="text-2xl font-bold text-slate-900">{fee}</span>
         </div>
       </section>
 
@@ -138,13 +191,13 @@ export function ReviewBooking({ serviceId, date, time }: { serviceId: WellbeingS
         I have reviewed the details and terms.
       </label>
 
-      <Notice icon={Info} title="Sample booking">
-        Online booking isn&apos;t available yet. No payment will be taken and nothing will be booked.
-      </Notice>
+      <Notice icon={Info}>No payment is taken today, because online payment isn&apos;t available yet.</Notice>
 
-      <button type="button" onClick={handlePay} disabled={!hasReviewed} className={actionButtonClass("primary", "justify-center gap-2")}>
+      {bookError && <ErrorState message={bookError} />}
+
+      <button type="button" onClick={handleBook} disabled={!hasReviewed || isBooking} className={actionButtonClass("primary", "justify-center gap-2")}>
         <CalendarPlus className="w-5 h-5 shrink-0" aria-hidden />
-        Pay {service.sampleFee} and book
+        {isBooking ? "Booking…" : "Confirm booking"}
       </button>
     </PageContainer>
   )

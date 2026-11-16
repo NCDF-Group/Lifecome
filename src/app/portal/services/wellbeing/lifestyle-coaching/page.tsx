@@ -4,7 +4,8 @@ import Link from "next/link"
 import { Clock, FileText, Leaf, Monitor, Tag, Users } from "lucide-react"
 import { ActionButtonContent, actionButtonClass } from "@/components/portal/appointments/shared"
 import { ServiceChecklist } from "@/components/portal/services/shared"
-import { IconBadge, PageContainer, PageHeader, SectionHeading, TONES } from "@/components/portal/ui"
+import { IconBadge, PageColumns, PageContainer, PageHeader, SectionHeading, SidePanel, TONES } from "@/components/portal/ui"
+import { feeLabel, useWellbeingService } from "@/hooks/useWellbeingSession"
 import { cn } from "@/lib/utils"
 import { WELLBEING_PLAN_PATH, WELLBEING_SERVICES, wellbeingPath } from "@/lib/wellbeing"
 
@@ -13,13 +14,15 @@ const SERVICE = WELLBEING_SERVICES["lifestyle-coaching"]
 const STEPS = ["Explore the habits that matter to you", "Set a manageable personal goal", "Review your progress with a practitioner"]
 
 // Only the fee shows its label; the format and length read fine on their own
-const SESSION_DETAILS = [
+const sessionDetails = (fee: string) => [
   { icon: Monitor, label: "Format", value: SERVICE.format, showLabel: false },
   { icon: Clock, label: "Length", value: SERVICE.length, showLabel: false },
-  { icon: Tag, label: "Sample fee", value: SERVICE.sampleFee, showLabel: true },
+  { icon: Tag, label: "Fee", value: fee, showLabel: true },
 ]
 
 export default function LifestyleCoachingPage() {
+  const pricing = useWellbeingService("lifestyle-coaching")
+
   return (
     <PageContainer className="space-y-5 sm:space-y-5">
       <div className={cn("border rounded-2xl p-4 flex items-center justify-between gap-4", TONES.green.card)}>
@@ -32,36 +35,42 @@ export default function LifestyleCoachingPage() {
         </span>
       </div>
 
-      <ServiceChecklist items={STEPS} />
-
-      <section aria-labelledby="session-details" className={cn("border rounded-2xl p-4", TONES.blue.card)}>
-        <SectionHeading id="session-details" title="Session details" />
-        <dl className="mt-3 grid grid-cols-3 divide-x divide-[#DCE8FB]">
-          {SESSION_DETAILS.map(({ icon, label, value, showLabel }) => (
-            <div key={label} className="px-1 sm:px-3 flex flex-col items-center justify-center gap-1.5 text-center">
-              <IconBadge icon={icon} tone="blue" variant="tinted" />
-              <dt className={cn(showLabel ? "text-xs sm:text-[13px] text-slate-500 leading-tight" : "sr-only")}>{label}</dt>
-              <dd className="text-sm sm:text-[15px] font-semibold text-slate-900 leading-tight">{value}</dd>
+      <PageColumns
+        aside={
+          <SidePanel>
+            <div className="space-y-2.5">
+              <Link href={wellbeingPath("lifestyle-coaching", "practitioner")} className={actionButtonClass("primary")}>
+                <ActionButtonContent icon={Users} align="start">
+                  Choose a practitioner
+                </ActionButtonContent>
+              </Link>
+              <Link
+                href={WELLBEING_PLAN_PATH}
+                className={actionButtonClass("soft", "[&>svg:first-child]:text-[#0062F5] [&>svg:last-child]:text-[#0062F5]")}
+              >
+                <ActionButtonContent icon={FileText} align="start">
+                  View my wellbeing plan
+                </ActionButtonContent>
+              </Link>
             </div>
-          ))}
-        </dl>
-      </section>
+          </SidePanel>
+        }
+      >
+        <ServiceChecklist items={STEPS} />
 
-      <div className="space-y-2.5">
-        <Link href={wellbeingPath("lifestyle-coaching", "practitioner")} className={actionButtonClass("primary")}>
-          <ActionButtonContent icon={Users} align="start">
-            Choose a practitioner
-          </ActionButtonContent>
-        </Link>
-        <Link
-          href={WELLBEING_PLAN_PATH}
-          className={actionButtonClass("soft", "[&>svg:first-child]:text-[#0062F5] [&>svg:last-child]:text-[#0062F5]")}
-        >
-          <ActionButtonContent icon={FileText} align="start">
-            View my wellbeing plan
-          </ActionButtonContent>
-        </Link>
-      </div>
+        <section aria-labelledby="session-details" className={cn("border rounded-2xl p-4", TONES.blue.card)}>
+          <SectionHeading id="session-details" title="Session details" />
+          <dl className="mt-3 grid grid-cols-3 divide-x divide-[#DCE8FB]">
+            {sessionDetails(feeLabel(pricing)).map(({ icon, label, value, showLabel }) => (
+              <div key={label} className="px-1 sm:px-3 flex flex-col items-center justify-center gap-1.5 text-center">
+                <IconBadge icon={icon} tone="blue" variant="tinted" />
+                <dt className={cn(showLabel ? "text-xs sm:text-[13px] text-slate-500 leading-tight" : "sr-only")}>{label}</dt>
+                <dd className="text-sm sm:text-[15px] font-semibold text-slate-900 leading-tight">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      </PageColumns>
     </PageContainer>
   )
 }

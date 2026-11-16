@@ -14,7 +14,7 @@ export default async function SupportSentPage({ searchParams }: { searchParams: 
   const messagesHref = thread ? `${ROUTES.PORTAL.MESSAGES}/${encodeURIComponent(thread)}` : ROUTES.PORTAL.MESSAGES
 
   return (
-    <PageContainer className="space-y-6 pt-4 sm:pt-6">
+    <PageContainer narrow className="space-y-6 pt-4 sm:pt-6">
       <span aria-hidden className="mx-auto w-[88px] h-[88px] rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center">
         <Check className="w-10 h-10" strokeWidth={2.25} />
       </span>

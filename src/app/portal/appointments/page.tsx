@@ -12,6 +12,7 @@ import { ROUTES } from "@/lib/constants"
 import { cn } from "@/lib/utils"
 import { getVisitHref, getVisitTab, type VisitTab } from "@/lib/visits"
 import type { Visit } from "@/types"
+import { CARD_GRID } from "@/components/portal/styles"
 
 const TABS: { id: VisitTab; label: string }[] = [
   { id: "upcoming", label: "Upcoming" },
@@ -59,7 +60,7 @@ export default function VisitsPage() {
   const showEmpty = data && visible.length === 0
 
   return (
-    <PageContainer wide className="space-y-5 sm:space-y-5">
+    <PageContainer className="space-y-5 sm:space-y-5">
       <PageHeader title="Your visits" description="Appointments, sessions and care in one place." />
 
       <div role="tablist" aria-label="Visits" className="flex gap-2">
@@ -104,7 +105,7 @@ export default function VisitsPage() {
         )}
 
         {visible.length > 0 && (
-          <ul className="space-y-3">
+          <ul className={CARD_GRID}>
             {visible.map((visit) => (
               <li key={`${visit.service}-${visit.id}`}>
                 <ServiceRow

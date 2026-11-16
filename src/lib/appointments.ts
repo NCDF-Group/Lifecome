@@ -64,13 +64,13 @@ export const formatDateTile = (iso: string) => {
 
 const MAX_DAYS = 10
 
-export interface DayOption {
+export interface DayOption<T extends AvailabilitySlot = AvailabilitySlot> {
   key: string
-  slots: AvailabilitySlot[]
+  slots: T[]
 }
 
 /** Open slots grouped by UK calendar day, soonest first. */
-export function groupOpenSlots(slots: AvailabilitySlot[], currentSlotId: string): DayOption[] {
+export function groupOpenSlots<T extends AvailabilitySlot>(slots: T[], currentSlotId: string): DayOption<T>[] {
   const now = Date.now()
   const open = slots
     .filter(
@@ -82,7 +82,7 @@ export function groupOpenSlots(slots: AvailabilitySlot[], currentSlotId: string)
     )
     .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())
 
-  const days = new Map<string, AvailabilitySlot[]>()
+  const days = new Map<string, T[]>()
   for (const slot of open) {
     const key = toUkDayKey(slot.startsAt)
     days.set(key, [...(days.get(key) ?? []), slot])

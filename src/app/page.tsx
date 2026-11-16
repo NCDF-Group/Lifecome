@@ -19,7 +19,6 @@ import {
   MessageSquare,
   FileText,
   Heart,
-  Plus,
 } from "lucide-react"
 import { Navbar } from "@/components/layout/Navbar"
 import { Footer } from "@/components/layout/Footer"
@@ -59,17 +58,17 @@ export default function HomePage() {
       <main className="flex-1">
         {/* 1. HERO SECTION matching Figma */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 lg:pt-16 lg:pb-24">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
             {/* Left Content */}
             <div className="lg:col-span-6 space-y-6">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 Connected Health & Care
               </span>
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.1]">
+              <h1 className="text-[34px] sm:text-[42px] lg:text-[50px] font-extrabold text-slate-900 tracking-tight leading-[1.08]">
                 Your health.<br />
                 Your care. One place.
               </h1>
-              <p className="text-base sm:text-lg text-slate-600 max-w-lg leading-relaxed">
+              <p className="text-[15px] sm:text-[17px] text-slate-600 max-w-lg leading-relaxed">
                 {/* INSURANCE PAUSED: was "GP appointments, everyday wellbeing, professional care and insurance support — connected around you." */}
                 GP appointments, everyday wellbeing, professional care and health checks — connected around you.
               </p>
@@ -95,8 +94,10 @@ export default function HomePage() {
             </div>
 
             {/* Right Hero Image matching Figma */}
-            <div className="lg:col-span-6 relative">
-              <div className="relative rounded-3xl overflow-hidden shadow-lg border border-slate-100 aspect-[4/3] w-full max-w-lg mx-auto lg:max-w-none">
+            <div className="lg:col-span-6 relative max-w-lg mx-auto w-full lg:max-w-none">
+              {/* A soft tint in the brand colours, offset behind the photo, so it sits into the page */}
+              <div aria-hidden className="absolute inset-0 translate-x-3 translate-y-3 sm:translate-x-4 sm:translate-y-4 rounded-[28px] bg-gradient-to-br from-[#EAF2FE] to-[#E8F7EE]" />
+              <div className="relative rounded-[28px] overflow-hidden shadow-[0_24px_60px_-28px_rgba(15,23,42,0.35)] ring-1 ring-black/5 aspect-[4/3] w-full">
                 <Image
                   src="/images/landing/doctor-patient-consultation.webp"
                   alt="Smiling doctor in consultation with a patient"
@@ -227,7 +228,7 @@ export default function HomePage() {
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="rounded-3xl border border-slate-100 bg-white p-6 shadow-xs sm:p-8">
           <div className="mb-8">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            <h2 className="text-[22px] sm:text-[28px] font-extrabold text-slate-900 tracking-tight">
               A GP appointment that fits your day
             </h2>
             <p className="text-sm text-slate-500 mt-1">
@@ -308,7 +309,7 @@ export default function HomePage() {
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="rounded-3xl border border-slate-100 bg-white p-6 shadow-xs sm:p-8">
           <div className="mb-8">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            <h2 className="text-[22px] sm:text-[28px] font-extrabold text-slate-900 tracking-tight">
               Support beyond your appointment
             </h2>
             <p className="text-sm text-slate-500 mt-1">
@@ -480,7 +481,7 @@ export default function HomePage() {
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
             <div className="lg:col-span-5">
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              <h2 className="text-[22px] sm:text-[28px] font-extrabold text-slate-900 tracking-tight">
                 Frequently asked questions
               </h2>
               <p className="text-sm text-slate-500 mt-1">

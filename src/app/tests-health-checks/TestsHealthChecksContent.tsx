@@ -138,15 +138,15 @@ export function TestsHealthChecksContent() {
       <main className="flex-1">
         {/* 1. Hero */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 lg:pt-16 lg:pb-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
             <div className="lg:col-span-6 space-y-6">
               <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">Tests & Health Checks</span>
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.1]">
+              <h1 className="text-[34px] sm:text-[42px] lg:text-[50px] font-extrabold text-slate-900 tracking-tight leading-[1.08]">
                 Know more about
                 <br />
                 your health.
               </h1>
-              <p className="text-base sm:text-lg text-slate-600 max-w-lg leading-relaxed">
+              <p className="text-[15px] sm:text-[17px] text-slate-600 max-w-lg leading-relaxed">
                 Clinician-led health checks and laboratory tests, with results explained clearly and a plan for what comes next.
               </p>
 
@@ -169,8 +169,10 @@ export function TestsHealthChecksContent() {
               </div>
             </div>
 
-            <div className="lg:col-span-6 relative">
-              <div className="relative rounded-3xl overflow-hidden shadow-lg border border-slate-100 aspect-[4/3] w-full max-w-lg mx-auto lg:max-w-none">
+            <div className="lg:col-span-6 relative max-w-lg mx-auto w-full lg:max-w-none">
+              {/* A soft tint in the brand colours, offset behind the photo, so it sits into the page */}
+              <div aria-hidden className="absolute inset-0 translate-x-3 translate-y-3 sm:translate-x-4 sm:translate-y-4 rounded-[28px] bg-gradient-to-br from-[#EAF2FE] to-[#E8F7EE]" />
+              <div className="relative rounded-[28px] overflow-hidden shadow-[0_24px_60px_-28px_rgba(15,23,42,0.35)] ring-1 ring-black/5 aspect-[4/3] w-full">
                 <Image
                   src="/images/landing/health-check-blood-pressure.webp"
                   alt="A nurse checking a smiling patient's blood pressure"
@@ -193,7 +195,7 @@ export function TestsHealthChecksContent() {
         {/* 2. The checks */}
         <section id="checks" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 scroll-mt-24">
           <div className="mb-8">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Checks with a clear next step</h2>
+            <h2 className="text-[22px] sm:text-[28px] font-extrabold text-slate-900 tracking-tight">Checks with a clear next step</h2>
             <p className="text-sm text-slate-500 mt-1">Choose a check, understand the process and get support with your results.</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -224,7 +226,7 @@ export function TestsHealthChecksContent() {
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
           <div className="bg-[#F0F7FD] border border-[#E4F0FB] rounded-3xl p-8 sm:p-12">
             <div className="mb-10">
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">From your check to your results</h2>
+              <h2 className="text-[22px] sm:text-[28px] font-extrabold text-slate-900 tracking-tight">From your check to your results</h2>
               <p className="text-sm text-slate-500 mt-1">A clear process, with a clinician involved at every important step.</p>
             </div>
             <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -262,7 +264,7 @@ export function TestsHealthChecksContent() {
             </div>
             <div className="lg:col-span-6 space-y-6">
               <div>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                <h2 className="text-[22px] sm:text-[28px] font-extrabold text-slate-900 tracking-tight leading-tight">
                   Results you can understand and act on
                 </h2>
                 <p className="text-sm text-slate-500 mt-1 leading-relaxed">
@@ -298,7 +300,7 @@ export function TestsHealthChecksContent() {
           <div className="bg-[#EFF9F5] border border-emerald-100 rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
             <div className="lg:col-span-7 p-8 sm:p-12 space-y-5">
               <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">Paid service · Adults 18+</span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Private sexual health testing</h2>
+              <h2 className="text-[22px] sm:text-[28px] font-extrabold text-slate-900 tracking-tight">Private sexual health testing</h2>
               <p className="text-sm text-slate-600 leading-relaxed max-w-xl">
                 Private support, clear answers and a plan for what comes next. Choose a discreet way to be contacted and discuss the
                 tests that are right for you with a clinician.
@@ -339,7 +341,7 @@ export function TestsHealthChecksContent() {
         {/* 6. Track every step */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
           <div className="mb-8">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Follow every step in one place</h2>
+            <h2 className="text-[22px] sm:text-[28px] font-extrabold text-slate-900 tracking-tight">Follow every step in one place</h2>
             <p className="text-sm text-slate-500 mt-1">Track samples, read reviewed results and talk to the clinical team from your account.</p>
           </div>
 
@@ -395,7 +397,7 @@ export function TestsHealthChecksContent() {
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
             <div className="lg:col-span-5">
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Frequently asked questions</h2>
+              <h2 className="text-[22px] sm:text-[28px] font-extrabold text-slate-900 tracking-tight">Frequently asked questions</h2>
               <p className="text-sm text-slate-500 mt-1">Quick answers to common questions.</p>
             </div>
             <div className="lg:col-span-7 space-y-3">
@@ -429,7 +431,7 @@ export function TestsHealthChecksContent() {
           <div className="bg-[#EFF6FF] border border-blue-100 rounded-3xl overflow-hidden grid grid-cols-1 sm:grid-cols-12 items-center">
             <div className="sm:col-span-8 p-8 sm:p-10 flex flex-col lg:flex-row items-center sm:items-start lg:items-center justify-between gap-6">
               <div className="space-y-2 text-center sm:text-left">
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Ready to know more about your health?</h2>
+                <h2 className="text-[22px] sm:text-[28px] font-extrabold text-slate-900 tracking-tight">Ready to know more about your health?</h2>
                 <p className="text-sm text-slate-600">Choosing a check doesn&apos;t commit you to booking.</p>
               </div>
               <Link

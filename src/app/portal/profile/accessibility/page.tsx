@@ -104,7 +104,7 @@ export default function AccessibilityPage() {
   }
 
   return (
-    <PageContainer className="space-y-6">
+    <PageContainer narrow className="space-y-6">
       <PageHeader title="Make it yours" description="Adjust the app to suit your needs." />
 
       <div className="divide-y divide-slate-100 border-y border-slate-100">

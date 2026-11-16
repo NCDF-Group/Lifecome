@@ -206,7 +206,7 @@ export function ProductDetail({ id }: { id: string }) {
   }
 
   return (
-    <PageContainer className="max-w-[560px] space-y-4 sm:space-y-4">
+    <PageContainer narrow className="max-w-[560px] space-y-4 sm:space-y-4">
       <ProductImage src={data.imageUrl} name={data.name} sizes="(max-width: 640px) 100vw, 560px" className="h-44 sm:h-52 rounded-2xl bg-[#EAF2FE]" />
 
       <div className="flex items-start justify-between gap-3">

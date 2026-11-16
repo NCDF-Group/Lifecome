@@ -12,17 +12,12 @@ import { useResource } from "@/hooks/useResource"
 import { getApiErrorMessage } from "@/lib/api-client"
 import { formatLongDate, toUkDayKey } from "@/lib/appointments"
 import { ROUTES } from "@/lib/constants"
-import { CHECK_NAMES, FUNDING_ROUTES, bookingStorageKey, ukLocalToIso, type FundingRoute } from "@/lib/labTests"
+import { CHECK_NAMES, CHECK_PATHS, FUNDING_ROUTES, bookingStorageKey, ukLocalToIso, type CheckType, type FundingRoute } from "@/lib/labTests"
 import { formatPrice } from "@/lib/shop"
 import { labTestsService } from "@/services/labTests.service"
 
-/** The checks that are booked through these steps */
-export type BookableCheck = "general_health" | "sexual_health"
-
-const CHECK_PATHS: Record<BookableCheck, string> = {
-  general_health: ROUTES.PORTAL.GENERAL_HEALTH_CHECK,
-  sexual_health: ROUTES.PORTAL.SEXUAL_HEALTH_CHECK,
-}
+/** Every check is booked through these steps */
+export type BookableCheck = CheckType
 
 const TOTAL_STEPS = 5
 const NOTES_MAX_LENGTH = 1000

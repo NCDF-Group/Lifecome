@@ -8,6 +8,7 @@ import { STATUS_STYLES, formatLongDate, formatTime, getCategoryLabels, getLocati
 import { ROUTES } from "@/lib/constants"
 import type { Appointment, AppointmentStatus } from "@/types"
 import { ErrorState, FOCUS_RING, LoadingCards, PageContainer } from "../ui"
+import { BUTTON_WIDTH } from "../styles"
 
 export const appointmentPath = (id: string, step?: "reschedule" | "cancel" | "cancelled" | "waiting-room" | "consultation" | "booked") =>
   `${ROUTES.PORTAL.APPOINTMENTS}/${encodeURIComponent(id)}${step ? `/${step}` : ""}`
@@ -15,7 +16,7 @@ export const appointmentPath = (id: string, step?: "reschedule" | "cancel" | "ca
 /** Shown while an appointment loads or when it can't be loaded. */
 export function AppointmentFallback({ error, onRetry }: { error: string | null; onRetry: () => void }) {
   return (
-    <PageContainer wide>
+    <PageContainer>
       {error ? (
         <div className="space-y-4">
           <ErrorState message={error} onRetry={onRetry} />
@@ -90,7 +91,8 @@ const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
 
 export const actionButtonClass = (variant: ButtonVariant, className?: string) =>
   cn(
-    "group w-full min-h-[52px] rounded-xl border px-4 py-3 flex items-center gap-3 text-base sm:text-[17px] font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer",
+    "group min-h-[52px] rounded-xl border px-4 py-3 flex items-center gap-3 text-base sm:text-[17px] font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer",
+    BUTTON_WIDTH,
     BUTTON_VARIANTS[variant],
     FOCUS_RING,
     className

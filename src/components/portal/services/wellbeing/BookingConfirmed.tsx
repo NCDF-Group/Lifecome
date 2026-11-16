@@ -11,7 +11,6 @@ import { formatFee, formatShortDate, formatTime, getLocationLabel, getReference 
 import { cn } from "@/lib/utils"
 import { getCalendarHref, wellbeingSessionPath } from "@/lib/wellbeing"
 import { ServiceInfo } from "../shared"
-import { SampleSessionNotice } from "./SampleSessionNotice"
 
 const RAYS = ["M22 8l6 6", "M92 8l-6 6", "M4 36h10", "M100 36h10", "M18 92l6-6", "M96 92l-6-6"]
 
@@ -32,7 +31,7 @@ function SuccessMark() {
 
 export function BookingConfirmed({ id }: { id: string }) {
   const router = useRouter()
-  const { session, error, reload, isSample } = useWellbeingSession(id)
+  const { session, error, reload } = useWellbeingSession(id)
   const isConfirmed = session?.status === "confirmed"
 
   // Only a confirmed booking has a confirmation to show
@@ -56,7 +55,7 @@ export function BookingConfirmed({ id }: { id: string }) {
   ]
 
   return (
-    <PageContainer className="space-y-5 sm:space-y-5">
+    <PageContainer narrow className="space-y-5 sm:space-y-5">
       <header className="text-center">
         <SuccessMark />
         <h1 className="mt-3 text-2xl sm:text-[28px] font-bold text-slate-900 tracking-tight leading-tight">Wellbeing booking confirmed</h1>
@@ -64,8 +63,6 @@ export function BookingConfirmed({ id }: { id: string }) {
           Reference <span className="font-semibold text-slate-900">{getReference(session)}</span>
         </p>
       </header>
-
-      {isSample && <SampleSessionNotice />}
 
       <dl className="space-y-1.5">
         {rows.map(({ icon: Icon, label, value }, index) => {

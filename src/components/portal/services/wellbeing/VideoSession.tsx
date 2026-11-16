@@ -15,17 +15,16 @@ import { cn } from "@/lib/utils"
 import { WELLBEING_MESSAGE_PATH, WELLBEING_PLAN_PATH, wellbeingSessionPath } from "@/lib/wellbeing"
 import type { Appointment } from "@/types"
 import { ServiceRow } from "../shared"
-import { SampleSessionNotice } from "./SampleSessionNotice"
 
 /** Only mounted for a session that can be joined, so the camera prompt never appears otherwise. */
-function VideoRoom({ session, isSample }: { session: Appointment; isSample: boolean }) {
+function VideoRoom({ session }: { session: Appointment }) {
   const router = useRouter()
   const media = useLocalMedia()
   const { stream, isBlocked, isMuted, isCameraOff, toggleMuted, toggleCamera } = media
   const practitioner = session.providerName || "Your practitioner"
 
   return (
-    <PageContainer className="space-y-4 sm:space-y-4">
+    <PageContainer narrow className="space-y-4 sm:space-y-4">
       <div>
         <PageHeader title="Wellbeing video session" description={session.serviceName || "Wellbeing session"} />
         {session.startsAt && (
@@ -35,8 +34,6 @@ function VideoRoom({ session, isSample }: { session: Appointment; isSample: bool
           </p>
         )}
       </div>
-
-      {isSample && <SampleSessionNotice />}
 
       {/* No video service is connected yet, so this says so rather than showing a practitioner who isn't there */}
       <CallStage
@@ -96,12 +93,12 @@ function VideoRoom({ session, isSample }: { session: Appointment; isSample: bool
 }
 
 export function VideoSession({ id }: { id: string }) {
-  const { session, error, reload, isSample } = useWellbeingSession(id)
+  const { session, error, reload } = useWellbeingSession(id)
   if (!session) return <AppointmentFallback error={error} onRetry={reload} />
 
   if (!canManage(session) || session.consultationMode !== "video") {
     return (
-      <PageContainer>
+      <PageContainer narrow>
         <PageHeader title="Wellbeing video session" />
         <EmptyState
           icon={CalendarX}
@@ -117,5 +114,5 @@ export function VideoSession({ id }: { id: string }) {
     )
   }
 
-  return <VideoRoom session={session} isSample={isSample} />
+  return <VideoRoom session={session} />
 }

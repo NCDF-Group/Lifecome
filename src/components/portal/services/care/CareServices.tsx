@@ -10,6 +10,7 @@ import { CARE_SERVICES, type CareServiceInfo } from "@/lib/care"
 import { ROUTES } from "@/lib/constants"
 import { ServiceRow } from "../shared"
 import { COORDINATOR_HREF } from "./shared"
+import { CARD_GRID } from "@/components/portal/styles"
 
 const ICONS: Record<string, LucideIcon> = {
   "personal-care": HeartPulse,
@@ -23,7 +24,7 @@ export function CareServicesList() {
     <PageContainer className="space-y-5">
       <PageHeader title="Support for everyday life" description="Explore the types of care we can arrange." />
 
-      <ul className="space-y-2.5">
+      <ul className={CARD_GRID}>
         {CARE_SERVICES.map((service) => (
           <li key={service.slug}>
             <ServiceRow

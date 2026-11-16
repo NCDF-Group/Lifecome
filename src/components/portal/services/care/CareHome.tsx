@@ -9,6 +9,7 @@ import { PageContainer, PageHeader, SectionHeading, type ActionItem } from "@/co
 import { ROUTES } from "@/lib/constants"
 import { cn } from "@/lib/utils"
 import { ServiceRow } from "../shared"
+import { CARD_GRID } from "@/components/portal/styles"
 
 
 const EXPLORE: ActionItem = {
@@ -52,7 +53,7 @@ export function CareHome() {
 
       <section aria-labelledby="your-care" className="space-y-3 pt-2">
         <SectionHeading id="your-care" title="Your care" />
-        <ul className="space-y-2.5">
+        <ul className={CARD_GRID}>
           {YOUR_CARE.map((item) => (
             <li key={item.title}>
               <ServiceRow item={item} size="lg" />

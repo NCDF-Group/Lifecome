@@ -10,6 +10,7 @@ import { formatVisitDay, formatVisitTimes, type CareVisit } from "@/lib/care"
 import { ROUTES } from "@/lib/constants"
 import { ServiceRow } from "../shared"
 import { COORDINATOR_HREF, CareLoadState, useCareOverview } from "./shared"
+import { CARD_GRID } from "@/components/portal/styles"
 
 const visitHref = (visit: CareVisit) => `${ROUTES.PORTAL.CARE_VISITS}/${encodeURIComponent(visit.id)}`
 
@@ -50,7 +51,7 @@ export function CareVisits() {
               <h2 id="upcoming-visits" className="sr-only">
                 Upcoming visits
               </h2>
-              <ul className="space-y-2.5">
+              <ul className={CARD_GRID}>
                 {upcoming.map((visit) => (
                   <li key={visit.id}>
                     <ServiceRow

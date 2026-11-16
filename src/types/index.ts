@@ -103,6 +103,9 @@ export interface Appointment {
   reference?: string | null
   clinicName?: string | null
   clinicAddress?: string | null
+  /** The clinic an in-clinic appointment is at, so a new time is found there too */
+  clinicId?: string | null
+  arrivalInstructions?: string | null
   /** Fee in pence */
   feeMinor?: number | null
   currency?: "GBP" | null

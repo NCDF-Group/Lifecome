@@ -22,10 +22,9 @@ import { STATUS_STYLES, canManage, formatShortDate, formatTime, getReference } f
 import { cn } from "@/lib/utils"
 import { WELLBEING_MESSAGE_PATH, wellbeingSessionPath } from "@/lib/wellbeing"
 import { ServiceInfo, ServiceRow } from "../shared"
-import { SampleSessionNotice } from "./SampleSessionNotice"
 
 export function SessionDetail({ id, justRescheduled }: { id: string; justRescheduled: boolean }) {
-  const { session, error, reload, isSample } = useWellbeingSession(id)
+  const { session, error, reload } = useWellbeingSession(id)
   if (!session) return <AppointmentFallback error={error} onRetry={reload} />
 
   const status = STATUS_STYLES[session.status]
@@ -47,8 +46,6 @@ export function SessionDetail({ id, justRescheduled }: { id: string; justResched
         </span>
         <p className="mt-2 text-sm sm:text-[15px] text-slate-600">Ref {getReference(session)}</p>
       </div>
-
-      {isSample && <SampleSessionNotice />}
 
       {justRescheduled && (
         <div role="status" className="flex items-start gap-3 rounded-2xl border border-emerald-100 bg-emerald-50 p-4 text-sm text-emerald-800">

@@ -49,16 +49,16 @@ export default function GpCarePage() {
       <main className="flex-1">
         {/* 1. HERO SECTION matching Figma */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 lg:pt-16 lg:pb-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
             {/* Left Content */}
             <div className="lg:col-span-6 space-y-6">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 GP Services
               </span>
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.1]">
+              <h1 className="text-[34px] sm:text-[42px] lg:text-[50px] font-extrabold text-slate-900 tracking-tight leading-[1.08]">
                 GP care, online<br />and in person.
               </h1>
-              <p className="text-base sm:text-lg text-slate-600 max-w-lg leading-relaxed">
+              <p className="text-[15px] sm:text-[17px] text-slate-600 max-w-lg leading-relaxed">
                 Choose how you see a GP, with care built around your needs.
               </p>
 
@@ -88,8 +88,10 @@ export default function GpCarePage() {
             </div>
 
             {/* Right Hero Image matching Figma */}
-            <div className="lg:col-span-6 relative">
-              <div className="relative rounded-3xl overflow-hidden shadow-lg border border-slate-100 aspect-[4/3] w-full max-w-lg mx-auto lg:max-w-none">
+            <div className="lg:col-span-6 relative max-w-lg mx-auto w-full lg:max-w-none">
+              {/* A soft tint in the brand colours, offset behind the photo, so it sits into the page */}
+              <div aria-hidden className="absolute inset-0 translate-x-3 translate-y-3 sm:translate-x-4 sm:translate-y-4 rounded-[28px] bg-gradient-to-br from-[#EAF2FE] to-[#E8F7EE]" />
+              <div className="relative rounded-[28px] overflow-hidden shadow-[0_24px_60px_-28px_rgba(15,23,42,0.35)] ring-1 ring-black/5 aspect-[4/3] w-full">
                 <Image
                   src="/images/landing/female-doctor-consultation.webp"
                   alt="Doctor with patient discussing GP care"
@@ -113,7 +115,7 @@ export default function GpCarePage() {
         {/* 2. CHOOSE YOUR APPOINTMENT matching Figma */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="rounded-3xl border border-blue-50 bg-[#F4F8FE] p-6 sm:p-8">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-8">
+            <h2 className="text-[22px] sm:text-[28px] font-extrabold text-slate-900 tracking-tight mb-8">
               Choose your appointment
             </h2>
 
@@ -163,7 +165,7 @@ export default function GpCarePage() {
 
         {/* 3. WHAT WOULD YOU LIKE TO DISCUSS? matching Figma */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-8">
+          <h2 className="text-[22px] sm:text-[28px] font-extrabold text-slate-900 tracking-tight mb-8">
             What would you like to discuss?
           </h2>
 
@@ -263,7 +265,7 @@ export default function GpCarePage() {
               />
             </div>
             <div className="lg:col-span-6 p-8 sm:p-12 space-y-4">
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
+              <h2 className="text-[22px] sm:text-[28px] font-extrabold text-slate-900 tracking-tight leading-tight">
                 Menopause care,<br />with time to listen.
               </h2>
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
@@ -284,7 +286,7 @@ export default function GpCarePage() {
 
         {/* 5. FROM BOOKING TO YOUR NEXT STEPS matching Figma */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-10">
+          <h2 className="text-[22px] sm:text-[28px] font-extrabold text-slate-900 tracking-tight mb-10">
             From booking to your next steps
           </h2>
 
@@ -408,7 +410,7 @@ export default function GpCarePage() {
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
             <div className="lg:col-span-5">
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              <h2 className="text-[22px] sm:text-[28px] font-extrabold text-slate-900 tracking-tight">
                 Frequently asked questions
               </h2>
               <p className="text-sm text-slate-500 mt-1">

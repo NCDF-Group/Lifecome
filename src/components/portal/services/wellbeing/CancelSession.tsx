@@ -6,21 +6,21 @@ import { useRouter } from "next/navigation"
 import { CalendarDays, CalendarX, ChevronDown, Clock, Database, FileText, Leaf, Trash2 } from "lucide-react"
 import { ActionButtonContent, AppointmentFallback, actionButtonClass, appointmentPath } from "@/components/portal/appointments/shared"
 import { EmptyState, ErrorState, IconBadge, PageContainer, PageHeader, TONES } from "@/components/portal/ui"
-import { clearSampleSession, useWellbeingSession } from "@/hooks/useWellbeingSession"
+import { useWellbeingSession } from "@/hooks/useWellbeingSession"
 import { getApiErrorMessage } from "@/lib/api-client"
 import { canManage, formatShortDate, formatTime } from "@/lib/appointments"
 import { ROUTES } from "@/lib/constants"
 import { cn } from "@/lib/utils"
-import { WELLBEING_SESSIONS_PATH, wellbeingSessionPath } from "@/lib/wellbeing"
+import { wellbeingSessionPath } from "@/lib/wellbeing"
 import { appointmentService } from "@/services/appointment.service"
 import { ServiceInfo, ServiceRow } from "../shared"
-import { SampleSessionNotice } from "./SampleSessionNotice"
+import { CARD_GRID } from "@/components/portal/styles"
 
 const REASONS = ["Plans changed", "No longer needed", "Booking a different service", "Other"]
 
 export function CancelSession({ id }: { id: string }) {
   const router = useRouter()
-  const { session, error, reload, isSample } = useWellbeingSession(id)
+  const { session, error, reload } = useWellbeingSession(id)
   const [reason, setReason] = useState(REASONS[0])
   const [isConfirmed, setIsConfirmed] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -30,7 +30,7 @@ export function CancelSession({ id }: { id: string }) {
 
   if (!canManage(session)) {
     return (
-      <PageContainer>
+      <PageContainer narrow>
         <PageHeader title="Cancel wellbeing session" />
         <EmptyState
           icon={CalendarX}
@@ -52,13 +52,8 @@ export function CancelSession({ id }: { id: string }) {
     setSubmitError(null)
     setIsSubmitting(true)
     try {
-      if (isSample) {
-        clearSampleSession()
-        router.push(WELLBEING_SESSIONS_PATH)
-      } else {
-        await appointmentService.cancelAppointment(session.id, reason)
-        router.push(appointmentPath(session.id, "cancelled"))
-      }
+      await appointmentService.cancelAppointment(session.id, reason)
+      router.push(appointmentPath(session.id, "cancelled"))
     } catch (cause) {
       setSubmitError(getApiErrorMessage(cause, "We couldn't cancel your session. Please try again."))
       setIsSubmitting(false)
@@ -66,10 +61,8 @@ export function CancelSession({ id }: { id: string }) {
   }
 
   return (
-    <PageContainer className="space-y-5 sm:space-y-5">
+    <PageContainer narrow className="space-y-5 sm:space-y-5">
       <PageHeader title="Cancel wellbeing session" description="You can cancel this session if your plans have changed." />
-
-      {isSample && <SampleSessionNotice />}
 
       <div className={cn("border rounded-2xl p-3.5 flex items-center gap-3 sm:gap-3.5", TONES.blue.card)}>
         <IconBadge icon={Leaf} tone="green" variant="tinted" size="lg" className="sm:w-14 sm:h-14" />
@@ -111,7 +104,7 @@ export function CancelSession({ id }: { id: string }) {
           </div>
         </div>
 
-        <div className="space-y-2.5">
+        <div className={CARD_GRID}>
           <ServiceRow
             item={{
               title: "View cancellation terms",

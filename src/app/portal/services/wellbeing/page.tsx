@@ -6,6 +6,7 @@ import { ServiceRow } from "@/components/portal/services/shared"
 import { PageContainer, PageHeader, SectionHeading, type ActionItem } from "@/components/portal/ui"
 import { ROUTES } from "@/lib/constants"
 import { WELLBEING_PLAN_PATH, WELLBEING_SESSIONS_PATH } from "@/lib/wellbeing"
+import { CARD_GRID } from "@/components/portal/styles"
 
 const WELLBEING = ROUTES.PORTAL.WELLBEING
 
@@ -24,7 +25,7 @@ const YOUR_WELLBEING: ActionItem[] = [
 
 function RowList({ items }: { items: ActionItem[] }) {
   return (
-    <ul className="space-y-2.5">
+    <ul className={CARD_GRID}>
       {items.map((item) => (
         <li key={item.href}>
           <ServiceRow item={item} size="lg" />

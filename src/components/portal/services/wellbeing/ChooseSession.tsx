@@ -1,21 +1,16 @@
 "use client"
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { AlarmClock, CalendarDays, ClipboardCheck, Clock, Tag } from "lucide-react"
+import { AlarmClock, CalendarDays, CalendarX, ClipboardCheck, Clock, Tag } from "lucide-react"
 import { ActionButtonContent, actionButtonClass } from "@/components/portal/appointments/shared"
-import { IconBadge, PageContainer, PageHeader, TONES, type Tone } from "@/components/portal/ui"
-import { formatDateTile, formatShortDate } from "@/lib/appointments"
+import { EmptyState, ErrorState, IconBadge, LoadingCards, PageContainer, PageHeader, TONES, type Tone } from "@/components/portal/ui"
+import { useAvailability } from "@/hooks/useAppointments"
+import { feeLabel, useWellbeingPractitioners, useWellbeingService } from "@/hooks/useWellbeingSession"
+import { formatDateTile, formatShortDate, formatTime, groupOpenSlots } from "@/lib/appointments"
 import { cn } from "@/lib/utils"
-import {
-  SAMPLE_PRACTITIONER,
-  SAMPLE_SESSION_TIMES,
-  WELLBEING_SERVICES,
-  dayKeyToIso,
-  getSampleSessionDays,
-  wellbeingPath,
-  type WellbeingServiceId,
-} from "@/lib/wellbeing"
+import { WELLBEING_SERVICES, wellbeingPath, type WellbeingServiceId } from "@/lib/wellbeing"
 
 const LEGEND = "mb-2.5 text-[17px] sm:text-lg font-bold text-slate-900"
 const PICKER_TILE =
@@ -24,94 +19,140 @@ const PICKER_TILE =
 const tileState = (selected: boolean) =>
   selected ? "bg-[#0062F5] text-white shadow-sm shadow-blue-600/20" : "bg-[#EAF2FF] text-slate-900 hover:bg-blue-100"
 
-export function ChooseSession({ serviceId }: { serviceId: WellbeingServiceId }) {
+export function ChooseSession({ serviceId, practitionerId }: { serviceId: WellbeingServiceId; practitionerId?: string }) {
   const router = useRouter()
   const service = WELLBEING_SERVICES[serviceId]
-  const [days] = useState(() => getSampleSessionDays())
-  const [chosenDay, setChosenDay] = useState(days[0])
-  const [chosenTime, setChosenTime] = useState<string | null>(null)
+  const pricing = useWellbeingService(serviceId)
+  const practitioners = useWellbeingPractitioners()
+  const availability = useAvailability(practitionerId ?? null)
+  const [chosenDay, setChosenDay] = useState<string | null>(null)
+  const [chosenSlotId, setChosenSlotId] = useState<string | null>(null)
 
-  const summary: { icon: typeof Clock; tone: Tone; className?: string; label: string }[] = [
-    { icon: CalendarDays, tone: "green", className: "bg-white", label: formatShortDate(dayKeyToIso(chosenDay)) },
-    { icon: Clock, tone: "blue", label: `${chosenTime} UK time` },
-    { icon: AlarmClock, tone: "green", label: service.length },
-    { icon: Tag, tone: "blue", label: service.sampleFee },
-  ]
+  const practitioner = practitioners.data?.find((option) => option.id === practitionerId)
+  // Only open online times: a practitioner's in-clinic times are never offered here
+  const days = useMemo(() => (availability.data ? groupOpenSlots(availability.data.filter((slot) => !slot.clinicId), "") : []), [availability.data])
+  const activeDay = days.find((day) => day.key === chosenDay) ?? days[0]
+  const chosenSlot = activeDay?.slots.find((slot) => slot.id === chosenSlotId) ?? null
+
+  if (!practitionerId || (practitioners.data && !practitioner)) {
+    return (
+      <PageContainer narrow>
+        <PageHeader title="Choose wellbeing session" />
+        <EmptyState
+          icon={CalendarX}
+          title="Choose a practitioner first"
+          description="Pick who you would like your session with, then choose a time."
+          action={
+            <Link href={wellbeingPath(serviceId, "practitioner")} className="text-sm font-semibold text-[#0062F5] hover:underline">
+              Choose a practitioner
+            </Link>
+          }
+        />
+      </PageContainer>
+    )
+  }
+
+  const summary: { icon: typeof Clock; tone: Tone; className?: string; label: string }[] = chosenSlot
+    ? [
+        { icon: CalendarDays, tone: "green", className: "bg-white", label: formatShortDate(chosenSlot.startsAt) },
+        { icon: Clock, tone: "blue", label: `${formatTime(chosenSlot.startsAt)} UK time` },
+        { icon: AlarmClock, tone: "green", label: `${chosenSlot.durationMinutes} minutes` },
+        { icon: Tag, tone: "blue", label: feeLabel(pricing) },
+      ]
+    : []
 
   const handleReview = () => {
-    if (!chosenTime) return
-    const query = new URLSearchParams({ date: chosenDay, time: chosenTime })
-    router.push(`${wellbeingPath(serviceId, "review")}?${query}`)
+    if (!chosenSlot) return
+    router.push(wellbeingPath(serviceId, "review", { practitioner: practitionerId, slot: chosenSlot.id }))
   }
 
   return (
-    <PageContainer className="space-y-5 sm:space-y-5">
-      <PageHeader title="Choose wellbeing session" description="Book a session with one of our wellbeing coaches." />
+    <PageContainer narrow className="space-y-5 sm:space-y-5">
+      <PageHeader title="Choose wellbeing session" description="Book a session with one of our wellbeing practitioners." />
 
       <div className={cn("border rounded-2xl p-3.5 flex items-center gap-3 sm:gap-3.5", TONES.green.card)}>
         <IconBadge icon={service.icon} tone="green" variant="tinted" className="sm:w-[50px] sm:h-[50px]" />
         <div className="min-w-0">
           <p className="text-base sm:text-lg font-bold text-slate-900 leading-snug">{service.title}</p>
-          <p className="text-sm text-slate-500 leading-snug">{SAMPLE_PRACTITIONER.name}</p>
+          {practitioner && <p className="text-sm text-slate-500 leading-snug">{practitioner.displayName}</p>}
         </div>
       </div>
 
-      <fieldset>
-        <legend className={LEGEND}>Select a date</legend>
-        <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
-          {days.map((day) => {
-            const iso = dayKeyToIso(day)
-            const tile = formatDateTile(iso)
-            const selected = day === chosenDay
-            return (
-              <label key={day} className="cursor-pointer">
-                <input
-                  type="radio"
-                  name="session-day"
-                  value={day}
-                  checked={selected}
-                  onChange={() => {
-                    setChosenDay(day)
-                    setChosenTime(null)
-                  }}
-                  className="peer sr-only"
-                />
-                <span className={cn(PICKER_TILE, "py-3 sm:py-4", tileState(selected))}>
-                  <span className={cn("text-xs sm:text-sm", selected ? "text-white/90" : "text-slate-600")}>{tile.weekday}</span>
-                  <span className="text-xl sm:text-2xl font-bold leading-tight">{tile.day}</span>
-                  <span className={cn("text-xs sm:text-[13px]", selected ? "text-white/90" : "text-slate-500")}>
-                    {tile.month} {day.slice(0, 4)}
-                  </span>
-                </span>
-              </label>
-            )
-          })}
-        </div>
-      </fieldset>
+      {availability.isLoading && <LoadingCards count={2} label="Loading available times" />}
+      {availability.error && <ErrorState message={availability.error} onRetry={availability.reload} />}
 
-      <fieldset>
-        <legend className={LEGEND}>Select a time</legend>
-        <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
-          {SAMPLE_SESSION_TIMES.map((time) => {
-            const selected = time === chosenTime
-            return (
-              <label key={time} className="cursor-pointer">
-                <input
-                  type="radio"
-                  name="session-time"
-                  value={time}
-                  checked={selected}
-                  onChange={() => setChosenTime(time)}
-                  className="peer sr-only"
-                />
-                <span className={cn(PICKER_TILE, "py-3.5 text-[15px] sm:text-base font-semibold", tileState(selected))}>{time}</span>
-              </label>
-            )
-          })}
-        </div>
-      </fieldset>
+      {availability.data && days.length === 0 && (
+        <EmptyState
+          icon={CalendarX}
+          title="No times available"
+          description="This practitioner has no open sessions right now. Please try another practitioner or check again soon."
+          action={
+            <Link href={wellbeingPath(serviceId, "practitioner")} className="text-sm font-semibold text-[#0062F5] hover:underline">
+              Choose another practitioner
+            </Link>
+          }
+        />
+      )}
 
-      {chosenTime && (
+      {activeDay && (
+        <>
+          <fieldset>
+            <legend className={LEGEND}>Select a date</legend>
+            <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
+              {days.map((day) => {
+                const tile = formatDateTile(day.slots[0].startsAt)
+                const selected = day.key === activeDay.key
+                return (
+                  <label key={day.key} className="cursor-pointer">
+                    <input
+                      type="radio"
+                      name="session-day"
+                      value={day.key}
+                      checked={selected}
+                      onChange={() => {
+                        setChosenDay(day.key)
+                        setChosenSlotId(null)
+                      }}
+                      className="peer sr-only"
+                    />
+                    <span className={cn(PICKER_TILE, "py-3 sm:py-4", tileState(selected))}>
+                      <span className={cn("text-xs sm:text-sm", selected ? "text-white/90" : "text-slate-600")}>{tile.weekday}</span>
+                      <span className="text-xl sm:text-2xl font-bold leading-tight">{tile.day}</span>
+                      <span className={cn("text-xs sm:text-[13px]", selected ? "text-white/90" : "text-slate-500")}>
+                        {tile.month} {day.key.slice(0, 4)}
+                      </span>
+                    </span>
+                  </label>
+                )
+              })}
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend className={LEGEND}>Select a time</legend>
+            <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
+              {activeDay.slots.map((slot) => {
+                const selected = slot.id === chosenSlot?.id
+                return (
+                  <label key={slot.id} className="cursor-pointer">
+                    <input
+                      type="radio"
+                      name="session-time"
+                      value={slot.id}
+                      checked={selected}
+                      onChange={() => setChosenSlotId(slot.id)}
+                      className="peer sr-only"
+                    />
+                    <span className={cn(PICKER_TILE, "py-3.5 text-[15px] sm:text-base font-semibold", tileState(selected))}>{formatTime(slot.startsAt)}</span>
+                  </label>
+                )
+              })}
+            </div>
+          </fieldset>
+        </>
+      )}
+
+      {chosenSlot && (
         <section aria-live="polite" aria-labelledby="selected-session" className={cn("border rounded-2xl p-4", TONES.green.card)}>
           <h2 id="selected-session" className="text-[15px] sm:text-base font-bold text-slate-900">
             Your selected session
@@ -127,13 +168,15 @@ export function ChooseSession({ serviceId }: { serviceId: WellbeingServiceId }) 
         </section>
       )}
 
-      <div className="pt-3 sm:pt-5">
-        <button type="button" onClick={handleReview} disabled={!chosenTime} className={actionButtonClass("primary")}>
-          <ActionButtonContent icon={ClipboardCheck} align="group">
-            {chosenTime ? "Review session" : "Choose a time to continue"}
-          </ActionButtonContent>
-        </button>
-      </div>
+      {activeDay && (
+        <div className="pt-3 sm:pt-5">
+          <button type="button" onClick={handleReview} disabled={!chosenSlot} className={actionButtonClass("primary")}>
+            <ActionButtonContent icon={ClipboardCheck} align="group">
+              {chosenSlot ? "Review session" : "Choose a time to continue"}
+            </ActionButtonContent>
+          </button>
+        </div>
+      )}
     </PageContainer>
   )
 }

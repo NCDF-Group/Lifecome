@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils"
 import { insuranceService } from "@/services/insurance.service"
 import { ServiceRow } from "../shared"
 import { INSURANCE_SUPPORT_HREF } from "./InsuranceHome"
+import { CARD_GRID } from "@/components/portal/styles"
 
 const INVALID = "border-red-400 focus:border-red-500 focus:ring-red-100"
 const OTHER_PROVIDER = "other"
@@ -266,7 +267,7 @@ export function MyPolicies() {
 
       {policies.data && policies.data.length > 0 && (
         <>
-          <ul className="space-y-2.5">
+          <ul className={CARD_GRID}>
             {policies.data.map((policy) => (
               <li key={policy.id}>
                 <ServiceRow
@@ -347,7 +348,7 @@ export function PolicyDetail({ id }: { id: string }) {
         <p className="mt-1.5 text-sm sm:text-[15px] text-slate-500 leading-relaxed">{COVER_EXPLANATIONS[data.status](data.providerName)}</p>
       </section>
 
-      <div className="space-y-2.5">
+      <div className={CARD_GRID}>
         <ServiceRow
           size="lg"
           item={{ title: "Policy documents", description: "Schedule, wording and key information", href: `${policyHref(id)}/documents`, icon: FileText, tone: "blue" }}

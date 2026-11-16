@@ -37,7 +37,8 @@ export function StepLayout({
   children: React.ReactNode
 }) {
   return (
-    <PageContainer wide className="space-y-5 sm:space-y-5">
+    // On a computer the steps sit in a centred card, like a website's sign-up or checkout form
+    <PageContainer narrow className="space-y-5 sm:space-y-5 lg:rounded-3xl lg:border lg:border-slate-100 lg:bg-white lg:p-10 lg:shadow-sm">
       <div>
         <BackLink href={backHref} onNavigate={onBack} />
         {step !== undefined && (

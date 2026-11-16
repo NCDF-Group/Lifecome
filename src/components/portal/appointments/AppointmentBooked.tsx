@@ -22,7 +22,7 @@ export function AppointmentBooked({ id }: { id: string }) {
   if (!appointment || !isConfirmed) return <AppointmentFallback error={error} onRetry={reload} />
 
   return (
-    <PageContainer wide className="space-y-5 sm:space-y-5">
+    <PageContainer narrow className="space-y-5 sm:space-y-5">
       <span aria-hidden className="mx-auto w-[88px] h-[88px] rounded-full bg-emerald-100/70 text-emerald-700 flex items-center justify-center">
         <Check className="w-10 h-10" />
       </span>

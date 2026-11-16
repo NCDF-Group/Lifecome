@@ -115,14 +115,22 @@ export interface CreateTestOrderInput {
 
 // ─── Paths ───────────────────────────────────────────────────────────────────
 
-export const testPath = (id: string, page?: "confirmed" | "prepare" | "results" | "results/discuss" | "results/discuss/sent") =>
+export const testPath = (id: string, page?: "confirmed" | "prepare" | "delayed" | "results" | "results/discuss" | "results/discuss/sent") =>
   `${ROUTES.PORTAL.MY_TESTS}/${encodeURIComponent(id)}${page ? `/${page}` : ""}`
 
-/** Each check's booking steps; the review step is the last */
-export const BOOKING_PATHS: Partial<Record<CheckType, string>> = {
-  general_health: `${ROUTES.PORTAL.GENERAL_HEALTH_CHECK}/book`,
-  sexual_health: `${ROUTES.PORTAL.SEXUAL_HEALTH_CHECK}/book`,
+/** Each check's overview page */
+export const CHECK_PATHS: Record<CheckType, string> = {
+  general_health: ROUTES.PORTAL.GENERAL_HEALTH_CHECK,
+  diabetes_cholesterol: ROUTES.PORTAL.DIABETES_CHOLESTEROL_CHECK,
+  sexual_health: ROUTES.PORTAL.SEXUAL_HEALTH_CHECK,
+  blood_urine: ROUTES.PORTAL.BLOOD_URINE_TESTS,
+  heart_breathing: ROUTES.PORTAL.HEART_BREATHING_CHECK,
 }
+
+/** Each check's booking steps; the review step is the last */
+export const BOOKING_PATHS = Object.fromEntries(
+  (Object.keys(CHECK_PATHS) as CheckType[]).map((check) => [check, `${CHECK_PATHS[check]}/book`])
+) as Record<CheckType, string>
 
 /** The tab-storage key that holds a check's booking answers until it's paid for */
 export const bookingStorageKey = (check: CheckType) => `lifecome_test_booking_${check}`
@@ -140,6 +148,18 @@ export const CHECK_PREPARATION: Partial<Record<CheckType, { title: string; text:
   general_health: {
     title: "Your health check",
     text: "Your clinician may take your blood pressure and body measurements and, where agreed, a blood or urine sample. The team will tell you beforehand if anything else is needed.",
+  },
+  diabetes_cholesterol: {
+    title: "Glucose and cholesterol tests",
+    text: "Some glucose and lipid tests need you to fast beforehand and others don't. Only fast if your clinician tells you to, and keep taking your medicines unless advised otherwise.",
+  },
+  blood_urine: {
+    title: "Blood and urine samples",
+    text: "Your clinician will confirm which samples are needed and how to give them. Bring a list of your current medicines and any test request you already have.",
+  },
+  heart_breathing: {
+    title: "Heart and breathing checks",
+    text: "Wear clothing that lets you uncover your chest and arms easily, and bring any inhalers or heart medicines you use. If you have chest pain or severe breathlessness, get urgent help instead.",
   },
   sexual_health: {
     title: "Sexual health samples",

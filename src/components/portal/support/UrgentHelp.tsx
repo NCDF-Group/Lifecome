@@ -27,7 +27,7 @@ function GuidanceCard({ title, children, tone }: { title: string; children: Reac
 
 export function UrgentHelp() {
   return (
-    <PageContainer className="space-y-4">
+    <PageContainer narrow className="space-y-4">
       <PageHeader title="Need urgent help?" description="LifeCome Health appointments and messages are not an emergency service." />
 
       <div className="space-y-4 pt-2">

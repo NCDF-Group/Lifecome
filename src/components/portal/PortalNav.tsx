@@ -6,13 +6,9 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
   Calendar,
-  MessageSquare,
   FileText,
   HeartHandshake,
-  User,
   LogOut,
-  Bell,
-  ShieldCheck,
 } from "lucide-react"
 import { useAuth } from "@/context/AuthContext"
 

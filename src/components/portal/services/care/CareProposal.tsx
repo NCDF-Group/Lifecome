@@ -28,7 +28,7 @@ export function CareProposal() {
   const arrangement = request.arrangement
   if (!arrangement) {
     return (
-      <PageContainer className="space-y-5">
+      <PageContainer narrow className="space-y-5">
         <PageHeader title="Your proposed care" description="Review the support, schedule and costs." />
         <EmptyState
           icon={FileClock}
@@ -45,7 +45,7 @@ export function CareProposal() {
   const forReview = arrangement.status === "review_pending"
   const rate = formatPounds(arrangement.hourlyRatePence)
   return (
-    <PageContainer className="space-y-5">
+    <PageContainer narrow className="space-y-5">
       <PageHeader
         title={forReview ? "Your proposed care" : "Your care arrangement"}
         description={forReview ? "Review the support, schedule and costs." : `Plan reference ${arrangement.planReference}`}

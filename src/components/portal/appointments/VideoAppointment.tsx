@@ -72,7 +72,7 @@ function JoinableAppointment({ id, title, children }: { id: string; title: strin
 
   if (!canManage(appointment) || appointment.consultationMode !== "video") {
     return (
-      <PageContainer wide>
+      <PageContainer narrow>
         <PageHeader title={title} />
         <EmptyState
           icon={CalendarX}
@@ -137,7 +137,7 @@ function WaitingRoomContent({ appointment }: { appointment: Appointment }) {
   }
 
   return (
-    <PageContainer wide className="space-y-4 sm:space-y-4">
+    <PageContainer narrow className="space-y-4 sm:space-y-4">
       <PageHeader title="Your GP will see you soon" description={appointment.startsAt ? `${clinician} · ${formatTime(appointment.startsAt)}` : clinician} />
       {media.isBlocked && <Notice icon={Info}>{BLOCKED_MESSAGE}</Notice>}
       <CallPanel media={media} initials={getInitials(name)} title="Ready when you are" lines={["Find a quiet, private place."]} />
@@ -178,7 +178,7 @@ function ConsultationContent({ appointment }: { appointment: Appointment }) {
   }
 
   return (
-    <PageContainer wide className="space-y-4 sm:space-y-4">
+    <PageContainer narrow className="space-y-4 sm:space-y-4">
       <PageHeader title="GP consultation" description="Secure video appointment" />
       {media.isBlocked && <Notice icon={Info}>{BLOCKED_MESSAGE}</Notice>}
       <CallPanel media={media} initials={getInitials(clinician)} title={clinician} lines={[statusLabel(status, clinician), devices]} />

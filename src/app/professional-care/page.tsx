@@ -48,17 +48,17 @@ export default function ProfessionalCarePage() {
       <main className="flex-1">
         {/* 1. HERO SECTION matching Figma */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 lg:pt-16 lg:pb-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
             {/* Left Content */}
             <div className="lg:col-span-6 space-y-6">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 Professional Care
               </span>
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.1]">
+              <h1 className="text-[34px] sm:text-[42px] lg:text-[50px] font-extrabold text-slate-900 tracking-tight leading-[1.08]">
                 Care shaped around<br />
                 everyday life.
               </h1>
-              <p className="text-base sm:text-lg text-slate-600 max-w-lg leading-relaxed">
+              <p className="text-[15px] sm:text-[17px] text-slate-600 max-w-lg leading-relaxed">
                 Personal support, practical help and companionship, starting with a conversation about your needs.
               </p>
 
@@ -83,8 +83,10 @@ export default function ProfessionalCarePage() {
             </div>
 
             {/* Right Hero Image */}
-            <div className="lg:col-span-6 relative">
-              <div className="relative rounded-3xl overflow-hidden shadow-lg border border-slate-100 aspect-[4/3] w-full max-w-lg mx-auto lg:max-w-none">
+            <div className="lg:col-span-6 relative max-w-lg mx-auto w-full lg:max-w-none">
+              {/* A soft tint in the brand colours, offset behind the photo, so it sits into the page */}
+              <div aria-hidden className="absolute inset-0 translate-x-3 translate-y-3 sm:translate-x-4 sm:translate-y-4 rounded-[28px] bg-gradient-to-br from-[#EAF2FE] to-[#E8F7EE]" />
+              <div className="relative rounded-[28px] overflow-hidden shadow-[0_24px_60px_-28px_rgba(15,23,42,0.35)] ring-1 ring-black/5 aspect-[4/3] w-full">
                 <Image
                   src="/images/landing/elderly-woman-carer.webp"
                   alt="Professional caregiver supporting senior lady at home"
@@ -183,7 +185,7 @@ export default function ProfessionalCarePage() {
         <section id="assessment-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
           <div className="bg-[#F0F7FD] border border-[#E4F0FB] rounded-3xl p-8 sm:p-12">
             <div className="mb-10">
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              <h2 className="text-[22px] sm:text-[28px] font-extrabold text-slate-900 tracking-tight">
                 From your request to an agreed care plan
               </h2>
               <p className="text-sm text-slate-500 mt-1">
@@ -277,7 +279,7 @@ export default function ProfessionalCarePage() {
             {/* Right Content */}
             <div className="lg:col-span-6 space-y-6">
               <div>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                <h2 className="text-[22px] sm:text-[28px] font-extrabold text-slate-900 tracking-tight leading-tight">
                   Support for you and those close to you
                 </h2>
                 <p className="text-sm text-slate-500 mt-1 leading-relaxed">
@@ -324,7 +326,7 @@ export default function ProfessionalCarePage() {
         {/* 5. KEEP YOUR CARE ORGANISED matching Figma */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
           <div className="mb-8">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            <h2 className="text-[22px] sm:text-[28px] font-extrabold text-slate-900 tracking-tight">
               Keep your care organised
             </h2>
             <p className="text-sm text-slate-500 mt-1">
@@ -445,7 +447,7 @@ export default function ProfessionalCarePage() {
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
             <div className="lg:col-span-5">
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              <h2 className="text-[22px] sm:text-[28px] font-extrabold text-slate-900 tracking-tight">
                 Frequently asked questions
               </h2>
               <p className="text-sm text-slate-500 mt-1">
@@ -490,7 +492,7 @@ export default function ProfessionalCarePage() {
           <div className="bg-[#EFF9F5] border border-emerald-100 rounded-3xl overflow-hidden grid grid-cols-1 sm:grid-cols-12 items-center">
             <div className="sm:col-span-8 p-8 sm:p-10 flex flex-col lg:flex-row items-center sm:items-start lg:items-center justify-between gap-6">
               <div className="space-y-2 text-center sm:text-left">
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                <h2 className="text-[22px] sm:text-[28px] font-extrabold text-slate-900 tracking-tight">
                   Let&apos;s talk about the support you need
                 </h2>
                 <p className="text-sm text-slate-600">

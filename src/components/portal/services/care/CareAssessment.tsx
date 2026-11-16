@@ -23,7 +23,7 @@ export function CareAssessment() {
   const isDone = request.status === "completed"
 
   return (
-    <PageContainer className="space-y-5">
+    <PageContainer narrow className="space-y-5">
       <PageHeader title="Your care assessment" description="A conversation about your needs and preferences." />
 
       {startsAt ? (

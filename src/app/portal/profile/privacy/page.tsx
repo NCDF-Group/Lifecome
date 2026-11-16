@@ -43,7 +43,7 @@ export default function PrivacyPage() {
   }
 
   return (
-    <PageContainer className="space-y-6">
+    <PageContainer narrow className="space-y-6">
       <PageHeader title="Privacy & permissions" description="Choose how your information is used." />
 
       {consents.isLoading && <LoadingCards count={1} label="Loading your privacy choices" />}

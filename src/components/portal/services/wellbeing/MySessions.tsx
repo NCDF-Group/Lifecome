@@ -7,13 +7,13 @@ import { SummaryList, actionButtonClass } from "@/components/portal/appointments
 import { EmptyState, ErrorState, LoadingCards, PageContainer, PageHeader, SectionHeading, StatusChip, type ChipTone } from "@/components/portal/ui"
 import { useAppointment } from "@/hooks/useAppointments"
 import { useVisits } from "@/hooks/useVisits"
-import { useSampleSession } from "@/hooks/useWellbeingSession"
 import { STATUS_STYLES, canManage, formatFee, formatLongDate, formatTime, getReference } from "@/lib/appointments"
 import { ROUTES } from "@/lib/constants"
 import { getVisitTab, type VisitTab } from "@/lib/visits"
-import { SAMPLE_SESSION_ID, WELLBEING_MESSAGE_PATH, wellbeingSessionPath } from "@/lib/wellbeing"
-import type { Appointment, AppointmentStatus, AppointmentType, Visit } from "@/types"
+import { WELLBEING_MESSAGE_PATH, wellbeingSessionPath } from "@/lib/wellbeing"
+import type { Appointment, AppointmentStatus, AppointmentType } from "@/types"
 import { ServiceRow } from "../shared"
+import { CARD_GRID } from "@/components/portal/styles"
 
 const STATUS_TONES: Record<AppointmentStatus, ChipTone> = {
   confirmed: "green",
@@ -32,20 +32,8 @@ const FORMAT_LABELS: Record<AppointmentType, string> = {
 
 const TAB_LABELS: Record<VisitTab, string> = { upcoming: "Upcoming", past: "Past", cancelled: "Cancelled" }
 
-/** The tab's sample booking, shaped like a visit so it sits in the same list */
-const sampleAsVisit = (session: Appointment): Visit => ({
-  id: SAMPLE_SESSION_ID,
-  service: "wellbeing",
-  title: session.serviceName || "Wellbeing session",
-  scheduledStartsAt: session.startsAt ?? "",
-  durationMinutes: session.durationMinutes ?? 0,
-  providerOrWorkerName: session.providerName || "",
-  deliveryChannel: "online",
-  status: session.status,
-})
-
 /** The next session, laid out as in the design */
-function NextSession({ session, isSample }: { session: Appointment; isSample: boolean }) {
+function NextSession({ session }: { session: Appointment }) {
   const price = formatFee(session)
   const rows = [
     { label: "Session", value: session.serviceName || "Wellbeing session" },
@@ -53,7 +41,7 @@ function NextSession({ session, isSample }: { session: Appointment; isSample: bo
     { label: "Date", value: session.startsAt ? formatLongDate(session.startsAt) : "To be confirmed" },
     { label: "Time", value: session.startsAt ? `${formatTime(session.startsAt)} · UK time` : "To be confirmed" },
     { label: "Format", value: FORMAT_LABELS[session.consultationMode] },
-    ...(price ? [{ label: isSample ? "Sample price" : "Price", value: price }] : []),
+    ...(price ? [{ label: "Price", value: price }] : []),
   ]
 
   return (
@@ -102,28 +90,27 @@ function NextSession({ session, isSample }: { session: Appointment; isSample: bo
 
 export function MySessions() {
   const visits = useVisits()
-  const sample = useSampleSession()
   const [now] = useState(() => Date.now())
 
-  // Every wellbeing session: the account's, plus this tab's sample booking
-  const sessions = useMemo(() => {
-    const list = (visits.data ?? []).filter((visit) => visit.service === "wellbeing")
-    if (sample) list.push(sampleAsVisit(sample))
-    return list.sort((a, b) => new Date(a.scheduledStartsAt).getTime() - new Date(b.scheduledStartsAt).getTime())
-  }, [visits.data, sample])
+  const sessions = useMemo(
+    () =>
+      (visits.data ?? [])
+        .filter((visit) => visit.service === "wellbeing")
+        .sort((a, b) => new Date(a.scheduledStartsAt).getTime() - new Date(b.scheduledStartsAt).getTime()),
+    [visits.data]
+  )
 
   const next = sessions.find((visit) => getVisitTab(visit, now) === "upcoming") ?? null
-  const isSampleNext = next?.id === SAMPLE_SESSION_ID
-  const nextAppointment = useAppointment(next && !isSampleNext ? next.id : null)
-  const nextSession = isSampleNext ? sample : nextAppointment.data
+  const nextAppointment = useAppointment(next ? next.id : null)
+  const nextSession = nextAppointment.data
   const others = sessions.filter((visit) => visit !== next)
 
-  const isLoading = (visits.isLoading && !visits.data) || sample === undefined || (next && !isSampleNext && nextAppointment.isLoading)
+  const isLoading = (visits.isLoading && !visits.data) || (next && nextAppointment.isLoading)
 
   return (
     <PageContainer className="space-y-5 sm:space-y-5">
       {nextSession ? (
-        <NextSession session={nextSession} isSample={isSampleNext} />
+        <NextSession session={nextSession} />
       ) : (
         <PageHeader title="My sessions" description="Every session you book in Wellbeing is kept here." />
       )}
@@ -139,7 +126,7 @@ export function MySessions() {
       {others.length > 0 && (
         <section aria-labelledby="other-sessions" className="space-y-3">
           <SectionHeading id="other-sessions" title={next ? "Your other sessions" : "Your sessions"} />
-          <ul className="space-y-2.5">
+          <ul className={CARD_GRID}>
             {others.map((visit) => (
               <li key={visit.id}>
                 <ServiceRow

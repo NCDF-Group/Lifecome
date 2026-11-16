@@ -7,13 +7,12 @@ import { CalendarCheck, CalendarDays, CalendarPlus, CalendarX, Clock, Info } fro
 import { ActionButtonContent, AppointmentFallback, actionButtonClass } from "@/components/portal/appointments/shared"
 import { EmptyState, ErrorState, IconBadge, LoadingCards, PageContainer, PageHeader, TONES, type Tone } from "@/components/portal/ui"
 import { useAvailability } from "@/hooks/useAppointments"
-import { saveSampleSession, useWellbeingSession } from "@/hooks/useWellbeingSession"
+import { useWellbeingSession } from "@/hooks/useWellbeingSession"
 import { getApiErrorMessage } from "@/lib/api-client"
 import { canManage, formatShortDate, formatTime, groupOpenSlots } from "@/lib/appointments"
 import { cn } from "@/lib/utils"
-import { getSampleSlots, wellbeingSessionPath } from "@/lib/wellbeing"
+import { wellbeingSessionPath } from "@/lib/wellbeing"
 import { appointmentService } from "@/services/appointment.service"
-import { SampleSessionNotice } from "./SampleSessionNotice"
 
 function StepCard({
   icon,
@@ -44,15 +43,15 @@ function StepCard({
 
 export function RescheduleSession({ id }: { id: string }) {
   const router = useRouter()
-  const { session, error, reload, isSample } = useWellbeingSession(id)
-  const availability = useAvailability(session && !isSample && canManage(session) ? session.providerId : null)
-  const [sampleSlots] = useState(getSampleSlots)
+  const { session, error, reload } = useWellbeingSession(id)
+  const availability = useAvailability(session && canManage(session) ? session.providerId : null)
   const [chosenDay, setChosenDay] = useState<string | null>(null)
   const [chosenSlotId, setChosenSlotId] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
 
-  const slots = isSample ? sampleSlots : availability.data
+  // Online times only, as a wellbeing session is held online
+  const slots = useMemo(() => availability.data?.filter((slot) => !slot.clinicId) ?? null, [availability.data])
   const days = useMemo(() => (slots && session ? groupOpenSlots(slots, session.availabilitySlotId) : []), [slots, session])
 
   if (!session) return <AppointmentFallback error={error} onRetry={reload} />
@@ -61,7 +60,7 @@ export function RescheduleSession({ id }: { id: string }) {
 
   if (!canManage(session)) {
     return (
-      <PageContainer>
+      <PageContainer narrow>
         <PageHeader title="Reschedule wellbeing session" />
         <EmptyState
           icon={CalendarX}
@@ -85,8 +84,7 @@ export function RescheduleSession({ id }: { id: string }) {
     setSubmitError(null)
     setIsSubmitting(true)
     try {
-      if (isSample) saveSampleSession({ ...session, startsAt: chosenSlot.startsAt, availabilitySlotId: chosenSlot.id })
-      else await appointmentService.rescheduleAppointment(session.id, chosenSlot.id)
+      await appointmentService.rescheduleAppointment(session.id, chosenSlot.id)
       router.push(`${backToSession}?updated=rescheduled`)
     } catch (cause) {
       setSubmitError(getApiErrorMessage(cause, "We couldn't move your session. Please choose another time."))
@@ -96,10 +94,8 @@ export function RescheduleSession({ id }: { id: string }) {
   }
 
   return (
-    <PageContainer className="space-y-3 sm:space-y-3">
+    <PageContainer narrow className="space-y-3 sm:space-y-3">
       <PageHeader title="Reschedule wellbeing session" description="Choose a new date and time that works for you." />
-
-      {isSample && <SampleSessionNotice />}
 
       {session.startsAt && (
         <StepCard
@@ -115,8 +111,8 @@ export function RescheduleSession({ id }: { id: string }) {
         </StepCard>
       )}
 
-      {!isSample && availability.isLoading && <LoadingCards count={2} label="Loading available times" />}
-      {!isSample && availability.error && <ErrorState message={availability.error} onRetry={availability.reload} />}
+      {availability.isLoading && <LoadingCards count={2} label="Loading available times" />}
+      {availability.error && <ErrorState message={availability.error} onRetry={availability.reload} />}
 
       {slots && days.length === 0 && (
         <EmptyState

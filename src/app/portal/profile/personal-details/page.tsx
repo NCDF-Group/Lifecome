@@ -78,7 +78,7 @@ export default function PersonalDetailsPage() {
   }
 
   return (
-    <PageContainer className="space-y-6">
+    <PageContainer narrow className="space-y-6">
         <div>
           <div className="mb-6">
             <PageHeader

@@ -9,6 +9,7 @@ import { ARRANGEMENT_STATUS_LABELS, formatPlanTime, formatVisitDays } from "@/li
 import { ROUTES } from "@/lib/constants"
 import { ServiceRow } from "../shared"
 import { COORDINATOR_HREF, CareLoadState, StatusChip, useCareOverview } from "./shared"
+import { CARD_GRID } from "@/components/portal/styles"
 
 const TO_CONFIRM = "To be confirmed"
 
@@ -58,7 +59,7 @@ export function CarePlan() {
             </section>
           )}
 
-          <div className="space-y-2.5">
+          <div className={CARD_GRID}>
             <ServiceRow
               size="lg"
               item={{

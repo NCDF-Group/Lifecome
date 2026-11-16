@@ -82,7 +82,7 @@ export function TestConfirmed({ id }: { id: string }) {
 
   if (error) {
     return (
-      <PageContainer className="pt-6">
+      <PageContainer narrow className="pt-6">
         <ErrorState message={error} />
       </PageContainer>
     )
@@ -92,7 +92,7 @@ export function TestConfirmed({ id }: { id: string }) {
     const notPaid = order?.paymentStatus === "expired" || order?.paymentStatus === "unpaid"
     const retryHref = order && BOOKING_PATHS[order.checkType] ? `${BOOKING_PATHS[order.checkType]}?step=5` : ROUTES.PORTAL.TESTS
     return (
-      <PageContainer className="space-y-5 pt-4 sm:pt-6">
+      <PageContainer narrow className="space-y-5 pt-4 sm:pt-6">
         <div role="status" className="text-center space-y-3">
           <span aria-hidden className="mx-auto w-[72px] h-[72px] rounded-full bg-blue-50 text-[#0062F5] flex items-center justify-center">
             <Clock className="w-8 h-8" />
@@ -118,7 +118,7 @@ export function TestConfirmed({ id }: { id: string }) {
   }
 
   return (
-    <PageContainer className="space-y-5">
+    <PageContainer narrow className="space-y-5">
       <div role="status">
         <PageHeader title="Appointment booked" description={`Reference ${order.reference}`} />
       </div>
@@ -157,7 +157,7 @@ export function TestPreparation({ id }: { id: string }) {
   const checkNote = order ? CHECK_PREPARATION[order.checkType] : undefined
 
   return (
-    <PageContainer className="space-y-5">
+    <PageContainer narrow className="space-y-5">
       <PageHeader title="Before your visit" description="Preparation depends on the tests agreed with your clinician." />
       {test.isLoading && <LoadingCards count={2} label="Loading your test" />}
       {test.error && <ErrorState message={test.error} onRetry={test.reload} />}

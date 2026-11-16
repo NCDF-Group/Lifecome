@@ -11,6 +11,7 @@ import { ROUTES } from "@/lib/constants"
 import { cn } from "@/lib/utils"
 import { ServiceRow } from "../shared"
 import { COORDINATOR_HREF, CareRequestFallback, StatusChip, requestTone, useMyCareRequest } from "./shared"
+import { CARD_GRID } from "@/components/portal/styles"
 
 type StageState = "done" | "current" | "upcoming"
 
@@ -61,7 +62,7 @@ export function CareRequestTracker() {
 
       <Journey request={request} />
 
-      <div className="space-y-2.5 pt-1">
+      <div className={`${CARD_GRID} pt-1`}>
         <ServiceRow
           size="lg"
           item={{

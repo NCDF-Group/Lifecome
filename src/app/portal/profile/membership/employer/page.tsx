@@ -18,7 +18,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 function Connected() {
   return (
-    <PageContainer className="space-y-8">
+    <PageContainer narrow className="space-y-8">
       <div role="status" className="flex flex-col items-center text-center pt-2">
         <span aria-hidden className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
           <Check className="w-7 h-7" strokeWidth={2.5} />
@@ -77,7 +77,7 @@ export default function EmployerAccessPage() {
   }
 
   return (
-    <PageContainer className="space-y-6">
+    <PageContainer narrow className="space-y-6">
       <PageHeader title="Employer access" description="Use your employer's access code to check your eligibility." />
 
       <form onSubmit={handleSubmit} noValidate className="space-y-5">

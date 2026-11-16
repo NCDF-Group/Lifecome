@@ -6,16 +6,15 @@ import { Notice } from "@/components/portal/messages/shared"
 import { PageContainer, PageHeader, type ActionItem } from "@/components/portal/ui"
 import { ROUTES } from "@/lib/constants"
 import { ServiceRow } from "../shared"
+import { CARD_GRID } from "@/components/portal/styles"
 
-const TESTS = ROUTES.PORTAL.TESTS
-
-// Each check opens its own page; until those screens are built they show "Coming soon"
+// Each check opens its own overview page
 const CHECKS: ActionItem[] = [
   { title: "General Health Checks", description: "A focused review of your health and risk factors", href: ROUTES.PORTAL.GENERAL_HEALTH_CHECK, icon: Heart, tone: "blue" },
-  { title: "Diabetes & Cholesterol", description: "Clinician-selected metabolic checks", href: `${TESTS}/diabetes-cholesterol`, icon: Hospital, tone: "blue" },
-  { title: "Sexual Health Check", description: "Private, paid testing for adults 18+", href: `${TESTS}/sexual-health`, icon: Lock, tone: "green" },
-  { title: "Blood & Urine Tests", description: "Tests matched to your clinical needs", href: `${TESTS}/blood-urine`, icon: FileText, tone: "blue" },
-  { title: "Heart & Breathing", description: "Assessment-led heart and breathing checks", href: `${TESTS}/heart-breathing`, icon: Stethoscope, tone: "blue" },
+  { title: "Diabetes & Cholesterol", description: "Clinician-selected metabolic checks", href: ROUTES.PORTAL.DIABETES_CHOLESTEROL_CHECK, icon: Hospital, tone: "blue" },
+  { title: "Sexual Health Check", description: "Private, paid testing for adults 18+", href: ROUTES.PORTAL.SEXUAL_HEALTH_CHECK, icon: Lock, tone: "green" },
+  { title: "Blood & Urine Tests", description: "Tests matched to your clinical needs", href: ROUTES.PORTAL.BLOOD_URINE_TESTS, icon: FileText, tone: "blue" },
+  { title: "Heart & Breathing", description: "Assessment-led heart and breathing checks", href: ROUTES.PORTAL.HEART_BREATHING_CHECK, icon: Stethoscope, tone: "blue" },
   { title: "My tests & results", description: "Track samples and review your next steps", href: ROUTES.PORTAL.MY_TESTS, icon: Clock, tone: "blue" },
 ]
 
@@ -38,7 +37,7 @@ export function TestsHome() {
         </p>
       </section>
 
-      <ul className="space-y-2.5">
+      <ul className={CARD_GRID}>
         {CHECKS.map((item) => (
           <li key={item.title}>
             <ServiceRow item={item} size="lg" />
