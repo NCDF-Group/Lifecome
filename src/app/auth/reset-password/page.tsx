@@ -1,14 +1,15 @@
 "use client"
 
-import React, { Suspense, useEffect, useState } from "react"
+import React, { Suspense, useState } from "react"
 import Link from "next/link"
 import { ChevronRight, ChevronLeft, Eye, EyeOff, CheckCircle } from "lucide-react"
 import { AuthLayout } from "@/components/auth/AuthLayout"
 import { authService, PENDING_PASSWORD_RESET_EMAIL_KEY } from "@/services/auth.service"
 import { getApiErrorMessage } from "@/lib/api-client"
+import { useSessionValue } from "@/hooks/useSessionValue"
 
 function ResetPasswordContent() {
-  const [email, setEmail] = useState("")
+  const email = useSessionValue(PENDING_PASSWORD_RESET_EMAIL_KEY)
   const [code, setCode] = useState("")
   const [newPassword, setNewPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
@@ -17,10 +18,6 @@ function ResetPasswordContent() {
   const [isSaved, setIsSaved] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    setEmail(sessionStorage.getItem(PENDING_PASSWORD_RESET_EMAIL_KEY) || "")
-  }, [])
 
   const passwordsMatch = newPassword.length > 0 && newPassword === confirmPassword
 

@@ -3,6 +3,7 @@ import Link from "next/link"
 import Image from "next/image"
 
 interface BrandLogoProps {
+  /** Kept for existing callers; both variants now show the same LifeCome Health logo */
   variant?: "health" | "live"
   href?: string
   className?: string
@@ -10,7 +11,6 @@ interface BrandLogoProps {
 }
 
 export function BrandLogo({
-  variant = "health",
   href,
   className = "",
   size = "md",

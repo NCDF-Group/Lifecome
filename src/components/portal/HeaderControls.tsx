@@ -1,14 +1,17 @@
 "use client"
 
-import React, { useCallback, useId, useRef, useState } from "react"
+import React, { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react"
 import Image from "next/image"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { Bell, Calendar, ChevronDown, LogOut, MessageSquare, User as UserIcon } from "lucide-react"
 import { useAuth } from "@/context/AuthContext"
 import { useDismiss } from "@/hooks/useDismiss"
 import { useAvatar } from "@/lib/avatar"
 import { ROUTES } from "@/lib/constants"
+import { unreadStore } from "@/lib/notifications"
 import { cn } from "@/lib/utils"
+import { notificationsService } from "@/services/notifications.service"
 import { Avatar, FOCUS_RING } from "./ui"
 
 /** The service only runs in the UK for now, so this states the region rather than offering a choice. */
@@ -28,11 +31,28 @@ export function RegionBadge({ className, fullWidth = false }: { className?: stri
   )
 }
 
-export function NotificationsLink({ hasUnread = true }: { hasUnread?: boolean }) {
+/** The bell shows a dot while there are unread notifications; the count is refreshed on each page change. */
+export function NotificationsLink() {
+  const pathname = usePathname()
+  const unread = useSyncExternalStore(unreadStore.subscribe, unreadStore.get, () => 0)
+  const hasUnread = unread > 0
+
+  useEffect(() => {
+    let active = true
+    notificationsService.getFeed().then(
+      (feed) => active && unreadStore.set(feed.unreadCount),
+      // The bell is a courtesy; a failed check leaves the last known count
+      () => undefined
+    )
+    return () => {
+      active = false
+    }
+  }, [pathname])
+
   return (
     <Link
       href={ROUTES.PORTAL.NOTIFICATIONS}
-      aria-label={hasUnread ? "Notifications, you have unread notifications" : "Notifications"}
+      aria-label={hasUnread ? `Notifications, ${unread} unread` : "Notifications"}
       className={cn(
         "relative w-10 h-10 rounded-full bg-slate-50 border border-slate-100 hover:border-slate-200 flex items-center justify-center text-slate-600 hover:text-slate-900 transition-colors shrink-0",
         FOCUS_RING

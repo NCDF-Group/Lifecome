@@ -31,13 +31,13 @@ function WelcomeContent() {
           <BrandLogo variant="health" href="/portal/dashboard" />
 
           <nav className="hidden lg:flex items-center gap-8 text-sm font-medium text-slate-700">
-            <Link href="/portal/services/gp-services" className="hover:text-[#0062F5] transition-colors">
+            <Link href="/portal/book" className="hover:text-[#0062F5] transition-colors">
               GP services
             </Link>
             <Link href="/portal/services/wellbeing" className="hover:text-[#0062F5] transition-colors">
               Wellbeing
             </Link>
-            <Link href="/portal/services/professional-care" className="hover:text-[#0062F5] transition-colors">
+            <Link href="/portal/services/care" className="hover:text-[#0062F5] transition-colors">
               Professional Care
             </Link>
             <Link href="/portal/services/tests" className="hover:text-[#0062F5] transition-colors">
@@ -65,7 +65,7 @@ function WelcomeContent() {
               <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
             </button>
             <span className="text-slate-300">|</span>
-            <Link href="#" className="hover:text-[#0062F5] transition-colors">
+            <Link href="/portal/profile/help" className="hover:text-[#0062F5] transition-colors">
               Help
             </Link>
           </div>
@@ -126,7 +126,7 @@ function WelcomeContent() {
               </p>
             </div>
             <Link
-              href="/portal/appointments/book"
+              href="/portal/book"
               className="mt-6 w-full bg-[#0062F5] hover:bg-[#0052cc] text-white text-xs font-semibold py-3 px-4 rounded-[4px] flex items-center justify-center gap-1 transition-colors"
             >
               <span>Book a GP</span>
@@ -166,7 +166,7 @@ function WelcomeContent() {
               </p>
             </div>
             <Link
-              href="/portal/services/professional-care"
+              href="/portal/services/care"
               className="mt-6 w-full bg-[#0062F5] hover:bg-[#0052cc] text-white text-xs font-semibold py-3 px-4 rounded-[4px] flex items-center justify-center gap-1 transition-colors"
             >
               <span>Explore Care</span>
@@ -292,13 +292,13 @@ function WelcomeContent() {
           <BrandLogo variant="health" href="/portal/dashboard" size="sm" />
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <Link href="/portal/services/gp-services" className="hover:text-[#0062F5]">
+            <Link href="/portal/book" className="hover:text-[#0062F5]">
               GP services
             </Link>
             <Link href="/portal/services/wellbeing" className="hover:text-[#0062F5]">
               Wellbeing
             </Link>
-            <Link href="/portal/services/professional-care" className="hover:text-[#0062F5]">
+            <Link href="/portal/services/care" className="hover:text-[#0062F5]">
               Professional Care
             </Link>
             <Link href="/portal/services/tests" className="hover:text-[#0062F5]">
@@ -310,22 +310,22 @@ function WelcomeContent() {
             </Link>
             */}
             <span className="text-slate-300">|</span>
-            <Link href="#" className="hover:text-[#0062F5]">
+            <Link href="/portal/profile/help/contact" className="hover:text-[#0062F5]">
               Contact
             </Link>
-            <Link href="#" className="hover:text-[#0062F5]">
+            <Link href="/privacy" className="hover:text-[#0062F5]">
               Privacy
             </Link>
-            <Link href="#" className="hover:text-[#0062F5]">
+            <Link href="/terms" className="hover:text-[#0062F5]">
               Terms
             </Link>
-            <Link href="#" className="hover:text-[#0062F5]">
+            <Link href="/portal/profile/accessibility" className="hover:text-[#0062F5]">
               Accessibility
             </Link>
           </div>
 
           <div className="text-slate-400">
-            <span>Website design preview</span>
+            <span>&copy; {new Date().getFullYear()} LifeCome Health</span>
           </div>
         </div>
       </footer>

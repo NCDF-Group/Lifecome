@@ -305,7 +305,7 @@ export default function WellbeingPage() {
             <div className="lg:col-span-7">
               <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm">
                 <div className="pb-3 border-b border-slate-100">
-                  <BrandLogo variant="health" href="#" size="sm" />
+                  <BrandLogo variant="health" size="sm" />
                 </div>
 
                 <div className="flex items-center gap-6 pt-3 text-xs font-semibold border-b border-slate-100">

@@ -392,7 +392,7 @@ export default function ProfessionalCarePage() {
 
             {/* Right Mockup */}
             <div className="lg:col-span-5 bg-[#F0F7FD] border border-[#E4F0FB] rounded-3xl p-5 sm:p-6">
-              <BrandLogo variant="health" href="#" size="sm" />
+              <BrandLogo variant="health" size="sm" />
               <div className="mt-4 grid min-h-[190px] grid-cols-[105px_minmax(0,1fr)] gap-3 rounded-2xl border border-slate-100 bg-white p-3">
                 <div className="space-y-1 text-[9px]">
                   <div className="flex items-center gap-1.5 rounded-md bg-blue-100 px-2 py-2 font-semibold text-[#0062F5]">

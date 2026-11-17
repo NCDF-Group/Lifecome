@@ -63,6 +63,9 @@ apiClient.interceptors.response.use(
       const isLogout = originalRequest.url === LOGOUT_PATH
       if (typeof window !== "undefined" && !isLogout && !GUEST_AUTH_PAGE.test(window.location.pathname)) {
         const reason = apiCode === SESSION_TIMEOUT_CODE ? "reason=timeout" : "expired=true"
+        // This runs outside React, where the router isn't available, and a full page load also
+        // clears every bit of the ended session's state from memory
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         window.location.href = `${ROUTES.AUTH.LOGIN}?${reason}`
       }
     }

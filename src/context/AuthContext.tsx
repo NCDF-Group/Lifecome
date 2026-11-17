@@ -27,19 +27,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     authStorage.clearLegacyStorage()
-    if (!authStorage.getAccessToken()) {
-      setIsLoading(false)
-      return
-    }
-
-    authService
-      .getMe()
-      .then(({ user: currentUser }) => setUser(currentUser))
-      .catch(() => {
-        authStorage.clearTokens()
-        setUser(null)
-      })
-      .finally(() => setIsLoading(false))
+    // Without a session there's no one to load, so loading settles straight away
+    const restore = authStorage.getAccessToken()
+      ? authService
+          .getMe()
+          .then(({ user: currentUser }) => setUser(currentUser))
+          .catch(() => {
+            authStorage.clearTokens()
+            setUser(null)
+          })
+      : Promise.resolve()
+    restore.finally(() => setIsLoading(false))
   }, [])
 
   const login = async (credentials: LoginCredentials, redirectTo = "/portal/dashboard") => {

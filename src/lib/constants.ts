@@ -4,6 +4,9 @@ export const APP_NAME = "LifeCome Health"
 export const APP_DESCRIPTION =
   "GP appointments, everyday wellbeing, professional care and insurance support — connected around you."
 
+/** The public website's address, used for the sitemap and robots.txt. */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://www.lifecomelive.com").replace(/\/+$/, "")
+
 /** Full backend base URL, including `/api/v1`, supplied when the live endpoint is known. */
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL?.trim().replace(/\/+$/, "") ?? ""
 

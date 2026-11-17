@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useRef, useEffect, Suspense } from "react"
+import React, { useState, useRef, Suspense } from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { ChevronRight, ChevronLeft, Info } from "lucide-react"
@@ -9,6 +9,7 @@ import { StepProgressIndicator } from "@/components/auth/StepProgressIndicator"
 import { authService, PENDING_SIGNUP_EMAIL_KEY } from "@/services/auth.service"
 import { useAuth } from "@/context/AuthContext"
 import { getApiErrorMessage } from "@/lib/api-client"
+import { useSessionValue } from "@/hooks/useSessionValue"
 
 function VerifyEmailContent() {
   const router = useRouter()
@@ -16,17 +17,13 @@ function VerifyEmailContent() {
   const userAccountId = searchParams.get("userAccountId") || ""
   const initialEmailSent = searchParams.get("emailSent") !== "false"
 
-  const [email, setEmail] = useState("")
+  const email = useSessionValue(PENDING_SIGNUP_EMAIL_KEY)
   const [digits, setDigits] = useState(["", "", "", "", "", ""])
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(initialEmailSent ? null : "We could not send the verification email. Please try sending a new code.")
   const [notice, setNotice] = useState<string | null>(null)
   const inputRefs = useRef<(HTMLInputElement | null)[]>([])
   const { verifyRegistrationOtp } = useAuth()
-
-  useEffect(() => {
-    setEmail(sessionStorage.getItem(PENDING_SIGNUP_EMAIL_KEY) || "")
-  }, [])
 
   const handleDigitChange = (index: number, val: string) => {
     // Only accept numeric or take last char

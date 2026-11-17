@@ -403,7 +403,7 @@ export default function HomePage() {
             <div className="lg:col-span-7">
               <div className="bg-white border border-slate-200/90 rounded-3xl p-6 shadow-md">
                 <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-                  <BrandLogo variant="health" href="#" size="sm" />
+                  <BrandLogo variant="health" size="sm" />
                 </div>
 
                 {/* Tabs */}

@@ -368,7 +368,7 @@ export function TestsHealthChecksContent() {
 
             {/* An illustration of the tracker in the patient app */}
             <div aria-hidden className="lg:col-span-5 bg-[#F0F7FD] border border-[#E4F0FB] rounded-3xl p-5 sm:p-6">
-              <BrandLogo variant="health" href="#" size="sm" />
+              <BrandLogo variant="health" size="sm" />
               <div className="mt-4 rounded-2xl border border-slate-100 bg-white p-4">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-bold text-slate-900">My tests & results</span>
