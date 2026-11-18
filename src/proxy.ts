@@ -30,13 +30,12 @@ const LANDING_PATHS = [
   // "/insurance", // INSURANCE PAUSED: listed in PAUSED_PATHS below instead. Uncomment to bring it back.
 ]
 
-// INSURANCE PAUSED: insurance isn't offered for now. Its pages and code are kept, but these addresses
-// show "page not found" until it returns. Remove an entry here (and uncomment the links marked
-// INSURANCE PAUSED across the app) to bring a page back.
+// INSURANCE PAUSED: the public insurance page isn't offered for now; patients reach their insurance
+// through Payment and Cover in the portal. These addresses show "page not found" until they return.
+// Remove an entry here (and uncomment the links marked INSURANCE PAUSED across the app) to bring a page back.
 const PAUSED_PATHS = [
   "/insurance",
-  "/portal/services/insurance",
-  "/portal/profile/help/insurance",
+  // Has no page yet; Payment and Cover is the way in
   "/portal/profile/membership/insurance",
 ]
 // An address no page uses, so Next.js serves its "not found" page with a 404

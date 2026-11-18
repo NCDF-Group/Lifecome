@@ -7,34 +7,58 @@ import { useResource } from "@/hooks/useResource"
 import { getApiErrorMessage } from "@/lib/api-client"
 import { PRIVACY_NOTICE_VERSION, ROUTES } from "@/lib/constants"
 import { consentService, type ConsentRecord } from "@/services/consent.service"
+import { preferencesService, type Preferences } from "@/services/preferences.service"
 
 const fetchConsents = () => consentService.getMine()
+const fetchPreferences = () => preferencesService.get()
+
+type OptionalUse = "personalisedSuggestions" | "productUpdates"
+
+// Optional uses of the patient's information; both start off until the patient turns them on
+const OPTIONAL_USES: { key: OptionalUse; label: string; description: string }[] = [
+  { key: "personalisedSuggestions", label: "Personalised wellbeing suggestions", description: "Use activity in the app to tailor suggestions." },
+  { key: "productUpdates", label: "Product updates", description: "Receive optional service and product news." },
+]
 
 export default function PrivacyPage() {
   const consents = useResource<ConsentRecord[]>("mine", fetchConsents, "We couldn't load your privacy choices.")
-  const [draft, setDraft] = useState<boolean | null>(null)
+  const preferences = useResource<Preferences>("mine", fetchPreferences, "We couldn't load your privacy choices.")
+  const [sharingDraft, setSharingDraft] = useState<boolean | null>(null)
+  const [usesDraft, setUsesDraft] = useState<Partial<Record<OptionalUse, boolean>>>({})
   const [isSaving, setIsSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [isSaved, setIsSaved] = useState(false)
 
   const activeSharing = consents.data?.find((consent) => consent.consentType === "record_sharing" && consent.isActive) ?? null
-  const saved = Boolean(activeSharing)
-  const shareWithTeam = draft ?? saved
-  const hasChanges = consents.data !== null && shareWithTeam !== saved
+  const savedSharing = Boolean(activeSharing)
+  const shareWithTeam = sharingDraft ?? savedSharing
+  const sharingChanged = consents.data !== null && shareWithTeam !== savedSharing
+  const optionalUseValue = (key: OptionalUse) => usesDraft[key] ?? preferences.data?.[key] ?? false
+  const usesChanges = Object.fromEntries(Object.entries(usesDraft).filter(([key, checked]) => preferences.data?.[key as OptionalUse] !== checked))
+
+  const isLoaded = consents.data !== null && preferences.data !== null
+  const loadError = consents.error ?? preferences.error
 
   const handleSave = async () => {
-    if (!hasChanges) {
+    setSaveError(null)
+    if (!sharingChanged && Object.keys(usesChanges).length === 0) {
       setIsSaved(true)
       return
     }
-    setSaveError(null)
     setIsSaving(true)
     try {
-      if (shareWithTeam) await consentService.grant("record_sharing", PRIVACY_NOTICE_VERSION)
-      else if (activeSharing) await consentService.revoke(activeSharing.id)
-      setDraft(null)
+      if (sharingChanged) {
+        if (shareWithTeam) await consentService.grant("record_sharing", PRIVACY_NOTICE_VERSION)
+        else if (activeSharing) await consentService.revoke(activeSharing.id)
+        setSharingDraft(null)
+        consents.reload()
+      }
+      if (Object.keys(usesChanges).length > 0) {
+        await preferencesService.update(usesChanges)
+        setUsesDraft({})
+        preferences.reload()
+      }
       setIsSaved(true)
-      consents.reload()
     } catch (cause) {
       setSaveError(getApiErrorMessage(cause, "We couldn't save your preferences. Please try again."))
     } finally {
@@ -46,10 +70,18 @@ export default function PrivacyPage() {
     <PageContainer narrow className="space-y-6">
       <PageHeader title="Privacy & permissions" description="Choose how your information is used." />
 
-      {consents.isLoading && <LoadingCards count={1} label="Loading your privacy choices" />}
-      {consents.error && <ErrorState message={consents.error} onRetry={consents.reload} />}
+      {(consents.isLoading || preferences.isLoading) && <LoadingCards count={1} label="Loading your privacy choices" />}
+      {loadError && (
+        <ErrorState
+          message={loadError}
+          onRetry={() => {
+            if (consents.error) consents.reload()
+            if (preferences.error) preferences.reload()
+          }}
+        />
+      )}
 
-      {consents.data && (
+      {isLoaded && (
         <div className="divide-y divide-slate-100">
           <ToggleRow
             id="share-care-team"
@@ -58,10 +90,24 @@ export default function PrivacyPage() {
             checked={shareWithTeam}
             disabled={isSaving}
             onChange={(checked) => {
-              setDraft(checked)
+              setSharingDraft(checked)
               setIsSaved(false)
             }}
           />
+          {OPTIONAL_USES.map(({ key, label, description }) => (
+            <ToggleRow
+              key={key}
+              id={`privacy-${key}`}
+              label={label}
+              description={description}
+              checked={optionalUseValue(key)}
+              disabled={isSaving}
+              onChange={(checked) => {
+                setUsesDraft((current) => ({ ...current, [key]: checked }))
+                setIsSaved(false)
+              }}
+            />
+          ))}
         </div>
       )}
 
@@ -79,7 +125,7 @@ export default function PrivacyPage() {
       {isSaved && <SavedNotice>Your preferences have been saved.</SavedNotice>}
       {saveError && <ErrorState message={saveError} />}
 
-      <button type="button" onClick={handleSave} disabled={!consents.data || isSaving} className={PRIMARY_BUTTON}>
+      <button type="button" onClick={handleSave} disabled={!isLoaded || isSaving} className={PRIMARY_BUTTON}>
         {isSaving ? "Saving…" : "Save preferences"}
       </button>
     </PageContainer>

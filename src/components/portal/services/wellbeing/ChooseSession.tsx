@@ -3,14 +3,17 @@
 import { useMemo, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { AlarmClock, CalendarDays, CalendarX, ClipboardCheck, Clock, Tag } from "lucide-react"
+import { AlarmClock, CalendarDays, CalendarX, ClipboardCheck, Clock, MapPin, MapPinOff, Tag, User } from "lucide-react"
 import { ActionButtonContent, actionButtonClass } from "@/components/portal/appointments/shared"
+import { formatClinicAddress } from "@/components/portal/clinics/BranchList"
 import { EmptyState, ErrorState, IconBadge, LoadingCards, PageContainer, PageHeader, TONES, type Tone } from "@/components/portal/ui"
-import { useAvailability } from "@/hooks/useAppointments"
+import { useAvailability, useClinic, useClinicAvailability } from "@/hooks/useAppointments"
+import type { Resource } from "@/hooks/useResource"
 import { feeLabel, useWellbeingPractitioners, useWellbeingService } from "@/hooks/useWellbeingSession"
 import { formatDateTile, formatShortDate, formatTime, groupOpenSlots } from "@/lib/appointments"
 import { cn } from "@/lib/utils"
-import { WELLBEING_SERVICES, wellbeingPath, type WellbeingServiceId } from "@/lib/wellbeing"
+import { WELLBEING_SERVICES, WELLBEING_SPECIALTY, wellbeingPath, type WellbeingServiceId } from "@/lib/wellbeing"
+import type { AvailabilitySlot } from "@/services/appointment.service"
 
 const LEGEND = "mb-2.5 text-[17px] sm:text-lg font-bold text-slate-900"
 const PICKER_TILE =
@@ -19,22 +22,55 @@ const PICKER_TILE =
 const tileState = (selected: boolean) =>
   selected ? "bg-[#0062F5] text-white shadow-sm shadow-blue-600/20" : "bg-[#EAF2FF] text-slate-900 hover:bg-blue-100"
 
-export function ChooseSession({ serviceId, practitionerId }: { serviceId: WellbeingServiceId; practitionerId?: string }) {
+type SessionSlot = AvailabilitySlot & { providerName?: string }
+
+/**
+ * Choose a time. Online, the practitioner is chosen first and these are their online times. In
+ * person (`clinicId`), these are the branch's open wellbeing times, each with the practitioner there.
+ */
+export function ChooseSession({ serviceId, practitionerId, clinicId }: { serviceId: WellbeingServiceId; practitionerId?: string; clinicId?: string }) {
   const router = useRouter()
+  const inPerson = Boolean(clinicId)
   const service = WELLBEING_SERVICES[serviceId]
   const pricing = useWellbeingService(serviceId)
   const practitioners = useWellbeingPractitioners()
-  const availability = useAvailability(practitionerId ?? null)
+  const onlineTimes = useAvailability(inPerson ? null : (practitionerId ?? null))
+  const branchTimes = useClinicAvailability(clinicId ?? null, WELLBEING_SPECIALTY)
+  const clinic = useClinic(clinicId ?? null)
+  const availability: Resource<SessionSlot[]> = inPerson ? branchTimes : onlineTimes
   const [chosenDay, setChosenDay] = useState<string | null>(null)
   const [chosenSlotId, setChosenSlotId] = useState<string | null>(null)
 
   const practitioner = practitioners.data?.find((option) => option.id === practitionerId)
-  // Only open online times: a practitioner's in-clinic times are never offered here
-  const days = useMemo(() => (availability.data ? groupOpenSlots(availability.data.filter((slot) => !slot.clinicId), "") : []), [availability.data])
+  const days = useMemo(() => {
+    if (!availability.data) return []
+    if (!inPerson) return groupOpenSlots(availability.data.filter((slot) => !slot.clinicId), "")
+    // Several practitioners can be free at once at a branch, so each time is offered once
+    const seen = new Set<string>()
+    return groupOpenSlots(availability.data.filter((slot) => !seen.has(slot.startsAt) && Boolean(seen.add(slot.startsAt))), "")
+  }, [availability.data, inPerson])
   const activeDay = days.find((day) => day.key === chosenDay) ?? days[0]
   const chosenSlot = activeDay?.slots.find((slot) => slot.id === chosenSlotId) ?? null
 
-  if (!practitionerId || (practitioners.data && !practitioner)) {
+  if (inPerson && clinic.error) {
+    return (
+      <PageContainer narrow>
+        <PageHeader title="Choose wellbeing session" />
+        <EmptyState
+          icon={MapPinOff}
+          title="This branch isn't taking bookings"
+          description="Please choose another branch near you."
+          action={
+            <Link href={wellbeingPath(serviceId, "branch")} className="text-sm font-semibold text-[#0062F5] hover:underline">
+              Choose a branch
+            </Link>
+          }
+        />
+      </PageContainer>
+    )
+  }
+
+  if (!inPerson && (!practitionerId || (practitioners.data && !practitioner))) {
     return (
       <PageContainer narrow>
         <PageHeader title="Choose wellbeing session" />
@@ -57,24 +93,35 @@ export function ChooseSession({ serviceId, practitionerId }: { serviceId: Wellbe
         { icon: CalendarDays, tone: "green", className: "bg-white", label: formatShortDate(chosenSlot.startsAt) },
         { icon: Clock, tone: "blue", label: `${formatTime(chosenSlot.startsAt)} UK time` },
         { icon: AlarmClock, tone: "green", label: `${chosenSlot.durationMinutes} minutes` },
+        ...(inPerson && chosenSlot.providerName ? [{ icon: User, tone: "blue" as Tone, label: chosenSlot.providerName }] : []),
+        ...(inPerson && clinic.data ? [{ icon: MapPin, tone: "green" as Tone, className: "bg-white", label: clinic.data.name }] : []),
         { icon: Tag, tone: "blue", label: feeLabel(pricing) },
       ]
     : []
 
   const handleReview = () => {
     if (!chosenSlot) return
-    router.push(wellbeingPath(serviceId, "review", { practitioner: practitionerId, slot: chosenSlot.id }))
+    router.push(
+      inPerson
+        ? wellbeingPath(serviceId, "branchReview", { clinic: clinicId, practitioner: chosenSlot.providerId, slot: chosenSlot.id })
+        : wellbeingPath(serviceId, "review", { practitioner: practitionerId, slot: chosenSlot.id })
+    )
   }
+
+  const subtitle = inPerson ? (clinic.data ? `${clinic.data.name} · ${formatClinicAddress(clinic.data)}` : null) : (practitioner?.displayName ?? null)
 
   return (
     <PageContainer narrow className="space-y-5 sm:space-y-5">
-      <PageHeader title="Choose wellbeing session" description="Book a session with one of our wellbeing practitioners." />
+      <PageHeader
+        title="Choose wellbeing session"
+        description={inPerson ? "Book an in-person session at this branch." : "Book a session with one of our wellbeing practitioners."}
+      />
 
       <div className={cn("border rounded-2xl p-3.5 flex items-center gap-3 sm:gap-3.5", TONES.green.card)}>
         <IconBadge icon={service.icon} tone="green" variant="tinted" className="sm:w-[50px] sm:h-[50px]" />
         <div className="min-w-0">
           <p className="text-base sm:text-lg font-bold text-slate-900 leading-snug">{service.title}</p>
-          {practitioner && <p className="text-sm text-slate-500 leading-snug">{practitioner.displayName}</p>}
+          {subtitle && <p className="text-sm text-slate-500 leading-snug">{subtitle}</p>}
         </div>
       </div>
 
@@ -85,10 +132,14 @@ export function ChooseSession({ serviceId, practitionerId }: { serviceId: Wellbe
         <EmptyState
           icon={CalendarX}
           title="No times available"
-          description="This practitioner has no open sessions right now. Please try another practitioner or check again soon."
+          description={
+            inPerson
+              ? "This branch has no open wellbeing sessions right now. Please try another branch, book online, or check again soon."
+              : "This practitioner has no open sessions right now. Please try another practitioner or check again soon."
+          }
           action={
-            <Link href={wellbeingPath(serviceId, "practitioner")} className="text-sm font-semibold text-[#0062F5] hover:underline">
-              Choose another practitioner
+            <Link href={wellbeingPath(serviceId, inPerson ? "branch" : "practitioner")} className="text-sm font-semibold text-[#0062F5] hover:underline">
+              {inPerson ? "Choose another branch" : "Choose another practitioner"}
             </Link>
           }
         />

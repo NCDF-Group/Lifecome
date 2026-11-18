@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { Database, Flower2, Info, LifeBuoy, Monitor, Users } from "lucide-react"
+import { Database, Flower2, Hospital, Info, LifeBuoy, Monitor, Users } from "lucide-react"
 import { ActionButtonContent, actionButtonClass } from "@/components/portal/appointments/shared"
 import { Notice } from "@/components/portal/messages/shared"
 import { ServiceChecklist, ServiceInfo } from "@/components/portal/services/shared"
@@ -34,7 +34,12 @@ export default function StressRelaxationPage() {
             <div className="space-y-2.5">
               <Link href={wellbeingPath("stress-relaxation", "practitioner")} className={actionButtonClass("primary")}>
                 <ActionButtonContent icon={Users} align="start">
-                  Choose a practitioner
+                  Book online
+                </ActionButtonContent>
+              </Link>
+              <Link href={wellbeingPath("stress-relaxation", "branch")} className={actionButtonClass("outline")}>
+                <ActionButtonContent icon={Hospital} align="start">
+                  Book in person
                 </ActionButtonContent>
               </Link>
               <Link href={ROUTES.PORTAL.URGENT_HELP} className={actionButtonClass("soft", "text-[#0062F5]")}>

@@ -7,7 +7,7 @@ import { SummaryList, actionButtonClass } from "@/components/portal/appointments
 import { EmptyState, ErrorState, LoadingCards, PageContainer, PageHeader, SectionHeading, StatusChip, type ChipTone } from "@/components/portal/ui"
 import { useAppointment } from "@/hooks/useAppointments"
 import { useVisits } from "@/hooks/useVisits"
-import { STATUS_STYLES, canManage, formatFee, formatLongDate, formatTime, getReference } from "@/lib/appointments"
+import { STATUS_STYLES, canManage, formatFee, formatLongDate, formatTime, getLocationLabel, getReference } from "@/lib/appointments"
 import { ROUTES } from "@/lib/constants"
 import { getVisitTab, type VisitTab } from "@/lib/visits"
 import { WELLBEING_MESSAGE_PATH, wellbeingSessionPath } from "@/lib/wellbeing"
@@ -41,6 +41,7 @@ function NextSession({ session }: { session: Appointment }) {
     { label: "Date", value: session.startsAt ? formatLongDate(session.startsAt) : "To be confirmed" },
     { label: "Time", value: session.startsAt ? `${formatTime(session.startsAt)} · UK time` : "To be confirmed" },
     { label: "Format", value: FORMAT_LABELS[session.consultationMode] },
+    ...(session.consultationMode === "in_person" ? [{ label: "Location", value: getLocationLabel(session) }] : []),
     ...(price ? [{ label: "Price", value: price }] : []),
   ]
 

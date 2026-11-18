@@ -111,8 +111,27 @@ export const POLICY_STATUS_LABELS: Record<PolicyStatus, string> = {
   unable_to_verify: "Couldn't be verified",
 }
 
+/** Claims guidance from the API; LifeCome isn't an insurer, so this points patients to their provider */
+export interface ClaimsSupport {
+  notice: string | null
+  providers: string[]
+  assistance: string | null
+}
+
 type Raw = Record<string, unknown>
 const asObject = (value: unknown): Raw | null => (value && typeof value === "object" && !Array.isArray(value) ? (value as Raw) : null)
+
+export function toClaimsSupport(raw: unknown): ClaimsSupport {
+  const source = asObject(raw)
+  const text = (value: unknown) => (typeof value === "string" && value.trim() ? value : null)
+  return {
+    notice: text(source?.notice),
+    providers: Array.isArray(source?.providers)
+      ? source.providers.map((item) => text(asObject(item)?.provider)).filter((name): name is string => name !== null)
+      : [],
+    assistance: text(asObject(source?.generalAssistance)?.message),
+  }
+}
 const str = (source: Raw | null, key: string) => {
   const value = source?.[key]
   return typeof value === "string" && value.trim() ? value : null

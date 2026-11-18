@@ -4,7 +4,7 @@ import { ROUTES } from "./constants"
 
 // Wellbeing sessions are ordinary appointments: each service is a clinical service in the API's
 // catalogue (found by `code`, which also holds its fee), booked with a wellbeing practitioner.
-const SESSION = { format: "Online", length: "30 minutes" }
+const SESSION = { format: "Online or in person", length: "30 minutes" }
 const SESSION_MINUTES = 30
 
 export const WELLBEING_SERVICES = {
@@ -34,13 +34,25 @@ const STEP_PATHS = {
   practitioner: "/practitioner",
   session: "/practitioner/session",
   review: "/practitioner/session/review",
+  // In person: choose a branch, then a time there (which comes with its practitioner), then review
+  branch: "/in-person",
+  branchSession: "/in-person/session",
+  branchReview: "/in-person/session/review",
 }
 
-/** A step of the booking. The session and review steps carry the practitioner chosen, and review the time. */
-export function wellbeingPath(service: WellbeingServiceId, step?: keyof typeof STEP_PATHS, choice?: { practitioner: string; slot?: string }) {
+export type WellbeingStep = keyof typeof STEP_PATHS
+
+/**
+ * A step of the booking. Later steps carry what's been chosen: the practitioner, the time and, for an
+ * in-person session, the branch.
+ */
+export function wellbeingPath(service: WellbeingServiceId, step?: WellbeingStep, choice?: { practitioner?: string; slot?: string; clinic?: string }) {
   const path = `${ROUTES.PORTAL.WELLBEING}/${service}${step ? STEP_PATHS[step] : ""}`
   if (!choice) return path
-  const query = new URLSearchParams({ practitioner: choice.practitioner, ...(choice.slot && { slot: choice.slot }) })
+  const query = new URLSearchParams()
+  if (choice.clinic) query.set("clinic", choice.clinic)
+  if (choice.practitioner) query.set("practitioner", choice.practitioner)
+  if (choice.slot) query.set("slot", choice.slot)
   return `${path}?${query}`
 }
 

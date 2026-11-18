@@ -9,6 +9,7 @@ import {
   Hourglass,
   Info,
   Leaf,
+  MapPin,
   MessagesSquare,
   Target,
   User,
@@ -18,7 +19,7 @@ import {
 import { ActionButtonContent, AppointmentFallback, actionButtonClass } from "@/components/portal/appointments/shared"
 import { IconBadge, PageContainer, PageHeader, TONES } from "@/components/portal/ui"
 import { useWellbeingSession } from "@/hooks/useWellbeingSession"
-import { STATUS_STYLES, canManage, formatShortDate, formatTime, getReference } from "@/lib/appointments"
+import { STATUS_STYLES, canManage, formatShortDate, formatTime, getLocationLabel, getReference } from "@/lib/appointments"
 import { cn } from "@/lib/utils"
 import { WELLBEING_MESSAGE_PATH, wellbeingSessionPath } from "@/lib/wellbeing"
 import { ServiceInfo, ServiceRow } from "../shared"
@@ -34,7 +35,14 @@ export function SessionDetail({ id, justRescheduled }: { id: string; justResched
     { icon: CalendarDays, title: session.startsAt ? formatShortDate(session.startsAt) : "Date to be confirmed" },
     { icon: Clock, title: session.startsAt ? `${formatTime(session.startsAt)} UK time` : "Time to be confirmed" },
     ...(session.durationMinutes ? [{ icon: Hourglass, title: `${session.durationMinutes} minutes` }] : []),
+    ...(session.consultationMode === "in_person"
+      ? [{ icon: MapPin, title: getLocationLabel(session), note: session.arrivalInstructions || "In person at the branch" }]
+      : []),
   ]
+  const directionsHref =
+    session.consultationMode === "in_person" && (session.clinicName || session.clinicAddress)
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([session.clinicName, session.clinicAddress].filter(Boolean).join(", "))}`
+      : null
 
   return (
     <PageContainer className="space-y-5 sm:space-y-5">
@@ -84,6 +92,13 @@ export function SessionDetail({ id, justRescheduled }: { id: string; justResched
                 Join session
               </ActionButtonContent>
             </Link>
+          )}
+          {directionsHref && (
+            <a href={directionsHref} target="_blank" rel="noopener noreferrer" className={actionButtonClass("primary")}>
+              <ActionButtonContent icon={MapPin} align="group">
+                Get directions
+              </ActionButtonContent>
+            </a>
           )}
           <Link href={wellbeingSessionPath(id, "reschedule")} className={actionButtonClass("outline")}>
             <ActionButtonContent icon={CalendarDays} align="group">

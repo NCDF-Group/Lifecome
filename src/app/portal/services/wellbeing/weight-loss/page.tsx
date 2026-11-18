@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { Clock, FileText, Info, Monitor, Tag, Users, Weight } from "lucide-react"
+import { Clock, FileText, Hospital, Info, Monitor, Tag, Users, Weight } from "lucide-react"
 import { ActionButtonContent, actionButtonClass } from "@/components/portal/appointments/shared"
 import { Notice } from "@/components/portal/messages/shared"
 import { ServiceChecklist } from "@/components/portal/services/shared"
@@ -42,7 +42,12 @@ export default function WeightLossPage() {
             <div className="space-y-2.5">
               <Link href={wellbeingPath("weight-loss", "practitioner")} className={actionButtonClass("primary")}>
                 <ActionButtonContent icon={Users} align="start">
-                  Choose a practitioner
+                  Book online
+                </ActionButtonContent>
+              </Link>
+              <Link href={wellbeingPath("weight-loss", "branch")} className={actionButtonClass("outline")}>
+                <ActionButtonContent icon={Hospital} align="start">
+                  Book in person
                 </ActionButtonContent>
               </Link>
               <Link

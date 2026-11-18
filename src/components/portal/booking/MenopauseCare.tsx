@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { CalendarDays, Info, Leaf, Video } from "lucide-react"
+import { CalendarDays, Hospital, Info, Leaf, Video } from "lucide-react"
 import { SummaryList, actionButtonClass } from "@/components/portal/appointments/shared"
 import { Notice } from "@/components/portal/messages/shared"
 import { ErrorState, PageContainer, PageHeader, type ActionItem } from "@/components/portal/ui"
@@ -15,11 +15,13 @@ import { ServiceRow } from "../services/shared"
 import { CheckboxField, FIELD, FIELD_LABEL, SelectField, StepLayout } from "./shared"
 import { CARD_GRID } from "@/components/portal/styles"
 
-/** Menopause consultations are booked as a GP appointment with the menopause reason chosen */
-const bookingHref = (discuss?: string) => `${ROUTES.PORTAL.BOOK_ONLINE_GP}?reason=menopause${discuss ? `&discuss=${encodeURIComponent(discuss)}` : ""}`
+/** Menopause consultations are booked as a GP appointment with the menopause reason chosen, online or at a branch */
+const bookingHref = (discuss?: string, inPerson = false) =>
+  `${inPerson ? ROUTES.PORTAL.BOOK_CLINIC_GP : ROUTES.PORTAL.BOOK_ONLINE_GP}?reason=menopause${discuss ? `&discuss=${encodeURIComponent(discuss)}` : ""}`
 
 const OPTIONS: ActionItem[] = [
-  { title: "Book a menopause consultation", description: "Speak to a GP about your symptoms", href: bookingHref(), icon: Video, tone: "blue" },
+  { title: "Book an online consultation", description: "Speak to a GP by video about your symptoms", href: bookingHref(), icon: Video, tone: "blue" },
+  { title: "Book in person", description: "See a GP at a LifeCome branch", href: bookingHref(undefined, true), icon: Hospital, tone: "blue" },
   { title: "My menopause care plan", description: "Your agreed plan and ongoing reviews", href: ROUTES.PORTAL.MENOPAUSE_CARE_PLAN, icon: Leaf, tone: "blue" },
   {
     title: "Book a review",
@@ -167,7 +169,7 @@ export function MenopauseAssessmentForm() {
 
   const back = step === 1 ? { backHref: ROUTES.PORTAL.MENOPAUSE_CARE } : { backHref: stepPath(step - 1), onBack: () => goTo(step - 1) }
 
-  const handleSave = async () => {
+  const handleSave = async (inPerson: boolean) => {
     setSaveError(null)
     setIsSaving(true)
     const priority = form.priority.trim()
@@ -179,7 +181,7 @@ export function MenopauseAssessmentForm() {
         ...(form.medicines.trim() && { currentMedications: form.medicines.trim() }),
         ...(priority && { goals: priority }),
       })
-      router.push(bookingHref([`Menopause care: ${form.topic}`, priority].filter(Boolean).join(". ").slice(0, 1500)))
+      router.push(bookingHref([`Menopause care: ${form.topic}`, priority].filter(Boolean).join(". ").slice(0, 1500), inPerson))
     } catch (cause) {
       setSaveError(getApiErrorMessage(cause, "We couldn't save your assessment. Please try again."))
       setIsSaving(false)
@@ -284,8 +286,11 @@ export function MenopauseAssessmentForm() {
       {saveError && <ErrorState message={saveError} />}
 
       <div className="space-y-3">
-        <button type="button" onClick={handleSave} disabled={isSaving} className={actionButtonClass("primary", "justify-center")}>
-          {isSaving ? "Saving…" : "Save and choose an appointment"}
+        <button type="button" onClick={() => handleSave(false)} disabled={isSaving} className={actionButtonClass("primary", "justify-center")}>
+          {isSaving ? "Saving…" : "Save and book online"}
+        </button>
+        <button type="button" onClick={() => handleSave(true)} disabled={isSaving} className={actionButtonClass("outline", "justify-center border-blue-200")}>
+          Save and book in person
         </button>
         <button type="button" onClick={() => goTo(1)} disabled={isSaving} className={actionButtonClass("outline", "justify-center border-blue-200")}>
           Edit assessment

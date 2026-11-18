@@ -1,5 +1,7 @@
 import { apiClient } from "@/lib/api-client"
 import {
+  toClaimsSupport,
+  type ClaimsSupport,
   toInsuranceEnquiry,
   toInsurancePolicies,
   toInsurancePolicy,
@@ -13,6 +15,12 @@ import {
 
 // Insurance endpoints (Lifecome-Backend src/modules/insurance/insurance.controller.ts)
 export const insuranceService = {
+  /** How claims work and which insurers patients can contact; public guidance, not a claim */
+  async getClaimsSupport(): Promise<ClaimsSupport> {
+    const { data } = await apiClient.get<unknown>("/insurance/claims-support")
+    return toClaimsSupport(data)
+  },
+
   /** Sends an enquiry about taking out cover to the LifeCome insurance team */
   async createEnquiry(input: InsuranceEnquiryInput): Promise<InsuranceEnquiry> {
     const { data } = await apiClient.post<unknown>("/insurance/enquiries", input)

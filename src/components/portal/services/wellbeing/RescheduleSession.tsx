@@ -44,14 +44,18 @@ function StepCard({
 export function RescheduleSession({ id }: { id: string }) {
   const router = useRouter()
   const { session, error, reload } = useWellbeingSession(id)
-  const availability = useAvailability(session && canManage(session) ? session.providerId : null)
+  // A session stays where it was booked: online times for an online session, the same branch for an in-person one
+  const clinicId = session?.consultationMode === "in_person" ? (session.clinicId ?? null) : null
+  const availability = useAvailability(session && canManage(session) ? session.providerId : null, clinicId)
   const [chosenDay, setChosenDay] = useState<string | null>(null)
   const [chosenSlotId, setChosenSlotId] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
 
-  // Online times only, as a wellbeing session is held online
-  const slots = useMemo(() => availability.data?.filter((slot) => !slot.clinicId) ?? null, [availability.data])
+  const slots = useMemo(
+    () => availability.data?.filter((slot) => (clinicId ? slot.clinicId === clinicId : !slot.clinicId)) ?? null,
+    [availability.data, clinicId]
+  )
   const days = useMemo(() => (slots && session ? groupOpenSlots(slots, session.availabilitySlotId) : []), [slots, session])
 
   if (!session) return <AppointmentFallback error={error} onRetry={reload} />

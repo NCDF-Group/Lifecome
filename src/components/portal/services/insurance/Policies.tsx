@@ -351,7 +351,13 @@ export function PolicyDetail({ id }: { id: string }) {
       <div className={CARD_GRID}>
         <ServiceRow
           size="lg"
-          item={{ title: "Policy documents", description: "Schedule, wording and key information", href: `${policyHref(id)}/documents`, icon: FileText, tone: "blue" }}
+          item={{
+            title: "Policy documents",
+            description: "Ask for your schedule, wording and key information",
+            href: `${INSURANCE_SUPPORT_HREF}&subject=${encodeURIComponent(`Policy documents: ${data.providerName} ${data.policyNumber}`)}`,
+            icon: FileText,
+            tone: "blue",
+          }}
         />
         <ServiceRow
           size="lg"

@@ -118,6 +118,7 @@ export const appointmentService = {
     return data
   },
 
+  /** The branches taking in-person bookings */
   async getClinics(): Promise<OperatingClinic[]> {
     const { data } = await apiClient.get<OperatingClinic[]>("/gp/clinics")
     return data

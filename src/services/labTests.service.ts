@@ -1,5 +1,7 @@
-import { apiClient } from "@/lib/api-client"
+import { apiClient, type ApiError } from "@/lib/api-client"
 import { toTestOrder, toTestOrders, toTestQuote, type CheckType, type CreateTestOrderInput, type TestOrder, type TestQuote } from "@/lib/labTests"
+
+export const QUOTE_UNAVAILABLE = "Online booking for this check isn't open yet. Message the team and they'll arrange it with you."
 
 const orderOrThrow = (data: unknown) => {
   const order = toTestOrder(data)
@@ -25,7 +27,11 @@ export const labTestsService = {
 
   /** The self-pay fee and what it includes, from the backend's price list */
   async getQuote(checkType: CheckType): Promise<TestQuote> {
-    const { data } = await apiClient.get<unknown>(`/tests/checks/${encodeURIComponent(checkType)}`)
+    const { data } = await apiClient.get<unknown>(`/tests/checks/${encodeURIComponent(checkType)}`).catch((cause: ApiError) => {
+      // A check with no active price on the API's price list can't be booked online yet
+      if (cause?.status === 404) throw new Error(QUOTE_UNAVAILABLE)
+      throw cause
+    })
     const quote = toTestQuote(data)
     if (!quote) throw new Error("We couldn't get the price for this check. Please try again.")
     return quote

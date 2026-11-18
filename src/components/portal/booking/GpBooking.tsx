@@ -3,8 +3,9 @@
 import React, { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { CalendarX, ChevronRight, ExternalLink, Hospital, Info, MapPin, MapPinOff, UserRoundX } from "lucide-react"
+import { CalendarX, ChevronRight, ExternalLink, Info, MapPin, UserRoundX } from "lucide-react"
 import { SummaryList, actionButtonClass, appointmentPath } from "@/components/portal/appointments/shared"
+import { BranchList, clinicMapsHref, formatClinicAddress } from "@/components/portal/clinics/BranchList"
 import { Notice } from "@/components/portal/messages/shared"
 import { ServiceChecklist } from "@/components/portal/services/shared"
 import { Avatar, EmptyState, ErrorState, FOCUS_RING, LoadingCards } from "@/components/portal/ui"
@@ -106,7 +107,6 @@ const PAYMENT_STEP = 7
 
 const getDiscussion = (form: BookingForm) => form.discuss ?? form.reason.title
 const canPassEligibility = (form: BookingForm) => form.who === "self" && form.where === "uk" && form.understood
-const formatClinicAddress = (clinic: OperatingClinic) => `${clinic.address}, ${clinic.postcode}`
 
 /** A step can only be opened once the ones before it are complete, e.g. after a refresh clears the form. */
 function getFurthestStep(form: BookingForm, mode: BookingMode) {
@@ -297,38 +297,23 @@ function ChooseClinic(props: StepProps) {
   }
 
   return (
-    <StepLayout step={3} backHref={stepPath(2)} onBack={() => goTo(2)} title="Choose a clinic" description="See a GP in person at one of our clinics.">
-      {clinics.isLoading && <LoadingCards label="Loading clinics" />}
-      {clinics.error && <ErrorState message={clinics.error} onRetry={clinics.reload} />}
-      {clinics.data?.length === 0 && (
-        <EmptyState icon={MapPinOff} title="No clinics available" description="There are no clinics taking bookings right now. You can book an online GP appointment instead." />
-      )}
-      {clinics.data && clinics.data.length > 0 && (
-        <ul className="space-y-4">
-          {clinics.data.map((clinic) => (
-            <li key={clinic.id}>
-              <button type="button" onClick={() => open(clinic)} className={ROW_BUTTON}>
-                <span className="w-[60px] h-[60px] shrink-0 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center">
-                  <Hospital className="w-7 h-7" aria-hidden />
-                </span>
-                <span className="flex-1 min-w-0">
-                  <span className="block text-base sm:text-[17px] font-semibold text-[#0062F5] leading-snug underline">{clinic.name}</span>
-                  <span className="block text-sm sm:text-[15px] text-slate-500 leading-snug mt-1">{formatClinicAddress(clinic)}</span>
-                  {clinic.openingHours && <span className="block text-sm text-slate-500 leading-snug mt-0.5">{clinic.openingHours}</span>}
-                </span>
-                <ChevronRight className="w-6 h-6 shrink-0 text-[#0062F5] transition-transform group-hover:translate-x-0.5" aria-hidden />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+    <StepLayout step={3} backHref={stepPath(2)} onBack={() => goTo(2)} title="Choose a clinic" description="See a GP in person at one of our branches.">
+      <BranchList
+        onSelect={open}
+        emptyDescription="There are no branches taking bookings right now. You can book an online GP appointment instead."
+        emptyAction={
+          <Link href={MODES.online.path} className={actionButtonClass("primary", "justify-center px-5")}>
+            Book online instead
+          </Link>
+        }
+      />
     </StepLayout>
   )
 }
 
 /** The clinic's address, access and what to bring, before choosing a time there */
 function ClinicDetails({ clinic, goTo, stepPath, onChoose }: StepProps & { clinic: OperatingClinic; onChoose: () => void }) {
-  const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${clinic.name}, ${formatClinicAddress(clinic)}`)}`
+  const mapsHref = clinicMapsHref(clinic)
   const rows = [
     { label: "Address", value: formatClinicAddress(clinic) },
     ...(clinic.openingHours ? [{ label: "Opening hours", value: clinic.openingHours }] : []),

@@ -27,7 +27,7 @@ export const TEAMS: MessageTeam[] = [
  * Teams a patient can start a new conversation with. Every team stays in TEAMS, so earlier
  * conversations still show the right team name.
  */
-export const OPEN_TEAMS = TEAMS.filter((team) => team.id !== "insurance") // INSURANCE PAUSED: use TEAMS to bring it back
+export const OPEN_TEAMS = TEAMS
 
 export const getTeam = (id: string | null | undefined) => TEAMS.find((team) => team.id === id) ?? null
 export const getTeamForCategory = (category: MessageServiceCategory) =>

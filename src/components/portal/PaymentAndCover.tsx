@@ -1,8 +1,8 @@
 "use client"
 
 import React from "react"
-import { CreditCard, MessageSquareText, Star, Users } from "lucide-react"
-// INSURANCE PAUSED: Check, FileText and ShieldCheck are used by the paused insurance options below
+import { Check, CreditCard, FileText, Info, MessageSquareText, ShieldCheck, Star, Users } from "lucide-react"
+import { Notice } from "@/components/portal/messages/shared"
 import { PageContainer, PageHeader, type ActionItem } from "@/components/portal/ui"
 import { ROUTES } from "@/lib/constants"
 import { ServiceRow } from "./services/shared"
@@ -16,10 +16,9 @@ const OPTIONS: ActionItem[] = [
   { title: "Self-pay", description: "Review your fee before confirming", href: `${HUB}/self-pay`, icon: CreditCard, tone: "blue" },
   { title: "Membership benefits", description: "Check what your plan includes", href: `${MEMBERSHIP}/lifecome`, icon: Star, tone: "blue" },
   { title: "Employer benefits", description: "Check your employer's entitlement", href: `${MEMBERSHIP}/employer`, icon: Users, tone: "blue" },
-  // INSURANCE PAUSED: these routes have no pages until insurance returns. Uncomment (and the icon imports) to bring them back.
-  // { title: "Use existing insurance", description: "Link your policy and request a cover check", href: ROUTES.PORTAL.INSURANCE_LINK, icon: ShieldCheck, tone: "blue" },
-  // { title: "Check service cover", description: "Provider, service and authorisation checks", href: ROUTES.PORTAL.INSURANCE_CHECK_COVER, icon: Check, tone: "blue" },
-  // { title: "Pay and claim back", description: "Receipt support; reimbursement is not guaranteed", href: `${HUB}/pay-and-claim`, icon: FileText, tone: "blue" },
+  { title: "Use existing insurance", description: "Link your policy and request a cover check", href: ROUTES.PORTAL.INSURANCE_LINK, icon: ShieldCheck, tone: "blue" },
+  { title: "Check service cover", description: "Provider, service and authorisation checks", href: ROUTES.PORTAL.INSURANCE_CHECK_COVER, icon: Check, tone: "blue" },
+  { title: "Pay and claim back", description: "Receipt support; reimbursement is not guaranteed", href: `${HUB}/pay-and-claim`, icon: FileText, tone: "blue" },
   {
     title: "Payment and cover support",
     description: "Help with your funding route",
@@ -40,6 +39,7 @@ export function PaymentAndCover() {
           </li>
         ))}
       </ul>
+      <Notice icon={Info}>Insurance is a payment route. LifeCome Health does not sell insurance through this app.</Notice>
     </PageContainer>
   )
 }

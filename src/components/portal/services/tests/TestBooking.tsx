@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation"
 import { AlertTriangle, Info, Lock } from "lucide-react"
 import { SummaryList, actionButtonClass } from "@/components/portal/appointments/shared"
 import { CheckboxField, FIELD, FIELD_LABEL, RadioCard, SelectField, StepLayout } from "@/components/portal/booking/shared"
+import { BranchList, formatClinicAddress } from "@/components/portal/clinics/BranchList"
 import { Notice } from "@/components/portal/messages/shared"
 import { ErrorState, LoadingCards } from "@/components/portal/ui"
 import { useResource } from "@/hooks/useResource"
@@ -14,7 +15,7 @@ import { formatLongDate, toUkDayKey } from "@/lib/appointments"
 import { ROUTES } from "@/lib/constants"
 import { CHECK_NAMES, CHECK_PATHS, FUNDING_ROUTES, bookingStorageKey, ukLocalToIso, type CheckType, type FundingRoute } from "@/lib/labTests"
 import { formatPrice } from "@/lib/shop"
-import { labTestsService } from "@/services/labTests.service"
+import { QUOTE_UNAVAILABLE, labTestsService } from "@/services/labTests.service"
 
 /** Every check is booked through these steps */
 export type BookableCheck = CheckType
@@ -59,6 +60,9 @@ interface Answers {
   contactUnderstood: boolean
   date: string
   time: string
+  /** The branch chosen for the visit, and how it reads, so the review needn't load it again */
+  clinicId: string
+  clinicLabel: string
   funding: FundingRoute
 }
 
@@ -73,6 +77,8 @@ const EMPTY_ANSWERS: Answers = {
   contactUnderstood: false,
   date: "",
   time: DEFAULT_TIME,
+  clinicId: "",
+  clinicLabel: "",
   funding: "self_pay",
 }
 
@@ -242,7 +248,12 @@ function BookingSteps({ check }: { check: BookableCheck }) {
 
   if (step === 3) {
     return (
-      <StepLayout step={3} totalSteps={TOTAL_STEPS} {...back} title="Choose your visit" description="LifeCome clinic · sample collection">
+      <StepLayout step={3} totalSteps={TOTAL_STEPS} {...back} title="Choose your visit" description="Choose a branch · sample collection">
+        <BranchList
+          selectedId={answers.clinicId || null}
+          onSelect={(clinic) => update({ clinicId: clinic.id, clinicLabel: `${clinic.name}, ${formatClinicAddress(clinic)}` })}
+          emptyDescription="You can still request a visit. Our team will confirm your branch with you."
+        />
         <SelectField
           id="test-date"
           label="Date"
@@ -258,7 +269,11 @@ function BookingSteps({ check }: { check: BookableCheck }) {
           onChange={(time) => update({ time })}
         />
 
-        <Notice icon={Info}>These are requested times. We&rsquo;ll confirm your clinic location and appointment before your visit.</Notice>
+        <Notice icon={Info}>
+          {answers.clinicId
+            ? "This is a requested time. We'll confirm your appointment at this branch before your visit."
+            : "These are requested times. We'll confirm your branch and appointment before your visit."}
+        </Notice>
 
         <button
           type="button"
@@ -334,6 +349,7 @@ function ReviewStep({ check, answers, back }: { check: BookableCheck; answers: A
         ...(notes && { notes }),
         notificationPreference: answers.notification,
         callbackPreference: answers.callback,
+        ...(answers.clinicId && { clinicId: answers.clinicId }),
         acceptTerms: true,
       })
       window.location.assign(checkoutUrl)
@@ -351,7 +367,7 @@ function ReviewStep({ check, answers, back }: { check: BookableCheck; answers: A
         rows={[
           { label: "Check", value: checkName },
           { label: "Appointment", value: `${formatLongDate(appointmentAt)} · ${answers.time}` },
-          { label: "Location", value: quote.data?.location ?? "LifeCome clinic" },
+          { label: "Location", value: answers.clinicLabel || quote.data?.location || "To be confirmed" },
           { label: "Funding", value: funding.title },
           ...(selfPay ? [{ label: "Price", value: price ?? "…" }] : []),
         ]}
@@ -376,7 +392,19 @@ function ReviewStep({ check, answers, back }: { check: BookableCheck; answers: A
       ) : (
         <>
           {quote.isLoading && <LoadingCards count={1} label="Loading the price" />}
-          {quote.error && <ErrorState message={quote.error} onRetry={quote.reload} />}
+          {quote.error === QUOTE_UNAVAILABLE ? (
+            <>
+              <Notice icon={Info}>{QUOTE_UNAVAILABLE}</Notice>
+              <Link
+                href={`${ROUTES.PORTAL.NEW_MESSAGE}?team=support&topic=booking_payments&subject=${encodeURIComponent(`Booking request: ${checkName}`)}`}
+                className={actionButtonClass("primary", "justify-center")}
+              >
+                Message the team
+              </Link>
+            </>
+          ) : (
+            quote.error && <ErrorState message={quote.error} onRetry={quote.reload} />
+          )}
 
           {quote.data && (
             <section aria-labelledby="test-fee" className="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">

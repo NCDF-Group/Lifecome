@@ -3,11 +3,12 @@
 import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { CalendarDays, CalendarPlus, CalendarX, Clock, FileText, Info, Monitor, User, Video } from "lucide-react"
+import { AlarmClock, CalendarDays, CalendarPlus, CalendarX, Clock, FileText, Info, MapPin, Monitor, User, Video } from "lucide-react"
 import { ActionButtonContent, actionButtonClass } from "@/components/portal/appointments/shared"
+import { formatClinicAddress } from "@/components/portal/clinics/BranchList"
 import { Notice } from "@/components/portal/messages/shared"
 import { EmptyState, ErrorState, IconBadge, LoadingCards, PageContainer, PageHeader, TONES } from "@/components/portal/ui"
-import { useAvailability } from "@/hooks/useAppointments"
+import { useAvailability, useClinic } from "@/hooks/useAppointments"
 import { feeLabel, useWellbeingPractitioners, useWellbeingService } from "@/hooks/useWellbeingSession"
 import { getApiErrorMessage, type ApiError } from "@/lib/api-client"
 import { formatShortDate, formatTime } from "@/lib/appointments"
@@ -22,12 +23,25 @@ const CARD_HEADING = "text-[17px] sm:text-lg font-bold text-slate-900"
 /** Errors that mean the time chosen can't be booked, so the patient goes back to choose another */
 const SLOT_ERRORS = new Set(["SLOT_UNAVAILABLE", "SLOT_IN_PAST", "SLOT_PROVIDER_MISMATCH", "SLOT_CLINIC_MISMATCH"])
 
-export function ReviewBooking({ serviceId, practitionerId, slotId }: { serviceId: WellbeingServiceId; practitionerId?: string; slotId?: string }) {
+/** Review and book. With `clinicId` the session is in person at that branch; otherwise it's online. */
+export function ReviewBooking({
+  serviceId,
+  practitionerId,
+  slotId,
+  clinicId,
+}: {
+  serviceId: WellbeingServiceId
+  practitionerId?: string
+  slotId?: string
+  clinicId?: string
+}) {
   const router = useRouter()
+  const inPerson = Boolean(clinicId)
   const service = WELLBEING_SERVICES[serviceId]
   const pricing = useWellbeingService(serviceId)
-  const practitioners = useWellbeingPractitioners()
-  const availability = useAvailability(practitionerId ?? null)
+  const practitioners = useWellbeingPractitioners(inPerson)
+  const availability = useAvailability(practitionerId ?? null, clinicId ?? null)
+  const clinic = useClinic(clinicId ?? null)
   const [goal, setGoal] = useState("")
   const [hasReviewed, setHasReviewed] = useState(false)
   const [isBooking, setIsBooking] = useState(false)
@@ -37,8 +51,9 @@ export function ReviewBooking({ serviceId, practitionerId, slotId }: { serviceId
   const practitioner = practitioners.data?.find((option) => option.id === practitionerId)
   const slot = availability.data?.find((option) => option.id === slotId)
   // Judged against when the times loaded; the API refuses a time that has passed since
-  const isOpen = slot && !slot.isBooked && !slot.clinicId && new Date(slot.startsAt).getTime() > (availability.loadedAt ?? 0)
-  const isLoading = availability.isLoading || practitioners.isLoading || pricing.isLoading
+  const atRightPlace = slot && (inPerson ? slot.clinicId === clinicId : !slot.clinicId)
+  const isOpen = slot && atRightPlace && !slot.isBooked && new Date(slot.startsAt).getTime() > (availability.loadedAt ?? 0)
+  const isLoading = availability.isLoading || practitioners.isLoading || pricing.isLoading || clinic.isLoading
 
   if (isLoading) {
     return (
@@ -49,7 +64,7 @@ export function ReviewBooking({ serviceId, practitionerId, slotId }: { serviceId
     )
   }
 
-  const loadError = availability.error ?? practitioners.error ?? pricing.error
+  const loadError = availability.error ?? practitioners.error ?? pricing.error ?? clinic.error
   if (loadError) {
     return (
       <PageContainer narrow className="space-y-5 sm:space-y-5">
@@ -60,13 +75,20 @@ export function ReviewBooking({ serviceId, practitionerId, slotId }: { serviceId
             availability.reload()
             practitioners.reload()
             pricing.reload()
+            if (clinic.error) clinic.reload()
           }}
         />
       </PageContainer>
     )
   }
 
-  if (!practitionerId || !practitioner || !slot || !isOpen || slotTaken || !pricing.service) {
+  const chooseAgainHref = inPerson
+    ? wellbeingPath(serviceId, "branchSession", { clinic: clinicId })
+    : practitionerId
+      ? wellbeingPath(serviceId, "session", { practitioner: practitionerId })
+      : wellbeingPath(serviceId, "practitioner")
+
+  if (!practitionerId || !practitioner || !slot || !isOpen || slotTaken || !pricing.service || (inPerson && !clinic.data)) {
     return (
       <PageContainer narrow>
         <PageHeader title="Review wellbeing booking" />
@@ -75,10 +97,7 @@ export function ReviewBooking({ serviceId, practitionerId, slotId }: { serviceId
           title={pricing.service ? "This session is no longer available" : "This session type can't be booked online at the moment"}
           description={pricing.service ? "Please choose another date and time." : "Please message the wellbeing team and they will help you book."}
           action={
-            <Link
-              href={practitionerId ? wellbeingPath(serviceId, "session", { practitioner: practitionerId }) : wellbeingPath(serviceId, "practitioner")}
-              className="text-sm font-semibold text-[#0062F5] hover:underline"
-            >
+            <Link href={chooseAgainHref} className="text-sm font-semibold text-[#0062F5] hover:underline">
               Choose a session
             </Link>
           }
@@ -99,7 +118,8 @@ export function ReviewBooking({ serviceId, practitionerId, slotId }: { serviceId
         providerId: practitioner.id,
         clinicalServiceId,
         availabilitySlotId: slot.id,
-        consultationMode: "video",
+        consultationMode: inPerson ? "in_person" : "video",
+        ...(inPerson && clinicId && { clinicId }),
         presentingConcern: goal.trim() || undefined,
         fundingRoute: "pay_per_visit",
         serviceCategory: "wellbeing",
@@ -124,8 +144,10 @@ export function ReviewBooking({ serviceId, practitionerId, slotId }: { serviceId
     { icon: User, label: practitioner.displayName },
     { icon: CalendarDays, label: formatShortDate(slot.startsAt) },
     { icon: Clock, label: `${formatTime(slot.startsAt)} UK time` },
-    { icon: Video, label: `${slot.durationMinutes} minutes` },
-    { icon: Monitor, label: service.format },
+    { icon: inPerson ? AlarmClock : Video, label: `${slot.durationMinutes} minutes` },
+    inPerson && clinic.data
+      ? { icon: MapPin, label: `In person · ${clinic.data.name}, ${formatClinicAddress(clinic.data)}` }
+      : { icon: Monitor, label: "Online video session" },
   ]
 
   return (

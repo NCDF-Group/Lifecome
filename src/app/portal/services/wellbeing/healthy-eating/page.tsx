@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { Apple, Info, Monitor, Tag, Users } from "lucide-react"
+import { Apple, Hospital, Info, Monitor, Tag, Users } from "lucide-react"
 import { ActionButtonContent, actionButtonClass } from "@/components/portal/appointments/shared"
 import { ServiceChecklist, ServiceInfo } from "@/components/portal/services/shared"
 import { PageColumns, PageContainer, PageHeader, SidePanel } from "@/components/portal/ui"
@@ -27,10 +27,15 @@ export default function HealthyEatingPage() {
       <PageColumns
         aside={
           <SidePanel>
-            <div>
+            <div className="space-y-2.5">
               <Link href={wellbeingPath("healthy-eating", "practitioner")} className={actionButtonClass("primary")}>
                 <ActionButtonContent icon={Users} align="start">
-                  Choose a practitioner
+                  Book online
+                </ActionButtonContent>
+              </Link>
+              <Link href={wellbeingPath("healthy-eating", "branch")} className={actionButtonClass("outline")}>
+                <ActionButtonContent icon={Hospital} align="start">
+                  Book in person
                 </ActionButtonContent>
               </Link>
             </div>

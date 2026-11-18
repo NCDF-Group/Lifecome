@@ -110,6 +110,8 @@ export interface CreateTestOrderInput {
   notes?: string
   notificationPreference: string
   callbackPreference: string
+  /** The branch the patient chose; the team confirms the location when it's left out */
+  clinicId?: string
   acceptTerms: true
 }
 
