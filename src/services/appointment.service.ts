@@ -63,6 +63,12 @@ export interface ConsultationSession {
   endedAt: string | null
 }
 
+export interface ConsultationJoinCredentials {
+  roomUrl: string
+  token: string
+  expiresAt: string
+}
+
 export interface CreateAppointmentInput {
   providerId: string
   clinicalServiceId: string
@@ -182,6 +188,12 @@ export const appointmentService = {
 
   async transitionConsultation(appointmentId: string, status: ConsultationStatus): Promise<ConsultationSession> {
     const { data } = await apiClient.post<ConsultationSession>(`/appointments/${encodeURIComponent(appointmentId)}/consultation/transition`, { status })
+    return data
+  },
+
+  /** A short-lived pass into the private video room, issued only once the clinician has started the call */
+  async joinConsultation(appointmentId: string): Promise<ConsultationJoinCredentials> {
+    const { data } = await apiClient.post<ConsultationJoinCredentials>(`/appointments/${encodeURIComponent(appointmentId)}/consultation/join`)
     return data
   },
 

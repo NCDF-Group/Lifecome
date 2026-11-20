@@ -3,11 +3,13 @@
 import React, { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { CalendarX, Check, Info, Mic, MicOff, Phone, Video, VideoOff, X } from "lucide-react"
+import { CalendarX, Check, Info, Mic, MicOff, Minimize2, Phone, Video, VideoOff, X } from "lucide-react"
 import { Notice } from "@/components/portal/messages/shared"
+import { RemoteTrack, callStatusLabel, useActiveCall } from "@/components/portal/video/ActiveCall"
 import { SelfView } from "@/components/portal/video/CallStage"
 import { useAuth } from "@/context/AuthContext"
 import { useAppointment } from "@/hooks/useAppointments"
+import type { RemoteParticipant } from "@/hooks/useDailyCall"
 import { useLocalMedia } from "@/hooks/useLocalMedia"
 import { canManage, formatTime, getInitials } from "@/lib/appointments"
 import { ROUTES } from "@/lib/constants"
@@ -22,10 +24,8 @@ const ROUND_BUTTON = cn("w-16 h-16 rounded-full flex items-center justify-center
 const TOGGLE_BUTTON = cn(ROUND_BUTTON, "bg-[#E9F0F8] text-slate-900 hover:bg-[#DCE7F3]")
 const BLOCKED_MESSAGE = "We can't use your camera or microphone. Allow access in your browser settings, then reload this page."
 
-const STATUS_POLL_MS = 5000
 // The steps a patient moves through themselves, in order, before their GP joins
 const CHECK_IN_STEPS: ConsultationStatus[] = ["check_in_open", "device_check", "waiting"]
-const IN_CALL_STATUSES: ConsultationStatus[] = ["connected", "reconnecting", "audio_fallback"]
 
 async function checkIn(appointmentId: string) {
   const { status } = await appointmentService.getConsultation(appointmentId)
@@ -33,36 +33,6 @@ async function checkIn(appointmentId: string) {
   // Anything further along means the consultation has already moved past check-in
   if (start === 0 && status !== "booked") return
   for (const next of CHECK_IN_STEPS.slice(start)) await appointmentService.transitionConsultation(appointmentId, next)
-}
-
-function useConsultationStatus(appointmentId: string) {
-  const [status, setStatus] = useState<ConsultationStatus | null>(null)
-
-  useEffect(() => {
-    let active = true
-    const load = () =>
-      appointmentService.getConsultation(appointmentId).then(
-        (session) => active && setStatus(session.status),
-        // A missed update is picked up by the next one
-        () => undefined
-      )
-    void load()
-    const timer = window.setInterval(load, STATUS_POLL_MS)
-    return () => {
-      active = false
-      window.clearInterval(timer)
-    }
-  }, [appointmentId])
-
-  return status
-}
-
-function statusLabel(status: ConsultationStatus | null, clinician: string) {
-  if (status === "ended") return "This consultation has ended"
-  if (status === "clinician_joining") return `${clinician} is joining`
-  if (status === "reconnecting") return "Reconnecting"
-  if (status && IN_CALL_STATUSES.includes(status)) return "Consultation in progress"
-  return `Waiting for ${clinician} to join`
 }
 
 /** Only rendered once the appointment can be joined, so the camera prompt never appears otherwise. */
@@ -91,7 +61,36 @@ function JoinableAppointment({ id, title, children }: { id: string; title: strin
   return children(appointment)
 }
 
-function CallPanel({ initials, title, lines, media }: { initials: string; title: string; lines: string[]; media: ReturnType<typeof useLocalMedia> }) {
+function CallPanel({
+  initials,
+  title,
+  lines,
+  media,
+  remote,
+}: {
+  initials: string
+  title: string
+  lines: string[]
+  media: ReturnType<typeof useLocalMedia>
+  remote?: RemoteParticipant | null
+}) {
+  if (remote?.videoTrack) {
+    return (
+      <div className="relative min-h-[412px] rounded-3xl overflow-hidden bg-[#0D2438] text-white">
+        <RemoteTrack kind="video" track={remote.videoTrack} className="absolute inset-0 w-full h-full object-cover" />
+        <SelfView media={media} />
+        <div className="absolute left-3 bottom-3 rounded-lg bg-slate-900/80 px-3.5 py-2">
+          <p className="text-sm sm:text-base font-semibold leading-snug">{title}</p>
+          {lines.map((line) => (
+            <p key={line} className="text-xs sm:text-sm text-slate-200 leading-snug">
+              {line}
+            </p>
+          ))}
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="relative min-h-[412px] rounded-3xl overflow-hidden bg-gradient-to-br from-[#1B3A5C] to-[#0D2438] text-white flex flex-col items-center justify-center px-6 py-10 text-center">
       <SelfView media={media} />
@@ -163,8 +162,8 @@ function WaitingRoomContent({ appointment }: { appointment: Appointment }) {
 
 function ConsultationContent({ appointment }: { appointment: Appointment }) {
   const router = useRouter()
-  const media = useLocalMedia()
-  const status = useConsultationStatus(appointment.id)
+  // The call lives with the portal, not this page, so it carries on when the patient minimises it
+  const { media, status, call, start, end: endCall } = useActiveCall()
   const clinician = appointment.providerName || "Your GP"
   const devices = media.stream
     ? `Microphone ${media.isMuted ? "off" : "on"} · Camera ${media.isCameraOff ? "off" : "on"}`
@@ -172,8 +171,12 @@ function ConsultationContent({ appointment }: { appointment: Appointment }) {
       ? "Camera and microphone unavailable"
       : "Connecting your camera and microphone"
 
+  useEffect(() => {
+    start(appointment)
+  }, [start, appointment])
+
   const end = async () => {
-    if (status && IN_CALL_STATUSES.includes(status)) await appointmentService.transitionConsultation(appointment.id, "ended").catch(() => undefined)
+    await endCall()
     router.push(appointmentPath(appointment.id))
   }
 
@@ -181,7 +184,21 @@ function ConsultationContent({ appointment }: { appointment: Appointment }) {
     <PageContainer narrow className="space-y-4 sm:space-y-4">
       <PageHeader title="GP consultation" description="Secure video appointment" />
       {media.isBlocked && <Notice icon={Info}>{BLOCKED_MESSAGE}</Notice>}
-      <CallPanel media={media} initials={getInitials(clinician)} title={clinician} lines={[statusLabel(status, clinician), devices]} />
+      {call.error && (
+        <Notice icon={Info}>
+          {call.error}{" "}
+          <button type="button" onClick={call.retry} className={cn("font-semibold text-[#0062F5] hover:underline cursor-pointer rounded", FOCUS_RING)}>
+            Try again
+          </button>
+        </Notice>
+      )}
+      <CallPanel
+        media={media}
+        remote={call.remote}
+        initials={getInitials(clinician)}
+        title={clinician}
+        lines={[callStatusLabel(status, call.phase, call.remote, clinician), devices]}
+      />
       <div className="flex justify-center gap-4">
         <button type="button" onClick={media.toggleMuted} disabled={!media.stream} aria-label={media.isMuted ? "Unmute" : "Mute"} aria-pressed={media.isMuted} className={TOGGLE_BUTTON}>
           {media.isMuted ? <MicOff className="w-6 h-6" /> : <Mic className="w-6 h-6" />}
@@ -196,6 +213,9 @@ function ConsultationContent({ appointment }: { appointment: Appointment }) {
         >
           {media.isCameraOff ? <VideoOff className="w-6 h-6" /> : <Video className="w-6 h-6" />}
         </button>
+        <button type="button" onClick={() => router.push(ROUTES.PORTAL.DASHBOARD)} aria-label="Minimise call" title="Minimise call" className={TOGGLE_BUTTON}>
+          <Minimize2 className="w-6 h-6" />
+        </button>
         <button type="button" onClick={end} aria-label="End call" className={cn(ROUND_BUTTON, "bg-[#FF3B5C] hover:bg-[#E72F4F] text-white")}>
           <Phone className="w-6 h-6" />
         </button>
@@ -203,6 +223,7 @@ function ConsultationContent({ appointment }: { appointment: Appointment }) {
       <Link href={`${ROUTES.PORTAL.NEW_MESSAGE}?team=gp&topic=online_appointment`} className={actionButtonClass("outline", "justify-center border-blue-200")}>
         Open messages
       </Link>
+      <p className="text-center text-sm text-slate-500">Minimise the call to use the rest of your account. It stays connected.</p>
       <div className="text-center">
         <button type="button" onClick={end} className={cn(TEXT_LINK, "cursor-pointer")}>
           End consultation
