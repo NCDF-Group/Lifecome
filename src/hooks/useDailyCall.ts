@@ -4,9 +4,13 @@ import { useEffect, useState } from "react"
 import Daily, { type DailyCall, type DailyParticipant } from "@daily-co/daily-js"
 import type { ApiError } from "@/lib/api-client"
 import type { useLocalMedia } from "@/hooks/useLocalMedia"
-import { appointmentService } from "@/services/appointment.service"
+import { appointmentService, type ConsultationJoinCredentials } from "@/services/appointment.service"
+import { callService } from "@/services/call.service"
 
 export type CallPhase = "idle" | "joining" | "joined" | "left" | "failed"
+
+/** A consultation for a booked appointment, or a call from the LifeCome team the patient answered */
+export type CallKind = "consultation" | "team"
 
 export interface RemoteParticipant {
   name: string
@@ -16,6 +20,8 @@ export interface RemoteParticipant {
 
 // The API answers 409 until the clinician starts the call; the next status poll tries again
 const NOT_STARTED = "CONSULTATION_NOT_STARTED"
+// A team call that ended before the patient got in
+const CALL_ENDED = "CALL_NOT_AVAILABLE"
 const RETRY_MS = 5000
 const UNAVAILABLE_MESSAGE = "We couldn't connect your call. Check your internet connection and try again."
 
@@ -27,12 +33,16 @@ function remoteOf(call: DailyCall): RemoteParticipant | null {
   return { name: other.user_name, videoTrack: playable(other.tracks.video), audioTrack: playable(other.tracks.audio) }
 }
 
+const credentialsFor = async (kind: CallKind, id: string): Promise<ConsultationJoinCredentials> =>
+  kind === "team" ? (await callService.answer(id)).credentials : appointmentService.joinConsultation(id)
+
 /**
- * The secure video call with the clinician. It joins once `shouldJoin` is true (the clinician has
- * started the call) and the patient's devices have been asked for, and reuses those devices so the
- * browser doesn't ask for permission a second time. The call is left when the page is.
+ * The secure video call with the clinician or the LifeCome team. It joins once `shouldJoin` is true
+ * (the clinician has started the call, or the patient answered) and the patient's devices have been
+ * asked for, and reuses those devices so the browser doesn't ask for permission a second time. The
+ * call is left when the page is.
  */
-export function useDailyCall(appointmentId: string | null, shouldJoin: boolean, media: ReturnType<typeof useLocalMedia>) {
+export function useDailyCall(kind: CallKind, id: string | null, shouldJoin: boolean, media: ReturnType<typeof useLocalMedia>) {
   const [call, setCall] = useState<DailyCall | null>(null)
   const [phase, setPhase] = useState<CallPhase>("idle")
   const [remote, setRemote] = useState<RemoteParticipant | null>(null)
@@ -41,7 +51,7 @@ export function useDailyCall(appointmentId: string | null, shouldJoin: boolean, 
   const devicesReady = Boolean(media.stream) || media.isBlocked
 
   useEffect(() => {
-    if (!appointmentId || !shouldJoin || !devicesReady) return
+    if (!id || !shouldJoin || !devicesReady) return
     let active = true
     let instance: DailyCall | null = null
 
@@ -49,8 +59,7 @@ export function useDailyCall(appointmentId: string | null, shouldJoin: boolean, 
       if (active && instance) setRemote(remoteOf(instance))
     }
 
-    appointmentService
-      .joinConsultation(appointmentId)
+    credentialsFor(kind, id)
       .then(async ({ roomUrl, token }) => {
         if (!active) return
         // A patient whose devices are blocked can still see and hear their clinician
@@ -90,6 +99,10 @@ export function useDailyCall(appointmentId: string | null, shouldJoin: boolean, 
           window.setTimeout(() => active && setAttempt((count) => count + 1), RETRY_MS)
           return
         }
+        if ("code" in reason && reason.code === CALL_ENDED) {
+          setPhase("left")
+          return
+        }
         setError("code" in reason && reason.status === 503 ? reason.message : UNAVAILABLE_MESSAGE)
         setPhase("failed")
       })
@@ -107,7 +120,7 @@ export function useDailyCall(appointmentId: string | null, shouldJoin: boolean, 
     }
     // The devices' on/off state is only read when joining; it's kept in step below afterwards
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [appointmentId, shouldJoin, devicesReady, attempt])
+  }, [kind, id, shouldJoin, devicesReady, attempt])
 
   // Keep the call in step with the patient's mute and camera buttons
   useEffect(() => {
@@ -128,7 +141,7 @@ export function useDailyCall(appointmentId: string | null, shouldJoin: boolean, 
   }
 
   // Between being allowed in and the call answering, the patient is being connected
-  const shownPhase: CallPhase = phase === "idle" && appointmentId && shouldJoin && devicesReady ? "joining" : phase
+  const shownPhase: CallPhase = phase === "idle" && id && shouldJoin && devicesReady ? "joining" : phase
 
   return { phase: shownPhase, remote, error, leave, retry }
 }

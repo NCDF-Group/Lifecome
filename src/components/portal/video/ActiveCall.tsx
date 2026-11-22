@@ -95,7 +95,7 @@ export function ActiveCallProvider({ children }: { children: React.ReactNode }) 
   const [appointment, setAppointment] = useState<Appointment | null>(null)
   const media = useLocalMedia(Boolean(appointment))
   const status = useConsultationStatus(appointment?.id ?? null)
-  const call = useDailyCall(appointment?.id ?? null, Boolean(status && JOINABLE_STATUSES.includes(status)), media)
+  const call = useDailyCall("consultation", appointment?.id ?? null, Boolean(status && JOINABLE_STATUSES.includes(status)), media)
   const { leave } = call
 
   const start = useCallback((next: Appointment) => {
