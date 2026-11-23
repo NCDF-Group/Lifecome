@@ -10,9 +10,7 @@ export const metadata: Metadata = {
   description:
     // INSURANCE PAUSED: was "GP appointments, everyday wellbeing, professional care and insurance support — connected around you."
     "GP appointments, everyday wellbeing, professional care and health checks — connected around you.",
-  icons: {
-    icon: "/brand/lifecomeH.png",
-  },
+  // The favicon is app/icon.svg, which Next.js links automatically
 }
 
 export default function RootLayout({
