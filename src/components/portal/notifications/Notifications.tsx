@@ -2,24 +2,18 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { Bell, CalendarCheck, CheckCheck, ClipboardList, MessageSquareText, type LucideIcon } from "lucide-react"
+import { Bell, CheckCheck } from "lucide-react"
 import { actionButtonClass } from "@/components/portal/appointments/shared"
 import { EmptyState, ErrorState, IconBadge, LoadingCards, PageContainer, PageHeader } from "@/components/portal/ui"
 import { useResource } from "@/hooks/useResource"
 import { getApiErrorMessage } from "@/lib/api-client"
 import { formatMessageDay, formatMessageTime } from "@/lib/messaging"
-import { highlightParts, unreadStore, type NotificationKind, type PatientNotification } from "@/lib/notifications"
+import { unreadStore, type PatientNotification } from "@/lib/notifications"
 import { cn } from "@/lib/utils"
 import { notificationsService } from "@/services/notifications.service"
+import { KIND_STYLES, NotificationText } from "./shared"
 
 const fetchFeed = () => notificationsService.getFeed()
-
-const KIND_ICONS: Record<NotificationKind, LucideIcon> = {
-  booking: CalendarCheck,
-  message: MessageSquareText,
-  support: MessageSquareText,
-  record: ClipboardList,
-}
 
 export function Notifications() {
   const feed = useResource("feed", fetchFeed, "We couldn't load your notifications.")
@@ -59,7 +53,7 @@ export function Notifications() {
   return (
     <PageContainer narrow className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <PageHeader title="Notifications" description="Updates about your bookings, messages and records." />
+        <PageHeader title="Notifications" description="Updates about your calls, bookings, messages, tests, orders and records." />
         {unread > 0 && (
           <button type="button" onClick={markAllRead} disabled={isMarkingAll} className={actionButtonClass("soft", "w-auto min-h-[40px] gap-2 py-2 text-sm sm:text-sm")}>
             <CheckCheck className="w-4 h-4" aria-hidden />
@@ -73,7 +67,7 @@ export function Notifications() {
       {feed.isLoading && <LoadingCards count={3} label="Loading your notifications" />}
 
       {feed.data && items.length === 0 && (
-        <EmptyState icon={Bell} title="No notifications yet" description="When a booking changes or your care team replies, you'll see it here." />
+        <EmptyState icon={Bell} title="No notifications yet" description="When your care team calls or replies, a booking changes or a result is ready, you'll see it here." />
       )}
 
       {items.length > 0 && (
@@ -90,20 +84,11 @@ export function Notifications() {
 function NotificationRow({ item, now, onOpen }: { item: PatientNotification; now: number; onOpen: () => void }) {
   return (
     <li className={cn("flex items-start gap-3.5 rounded-2xl border bg-white p-4", item.isRead ? "border-slate-200" : "border-[#BFD5FB] bg-[#F7FAFF]")}>
-      <IconBadge icon={KIND_ICONS[item.kind]} tone="blue" variant="tinted" />
+      <IconBadge icon={KIND_STYLES[item.kind].icon} tone={KIND_STYLES[item.kind].tone} variant="tinted" />
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-3">
           <p className="text-sm sm:text-[15px] text-slate-700 leading-relaxed">
-            {!item.isRead && <span className="sr-only">Unread: </span>}
-            {highlightParts(item.body, item.highlights).map((part, index) =>
-              part.bold ? (
-                <strong key={index} className="font-semibold text-slate-900">
-                  {part.text}
-                </strong>
-              ) : (
-                <span key={index}>{part.text}</span>
-              )
-            )}
+            <NotificationText item={item} />
           </p>
           {!item.isRead && <span aria-hidden className="mt-1.5 w-2 h-2 rounded-full bg-[#0062F5] shrink-0" />}
         </div>

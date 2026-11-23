@@ -11,7 +11,7 @@ import { useAvatar } from "@/lib/avatar"
 import { ROUTES } from "@/lib/constants"
 import { createLocalStore } from "@/lib/local-store"
 import { cn } from "@/lib/utils"
-import { NotificationsLink, RegionBadge, UserMenu } from "./HeaderControls"
+import { NotificationsBell, RegionBadge, UserMenu } from "./HeaderControls"
 import { PortalSearch } from "./PortalSearch"
 import { Avatar, FOCUS_RING, PAGE_WIDTH } from "./ui"
 
@@ -323,7 +323,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
                 {isMobileSearchOpen ? <X className="w-5 h-5" /> : <Search className="w-5 h-5" />}
               </button>
               <RegionBadge className="hidden sm:flex" />
-              <NotificationsLink />
+              <NotificationsBell />
               <UserMenu />
             </div>
           </div>

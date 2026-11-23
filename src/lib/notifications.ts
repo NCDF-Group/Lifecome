@@ -2,7 +2,7 @@ import { ROUTES } from "./constants"
 
 // The patient's in-app notification feed (Lifecome-Backend src/modules/patient-notifications)
 
-export type NotificationKind = "booking" | "message" | "support" | "record"
+export type NotificationKind = "booking" | "message" | "support" | "record" | "call" | "order" | "reminder" | "policy"
 
 export interface PatientNotification {
   id: string
@@ -31,18 +31,29 @@ const str = (source: Raw | null, key: string) => {
   const value = source?.[key]
   return typeof value === "string" && value.trim() ? value : null
 }
-const KINDS: NotificationKind[] = ["booking", "message", "support", "record"]
+const KINDS: NotificationKind[] = ["booking", "message", "support", "record", "call", "order", "reminder", "policy"]
 
 /** Where a notification's button leads; the API names the area and the item within it */
 function notificationHref(target: string | null, ref: string | null): string | null {
   const id = ref ? encodeURIComponent(ref) : null
+  const item = (base: string) => (id ? `${base}/${id}` : base)
   switch (target) {
     case "booking":
-      return id ? `${ROUTES.PORTAL.APPOINTMENTS}/${id}` : ROUTES.PORTAL.APPOINTMENTS
+      return item(ROUTES.PORTAL.APPOINTMENTS)
     case "messages":
-      return id ? `${ROUTES.PORTAL.MESSAGES}/${id}` : ROUTES.PORTAL.MESSAGES
+      return item(ROUTES.PORTAL.MESSAGES)
     case "records":
       return ROUTES.PORTAL.RECORD_UPDATES
+    case "test":
+      return item(ROUTES.PORTAL.MY_TESTS)
+    case "care_visits":
+      return ROUTES.PORTAL.CARE_VISITS
+    case "wellbeing_session":
+      return item(`${ROUTES.PORTAL.WELLBEING}/sessions`)
+    case "order":
+      return item(ROUTES.PORTAL.SHOP_ORDERS)
+    case "policy":
+      return item(ROUTES.PORTAL.INSURANCE_POLICIES)
     default:
       return null
   }
@@ -87,6 +98,15 @@ export function highlightParts(body: string, highlights: string[]): { text: stri
     .split(new RegExp(`(${escaped.join("|")})`))
     .filter(Boolean)
     .map((text) => ({ text, bold: terms.includes(text) }))
+}
+
+/** How long ago a notification arrived, e.g. "Just now", "5 min ago", "3 h ago"; older ones give the day */
+export function formatNotificationAge(iso: string, now: number, olderThanToday: (iso: string) => string): string {
+  const minutes = Math.floor((now - new Date(iso).getTime()) / 60_000)
+  if (minutes < 1) return "Just now"
+  if (minutes < 60) return `${minutes} min ago`
+  if (minutes < 12 * 60) return `${Math.floor(minutes / 60)} h ago`
+  return olderThanToday(iso)
 }
 
 // ─── Unread count shared by the header bell and the notifications page ──────
