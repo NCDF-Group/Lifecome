@@ -30,6 +30,14 @@ const LANDING_PATHS = [
   // "/insurance", // INSURANCE PAUSED: listed in PAUSED_PATHS below instead. Uncomment to bring it back.
 ]
 
+// Public help pages linked from the sign-in pages and the site footer. Signed-out visitors can
+// read them; a signed-in patient is sent to the same page inside the portal.
+const PORTAL_EQUIVALENTS: Record<string, string> = {
+  "/help": "/portal/profile/help",
+  "/accessibility": "/portal/profile/accessibility",
+  "/urgent-help": "/portal/urgent-help",
+}
+
 // INSURANCE PAUSED: the public insurance page isn't offered for now; patients reach their insurance
 // through Payment and Cover in the portal. These addresses show "page not found" until they return.
 // Remove an entry here (and uncomment the links marked INSURANCE PAUSED across the app) to bring a page back.
@@ -75,6 +83,11 @@ export async function proxy(request: NextRequest) {
   // keep them inside the patient dashboard
   if ((isGuestAuthPage || isLandingPage) && isAuthenticated) {
     return NextResponse.redirect(new URL(DASHBOARD_PATH, request.url))
+  }
+
+  const portalEquivalent = PORTAL_EQUIVALENTS[pathname]
+  if (portalEquivalent && isAuthenticated) {
+    return NextResponse.redirect(new URL(portalEquivalent, request.url))
   }
 
   // 2. Protect Patient Portal routes - redirect unauthenticated users to login

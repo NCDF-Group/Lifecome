@@ -30,7 +30,7 @@ export function Footer() {
             </Link>
             */}
             <span className="text-slate-300 hidden sm:inline">|</span>
-            <Link href="/portal/profile/help/contact" className="hover:text-[#0062F5] transition-colors">
+            <Link href="/help" className="hover:text-[#0062F5] transition-colors">
               Contact
             </Link>
             <Link href="/privacy" className="hover:text-[#0062F5] transition-colors">
@@ -39,7 +39,7 @@ export function Footer() {
             <Link href="/terms" className="hover:text-[#0062F5] transition-colors">
               Terms
             </Link>
-            <Link href="/portal/profile/accessibility" className="hover:text-[#0062F5] transition-colors">
+            <Link href="/accessibility" className="hover:text-[#0062F5] transition-colors">
               Accessibility
             </Link>
           </div>

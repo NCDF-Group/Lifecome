@@ -25,7 +25,8 @@ function GuidanceCard({ title, children, tone }: { title: string; children: Reac
   )
 }
 
-export function UrgentHelp() {
+/** `homeHref` is the dashboard inside the portal, and the public home page for signed-out visitors. */
+export function UrgentHelp({ homeHref = ROUTES.PORTAL.DASHBOARD }: { homeHref?: string }) {
   return (
     <PageContainer narrow className="space-y-4">
       <PageHeader title="Need urgent help?" description="LifeCome Health appointments and messages are not an emergency service." />
@@ -69,7 +70,7 @@ export function UrgentHelp() {
 
       <div className="text-center pt-3">
         <Link
-          href={ROUTES.PORTAL.DASHBOARD}
+          href={homeHref}
           className={cn("inline-block rounded-lg px-4 py-2 text-base font-semibold text-[#0062F5] hover:underline", FOCUS_RING)}
         >
           Return home

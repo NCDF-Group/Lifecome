@@ -43,7 +43,21 @@ const SUPPORT_OPTIONS: ActionItem[] = [
   { title: "Urgent help", description: "What to do when you need urgent assistance", href: ROUTES.PORTAL.URGENT_HELP, icon: CircleAlert, tone: "blue" },
 ]
 
-export function HelpAndSupport() {
+// Support requests go to the care team's messages, so they need an account. A signed-out
+// visitor is asked to sign in first and lands on the form afterwards.
+const SIGNED_OUT_OPTIONS: ActionItem[] = [
+  {
+    title: "Contact support",
+    description: "Sign in to send a service or account enquiry",
+    href: `${ROUTES.AUTH.LOGIN}?from=${encodeURIComponent(ROUTES.PORTAL.CONTACT_SUPPORT)}`,
+    icon: MessageSquareText,
+    tone: "blue",
+  },
+  { title: "Urgent help", description: "What to do when you need urgent assistance", href: ROUTES.URGENT_HELP, icon: CircleAlert, tone: "blue" },
+]
+
+export function HelpAndSupport({ signedIn = true }: { signedIn?: boolean }) {
+  const options = signedIn ? SUPPORT_OPTIONS : SIGNED_OUT_OPTIONS
   return (
     <PageContainer className="space-y-6">
       <PageHeader title="How can we help?" description="Find answers or contact the right team." />
@@ -67,7 +81,7 @@ export function HelpAndSupport() {
 
       <nav aria-label="Support options">
         <ul className="space-y-3">
-          {SUPPORT_OPTIONS.map((item) => (
+          {options.map((item) => (
             <li key={item.title}>
               <ActionRow item={item} />
             </li>

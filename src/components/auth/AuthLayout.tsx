@@ -61,7 +61,7 @@ export function AuthLayout({
               <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
             </button>
             <span className="text-slate-300">|</span>
-            <Link href="/portal/profile/help" className="hover:text-[#0062F5] transition-colors">
+            <Link href="/help" className="hover:text-[#0062F5] transition-colors">
               Help
             </Link>
           </div>
@@ -108,7 +108,7 @@ export function AuthLayout({
             </Link>
             */}
             <span className="text-slate-300">|</span>
-            <Link href="/portal/profile/help/contact" className="hover:text-[#0062F5]">
+            <Link href="/help" className="hover:text-[#0062F5]">
               Contact
             </Link>
             <Link href="/privacy" className="hover:text-[#0062F5]">
@@ -117,7 +117,7 @@ export function AuthLayout({
             <Link href="/terms" className="hover:text-[#0062F5]">
               Terms
             </Link>
-            <Link href="/portal/profile/accessibility" className="hover:text-[#0062F5]">
+            <Link href="/accessibility" className="hover:text-[#0062F5]">
               Accessibility
             </Link>
           </div>

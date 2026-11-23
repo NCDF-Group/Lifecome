@@ -22,6 +22,10 @@ export const ROUTES = {
   INSURANCE: "/insurance",
   TERMS: "/terms",
   PRIVACY: "/privacy",
+  // Signed-out versions of the portal's help pages; the proxy sends signed-in patients to the portal ones
+  HELP: "/help",
+  ACCESSIBILITY: "/accessibility",
+  URGENT_HELP: "/urgent-help",
 
   // Auth
   AUTH: {
