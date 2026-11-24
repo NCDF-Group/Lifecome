@@ -33,6 +33,8 @@ const BACK_OVERRIDES: { pattern: RegExp; href: string }[] = [
   { pattern: /^\/portal\/services\/wellbeing\/shop\/products\/[^/]+$/, href: ROUTES.PORTAL.SHOP },
   // Payment and Cover is opened from Home
   { pattern: /^\/portal\/payment-and-cover$/, href: ROUTES.PORTAL.DASHBOARD },
+  // Payment methods is opened from Self-pay in Payment and Cover
+  { pattern: /^\/portal\/profile\/payment-methods$/, href: ROUTES.PORTAL.PAYMENT_AND_COVER },
   // Urgent help is linked from all over the portal, so its Back returns to Home
   { pattern: /^\/portal\/urgent-help$/, href: ROUTES.PORTAL.DASHBOARD },
   // Health records is opened from Home, and care plans are one of its sections

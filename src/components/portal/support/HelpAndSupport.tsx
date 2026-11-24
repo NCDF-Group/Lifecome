@@ -1,9 +1,17 @@
 "use client"
 
 import React from "react"
-import { ChevronDown, CircleAlert, Hospital, MessageSquareText /* , ShieldCheck */ } from "lucide-react" // INSURANCE PAUSED: ShieldCheck is only used by Insurance support
+import { ChevronDown, CircleAlert, Hospital, Mail, MessageSquareText /* , ShieldCheck */ } from "lucide-react" // INSURANCE PAUSED: ShieldCheck is only used by Insurance support
 import { ActionRow, PageContainer, PageHeader, type ActionItem } from "@/components/portal/ui"
-import { ROUTES } from "@/lib/constants"
+import { ROUTES, SUPPORT_EMAIL } from "@/lib/constants"
+
+const EMAIL_SUPPORT: ActionItem = {
+  title: "Email support",
+  description: SUPPORT_EMAIL,
+  href: `mailto:${SUPPORT_EMAIL}`,
+  icon: Mail,
+  tone: "blue",
+}
 
 const FAQS: { question: string; answer: string }[] = [
   {
@@ -40,6 +48,7 @@ const SUPPORT_OPTIONS: ActionItem[] = [
   { title: "Tests & results support", description: "Questions about a check, a sample or your results", href: `${ROUTES.PORTAL.NEW_MESSAGE}?team=gp&topic=clinical_query`, icon: Hospital, tone: "blue" },
   // INSURANCE PAUSED: Tests & results support has taken its place. Uncomment to bring it back
   // { title: "Insurance support", description: "Policy, cover and claims questions", href: ROUTES.PORTAL.INSURANCE_SUPPORT, icon: ShieldCheck, tone: "blue" },
+  EMAIL_SUPPORT,
   { title: "Urgent help", description: "What to do when you need urgent assistance", href: ROUTES.PORTAL.URGENT_HELP, icon: CircleAlert, tone: "blue" },
 ]
 
@@ -53,6 +62,7 @@ const SIGNED_OUT_OPTIONS: ActionItem[] = [
     icon: MessageSquareText,
     tone: "blue",
   },
+  { ...EMAIL_SUPPORT, description: `Can't sign in? Email ${SUPPORT_EMAIL}` },
   { title: "Urgent help", description: "What to do when you need urgent assistance", href: ROUTES.URGENT_HELP, icon: CircleAlert, tone: "blue" },
 ]
 

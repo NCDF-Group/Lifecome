@@ -3,12 +3,11 @@
 import React, { useId, useState } from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { Check, CreditCard, FileText, Info, MessageSquareText, Package, Receipt, ShieldCheck, type LucideIcon } from "lucide-react"
+import { Check, Info, ShieldCheck } from "lucide-react"
 import { actionButtonClass } from "@/components/portal/appointments/shared"
 import { FIELD, FIELD_LABEL, SelectField } from "@/components/portal/booking/shared"
 import { Notice } from "@/components/portal/messages/shared"
-import { EmptyState, ErrorState, IconBadge, LoadingCards, PageContainer, PageHeader, SectionHeading } from "@/components/portal/ui"
-import { CARD_GRID } from "@/components/portal/styles"
+import { EmptyState, ErrorState, LoadingCards, PageContainer, PageHeader } from "@/components/portal/ui"
 import { useResource } from "@/hooks/useResource"
 import { getApiErrorMessage } from "@/lib/api-client"
 import { ROUTES } from "@/lib/constants"
@@ -16,11 +15,9 @@ import { POLICY_STATUS_LABELS, type InsurancePolicy } from "@/lib/insurance"
 import { cn } from "@/lib/utils"
 import { insuranceService } from "@/services/insurance.service"
 import { messagingService } from "@/services/messaging.service"
-import { ServiceRow } from "../shared"
 import { INSURANCE_SUPPORT_HREF } from "./InsuranceHome"
 
 const fetchPolicies = () => insuranceService.getMyPolicies()
-const fetchClaimsSupport = () => insuranceService.getClaimsSupport()
 
 const SERVICES = [
   "Online GP appointment",
@@ -145,75 +142,46 @@ function CoverCheckForm({ policies }: { policies: InsurancePolicy[] }) {
 
 // ─── Pay and claim back ──────────────────────────────────────────────────────
 
-const STEPS: { icon: LucideIcon; title: string; description: string }[] = [
-  { icon: Check, title: "Check your policy first", description: "Ask us to check the service with your insurer, so you know whether it may be reimbursed." },
-  { icon: CreditCard, title: "Pay for your care", description: "Book and pay for the service yourself. You'll see the fee before you confirm." },
-  { icon: Receipt, title: "Claim from your insurer", description: "Send your insurer the receipt and any details they ask for, using the contact details in your policy." },
+const CLAIM_STEPS = [
+  "Check your plan's eligibility, limits and exclusions first",
+  "Obtain authorisation if your provider requires it",
+  "Pay the agreed service fee",
+  "Request an itemised receipt and submit it to your provider",
 ]
 
-/** Fallback if the API's guidance can't be loaded; it says the same thing */
-const NOT_AN_INSURER =
-  "LifeCome isn't an insurer and doesn't decide claims. For a claim, pre-authorisation or reimbursement, contact your insurer using the details in your policy documents."
-
 export function PayAndClaim() {
-  const support = useResource("claims", fetchClaimsSupport, "We couldn't load the claims guidance.")
-
   return (
     <PageContainer narrow className="space-y-6">
-      <PageHeader title="Pay and claim back" description="Pay for your care yourself, then claim it back from your insurer." />
+      <PageHeader title="Pay and claim back" description="You pay for the service and submit a claim to your provider." />
 
       <ol className="space-y-3" aria-label="How pay and claim back works">
-        {STEPS.map(({ icon, title, description }, index) => (
-          <li key={title} className="flex items-start gap-3.5 rounded-2xl border border-slate-200 bg-white p-4">
-            <IconBadge icon={icon} tone="blue" variant="tinted" />
-            <div className="min-w-0">
-              <h2 className="text-base font-bold text-slate-900">
-                <span className="sr-only">Step {index + 1}: </span>
-                {title}
-              </h2>
-              <p className="mt-1 text-sm sm:text-[15px] text-slate-500 leading-relaxed">{description}</p>
-            </div>
+        {CLAIM_STEPS.map((step, index) => (
+          <li key={step} className="flex items-start gap-3 text-sm sm:text-[15px] text-slate-600">
+            <Check className="w-4 h-4 mt-0.5 shrink-0 text-emerald-600" aria-hidden strokeWidth={2.5} />
+            <span>
+              <span className="sr-only">Step {index + 1}: </span>
+              {step}
+            </span>
           </li>
         ))}
       </ol>
 
       <Notice icon={Info}>
-        {support.data?.notice ?? NOT_AN_INSURER} Reimbursement isn&rsquo;t guaranteed and depends on your policy.
+        Your insurer or cash-plan provider decides whether to reimburse you. LifeCome Health cannot guarantee payment.
       </Notice>
 
-      {support.data && support.data.providers.length > 0 && (
-        <section className="space-y-2">
-          <SectionHeading title="Insurers you can link" />
-          <p className="text-sm sm:text-[15px] text-slate-600">{support.data.providers.join(", ")}</p>
-        </section>
-      )}
-
-      <section className="space-y-3">
-        <SectionHeading title="Get help" />
-        <ul className={CARD_GRID}>
-          <li>
-            <ServiceRow size="lg" item={{ title: "Check service cover", description: "Ask before you book", href: ROUTES.PORTAL.INSURANCE_CHECK_COVER, icon: Check, tone: "blue" }} />
-          </li>
-          <li>
-            <ServiceRow size="lg" item={{ title: "My orders", description: "Shop receipts for your claim", href: ROUTES.PORTAL.SHOP_ORDERS, icon: Package, tone: "blue" }} />
-          </li>
-          <li>
-            <ServiceRow size="lg" item={{ title: "My policies", description: "Your insurer's contact details", href: ROUTES.PORTAL.INSURANCE_POLICIES, icon: FileText, tone: "blue" }} />
-          </li>
-          <li>
-            <ServiceRow
-              size="lg"
-              item={{
-                title: "Ask about a claim",
-                description: support.data?.assistance ?? "Message the insurance support team",
-                href: `${INSURANCE_SUPPORT_HREF}&subject=${encodeURIComponent("Claim enquiry")}`,
-                icon: MessageSquareText,
-                tone: "blue",
-              }}
-            />
-          </li>
-        </ul>
-      </section>
+      <div className="space-y-3">
+        {/* Stripe's receipts for paid orders are on each order */}
+        <Link href={ROUTES.PORTAL.SHOP_ORDERS} className={actionButtonClass("primary", "justify-center")}>
+          View your receipts
+        </Link>
+        <Link
+          href={`${INSURANCE_SUPPORT_HREF}&subject=${encodeURIComponent("Reimbursement enquiry")}`}
+          className={actionButtonClass("outline", "justify-center border-blue-200")}
+        >
+          Ask about reimbursement
+        </Link>
+      </div>
     </PageContainer>
   )
 }

@@ -1,4 +1,5 @@
 import { UK_TIME_ZONE } from "./appointments"
+import { FUNDING_OPTIONS } from "./funding"
 import { ROUTES } from "./constants"
 import { unwrapList } from "./utils"
 
@@ -189,13 +190,13 @@ export function ukLocalToIso(dayKey: string, time: string) {
   return new Date(asUtc.getTime() - (londonWall - asUtc.getTime())).toISOString()
 }
 
-/** How the patient might fund a check (step 4 of booking) */
+/** How the patient might fund a check (step 4 of booking): the same options as Payment and Cover */
 export const FUNDING_ROUTES = [
-  { value: "self_pay", title: "Self-pay", description: "Full fee agreed before you book" },
-  { value: "membership", title: "Membership benefit check", description: "Tests are not automatically included" },
-  { value: "employer", title: "Employer benefit check", description: "Service-specific eligibility required" },
-  { value: "insurance_authorisation", title: "Insurance authorisation check", description: "Provider recognition and approval required" },
-  { value: "pay_then_claim", title: "Pay then claim", description: "You pay; reimbursement depends on your plan" },
+  { value: "self_pay", ...FUNDING_OPTIONS.selfPay },
+  { value: "membership", ...FUNDING_OPTIONS.membership },
+  { value: "employer", ...FUNDING_OPTIONS.employer },
+  { value: "insurance_authorisation", ...FUNDING_OPTIONS.insurance },
+  { value: "pay_then_claim", ...FUNDING_OPTIONS.payAndClaim },
 ] as const
 export type FundingRoute = (typeof FUNDING_ROUTES)[number]["value"]
 

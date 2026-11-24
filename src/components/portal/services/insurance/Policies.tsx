@@ -188,7 +188,7 @@ export function LinkPolicy() {
         <FieldError id="policy-consent" message={shown["policy-consent"]} />
         <span id="policy-consent" tabIndex={-1} className="block focus:outline-none">
           <CheckboxField checked={consent} onChange={setConsent}>
-            I agree to LifeCome Live checking this policy with my insurer.
+            I agree to LifeCome Health checking this policy with my insurer.
           </CheckboxField>
         </span>
       </div>

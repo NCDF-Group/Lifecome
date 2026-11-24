@@ -26,6 +26,11 @@ export const careService = {
     return toCareVisits(data)
   },
 
+  /** Cancels one booked visit; the backend stores the reason on the visit for the care team */
+  async cancelVisit(id: string, reason: string): Promise<void> {
+    await apiClient.post(`/care/visits/${encodeURIComponent(id)}/cancel`, { reason })
+  },
+
   /** The patient agrees to the proposed care package; the arrangement becomes active */
   async acceptArrangement(id: string): Promise<void> {
     await apiClient.post(`/care/arrangements/${encodeURIComponent(id)}/accept`)

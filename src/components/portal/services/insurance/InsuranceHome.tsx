@@ -89,7 +89,7 @@ export function InsuranceExplore() {
       </ul>
 
       <Notice icon={Info}>
-        Products, prices and eligibility come from the insurance provider. LifeCome Live does not give insurance advice.
+        Products, prices and eligibility come from the insurance provider. LifeCome Health does not give insurance advice.
       </Notice>
     </PageContainer>
   )

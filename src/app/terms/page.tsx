@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { LegalPage, type LegalSection } from "@/components/legal/LegalPage"
+import { SUPPORT_EMAIL } from "@/lib/constants"
 
 export const metadata: Metadata = { title: "Terms of use | LifeCome Health" }
 
@@ -53,7 +54,7 @@ const SECTIONS: LegalSection[] = [
   {
     heading: "Questions or complaints",
     body: [
-      "If you have a question about these terms or want to raise a complaint, go to Help & support in your account and choose Contact support. We'll look into it and reply in your messages.",
+      `If you have a question about these terms or want to raise a complaint, go to Help & support in your account and choose Contact support, or email ${SUPPORT_EMAIL}. We'll look into it and reply to you.`,
     ],
   },
 ]

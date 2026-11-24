@@ -78,7 +78,7 @@ export default function EmployerAccessPage() {
 
   return (
     <PageContainer narrow className="space-y-6">
-      <PageHeader title="Employer access" description="Use your employer's access code to check your eligibility." />
+      <PageHeader title="Your employer benefits" description="Use your employer's access code to check your eligibility." />
 
       <form onSubmit={handleSubmit} noValidate className="space-y-5">
         <div>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { LegalPage, type LegalSection } from "@/components/legal/LegalPage"
-import { PRIVACY_NOTICE_VERSION } from "@/lib/constants"
+import { PRIVACY_NOTICE_VERSION, SUPPORT_EMAIL } from "@/lib/constants"
 
 export const metadata: Metadata = { title: "Privacy notice | LifeCome Health" }
 
@@ -55,7 +55,7 @@ const SECTIONS: LegalSection[] = [
   {
     heading: "Contact us",
     body: [
-      "To make a privacy request or ask a question about this notice, go to Help & support in your account and choose Contact support.",
+      `To make a privacy request or ask a question about this notice, go to Help & support in your account and choose Contact support, or email ${SUPPORT_EMAIL}.`,
     ],
   },
 ]

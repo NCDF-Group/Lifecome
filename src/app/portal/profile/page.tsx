@@ -25,7 +25,7 @@ const SECTIONS: ActionItem[] = [
   { title: "Personal details", description: "Contact information and address", href: `${PROFILE}/personal-details`, icon: User, tone: "blue" },
   { title: "Health profile", description: "Blood group and genotype", href: `${PROFILE}/health`, icon: HeartPulse, tone: "blue" },
   { title: "Membership & benefits", description: "Membership, employer access and cover", href: `${PROFILE}/membership`, icon: ShieldCheck, tone: "blue" },
-  { title: "Payment methods", description: "Cards and billing", href: `${PROFILE}/payment-methods`, icon: CreditCard, tone: "blue" },
+  { title: "Payment and Cover", description: "Self-pay, benefits and insurance eligibility", href: ROUTES.PORTAL.PAYMENT_AND_COVER, icon: CreditCard, tone: "blue" },
   { title: "Privacy & permissions", description: "Control sharing and preferences", href: `${PROFILE}/privacy`, icon: Lock, tone: "blue" },
   { title: "Notifications", description: "How you hear from us", href: `${PROFILE}/notifications`, icon: Bell, tone: "blue" },
   { title: "Help & support", description: "Get assistance or share feedback", href: ROUTES.PORTAL.HELP, icon: CircleHelp, tone: "blue" },

@@ -8,6 +8,9 @@ export const APP_DESCRIPTION =
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://www.lifecomelive.com").replace(/\/+$/, "")
 
 /** Full backend base URL, including `/api/v1`, supplied when the live endpoint is known. */
+/** Public support inbox, for anyone who can't use the in-app messages (e.g. locked out of their account) */
+export const SUPPORT_EMAIL = "support@lifecomelive.com"
+
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL?.trim().replace(/\/+$/, "") ?? ""
 
 // ─── Route Paths ────────────────────────────────────────────────────────────
@@ -51,6 +54,7 @@ export const ROUTES = {
     SEXUAL_HEALTH_ADVICE: "/portal/services/tests/sexual-health/advice",
     SEXUAL_HEALTH_PRIVACY: "/portal/services/tests/sexual-health/privacy",
     PAYMENT_AND_COVER: "/portal/payment-and-cover",
+    PAYMENT_METHODS: "/portal/profile/payment-methods",
     // INSURANCE PAUSED: these pages are hidden (see PAUSED_PATHS in src/proxy.ts) but kept for when insurance returns
     INSURANCE: "/portal/services/insurance",
     INSURANCE_EXPLORE: "/portal/services/insurance/explore",

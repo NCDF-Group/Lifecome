@@ -7,6 +7,7 @@ import { ChevronRight, ChevronLeft, HelpCircle } from "lucide-react"
 import { AuthLayout } from "@/components/auth/AuthLayout"
 import { authService, PENDING_PASSWORD_RESET_EMAIL_KEY } from "@/services/auth.service"
 import { getApiErrorMessage } from "@/lib/api-client"
+import { SUPPORT_EMAIL } from "@/lib/constants"
 
 export default function ForgotPasswordPage() {
   const router = useRouter()
@@ -107,13 +108,13 @@ export default function ForgotPasswordPage() {
               If you no longer have access to your email address, we can help you regain
               access to your account.
             </p>
-            <Link
-              href="#"
+            <a
+              href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Account access")}`}
               className="font-semibold text-[#0062F5] hover:underline inline-flex items-center gap-0.5 pt-0.5"
             >
-              <span>Get account support</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </Link>
+              <span>Email {SUPPORT_EMAIL}</span>
+              <ChevronRight className="w-3.5 h-3.5" aria-hidden />
+            </a>
           </div>
         </div>
       </div>

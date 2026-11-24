@@ -1,6 +1,7 @@
 import React from "react"
 import Link from "next/link"
 import { BrandLogo } from "@/components/common/BrandLogo"
+import { SUPPORT_EMAIL } from "@/lib/constants"
 
 export function Footer() {
   return (
@@ -44,7 +45,10 @@ export function Footer() {
             </Link>
           </div>
 
-          <div className="text-xs text-slate-400">
+          <div className="flex flex-col items-center lg:items-end gap-1 text-xs text-slate-400">
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="text-slate-600 hover:text-[#0062F5] transition-colors">
+              {SUPPORT_EMAIL}
+            </a>
             <span>&copy; {new Date().getFullYear()} LifeCome Health</span>
           </div>
         </div>

@@ -13,6 +13,7 @@ import { useResource } from "@/hooks/useResource"
 import { getApiErrorMessage } from "@/lib/api-client"
 import { formatLongDate, toUkDayKey } from "@/lib/appointments"
 import { ROUTES } from "@/lib/constants"
+import { FUNDING_OPTIONS } from "@/lib/funding"
 import { CHECK_NAMES, CHECK_PATHS, FUNDING_ROUTES, bookingStorageKey, ukLocalToIso, type CheckType, type FundingRoute } from "@/lib/labTests"
 import { formatPrice } from "@/lib/shop"
 import { QUOTE_UNAVAILABLE, labTestsService } from "@/services/labTests.service"
@@ -376,7 +377,7 @@ function ReviewStep({ check, answers, back }: { check: BookableCheck; answers: A
       {!selfPay ? (
         <>
           <Notice icon={Info}>
-            Online payment is for self-pay only. To use a {funding.title.toLowerCase()}, our team needs to confirm your cover before
+            Online payment is for self-pay only. To use {funding.phrase}, our team needs to confirm your cover before
             your check can be booked.
           </Notice>
           <Link
@@ -384,6 +385,10 @@ function ReviewStep({ check, answers, back }: { check: BookableCheck; answers: A
             className={actionButtonClass("primary", "justify-center")}
           >
             Ask our team to check your cover
+          </Link>
+          {/* The same page Payment and Cover opens for this route */}
+          <Link href={funding.href} className={actionButtonClass("outline", "justify-center border-blue-200")}>
+            {funding.action}
           </Link>
           <button type="button" onClick={back.onBack} className={actionButtonClass("outline", "justify-center border-blue-200")}>
             Pay for it myself instead
@@ -427,7 +432,13 @@ function ReviewStep({ check, answers, back }: { check: BookableCheck; answers: A
             </section>
           )}
 
-          <Notice icon={Lock}>You&rsquo;ll pay on Stripe&rsquo;s secure page. LifeCome never sees or stores your card details.</Notice>
+          <Notice icon={Lock}>
+            You&rsquo;ll pay on Stripe&rsquo;s secure page, where your saved cards are offered. LifeCome never sees or stores your card
+            details.{" "}
+            <Link href={FUNDING_OPTIONS.selfPay.href} className="font-semibold text-[#0062F5] underline underline-offset-2">
+              {FUNDING_OPTIONS.selfPay.action}
+            </Link>
+          </Notice>
 
           <CheckboxField checked={agreed} onChange={setAgreed}>
             I agree to the{" "}
