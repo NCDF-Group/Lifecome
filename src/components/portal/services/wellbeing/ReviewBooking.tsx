@@ -3,10 +3,10 @@
 import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { AlarmClock, CalendarDays, CalendarPlus, CalendarX, Clock, FileText, Info, MapPin, Monitor, User, Video } from "lucide-react"
+import { AlarmClock, CalendarDays, CalendarPlus, CalendarX, Clock, FileText, MapPin, Monitor, User, Video } from "lucide-react"
 import { ActionButtonContent, actionButtonClass } from "@/components/portal/appointments/shared"
 import { formatClinicAddress } from "@/components/portal/clinics/BranchList"
-import { Notice } from "@/components/portal/messages/shared"
+import { StripeNotice, goToPayment } from "@/components/portal/appointments/PayForBooking"
 import { EmptyState, ErrorState, IconBadge, LoadingCards, PageContainer, PageHeader, TONES } from "@/components/portal/ui"
 import { useAvailability, useClinic } from "@/hooks/useAppointments"
 import { feeLabel, useWellbeingPractitioners, useWellbeingService } from "@/hooks/useWellbeingSession"
@@ -134,10 +134,18 @@ export function ReviewBooking({
       return
     }
 
-    // The API refuses this until a booking can be confirmed without payment. The booking is still
-    // made, and the session page shows it as awaiting confirmation.
-    await appointmentService.confirmAppointment(appointmentId).catch(() => undefined)
-    router.push(wellbeingSessionPath(appointmentId, "confirmed"))
+    // The booking holds the time; paying on Stripe's page confirms it. Leaving Stripe without paying
+    // returns the patient to the session's page, where they can pay again.
+    try {
+      const outcome = await goToPayment(appointmentId, {
+        successPath: wellbeingSessionPath(appointmentId, "confirmed"),
+        cancelPath: `${wellbeingSessionPath(appointmentId)}?payment=cancelled`,
+      })
+      if (outcome === "confirmed") router.push(wellbeingSessionPath(appointmentId, "confirmed"))
+    } catch {
+      // The booking is made but payment couldn't start: its page offers "Pay to confirm"
+      router.push(`${wellbeingSessionPath(appointmentId)}?payment=failed`)
+    }
   }
 
   const sessionDetails = [
@@ -213,13 +221,13 @@ export function ReviewBooking({
         I have reviewed the details and terms.
       </label>
 
-      <Notice icon={Info}>No payment is taken today, because online payment isn&apos;t available yet.</Notice>
+      <StripeNotice />
 
       {bookError && <ErrorState message={bookError} />}
 
       <button type="button" onClick={handleBook} disabled={!hasReviewed || isBooking} className={actionButtonClass("primary", "justify-center gap-2")}>
         <CalendarPlus className="w-5 h-5 shrink-0" aria-hidden />
-        {isBooking ? "Booking…" : "Confirm booking"}
+        {isBooking ? "Opening secure payment…" : fee ? `Pay ${fee} and book` : "Pay and book"}
       </button>
     </PageContainer>
   )

@@ -4,6 +4,7 @@ import { useEffect } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { CalendarDays, CalendarPlus, Check, CirclePlay, Clock, CreditCard, Hourglass, Leaf, Lightbulb, Monitor, User, type LucideIcon } from "lucide-react"
+import { useConfirmPayment } from "@/components/portal/appointments/PayForBooking"
 import { ActionButtonContent, AppointmentFallback, actionButtonClass } from "@/components/portal/appointments/shared"
 import { PageContainer, TONES, type Tone } from "@/components/portal/ui"
 import { useWellbeingSession } from "@/hooks/useWellbeingSession"
@@ -29,16 +30,19 @@ function SuccessMark() {
   )
 }
 
-export function BookingConfirmed({ id }: { id: string }) {
+/** `sessionId` is Stripe's, when the patient has just paid for the session. */
+export function BookingConfirmed({ id, sessionId }: { id: string; sessionId?: string }) {
   const router = useRouter()
   const { session, error, reload } = useWellbeingSession(id)
+  const payment = useConfirmPayment(id, sessionId, reload)
   const isConfirmed = session?.status === "confirmed"
 
   // Only a confirmed booking has a confirmation to show
   useEffect(() => {
-    if (session && !isConfirmed) router.replace(wellbeingSessionPath(id))
-  }, [session, isConfirmed, id, router])
+    if (session && !isConfirmed && !payment.isConfirming) router.replace(wellbeingSessionPath(id))
+  }, [session, isConfirmed, payment.isConfirming, id, router])
 
+  if (payment.isConfirming) return <PageContainer narrow>{payment.view}</PageContainer>
   if (!session || !isConfirmed) return <AppointmentFallback error={error} onRetry={reload} />
 
   const fee = formatFee(session)

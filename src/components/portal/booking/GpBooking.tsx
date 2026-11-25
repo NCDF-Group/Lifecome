@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { CalendarX, ChevronRight, ExternalLink, Info, MapPin, UserRoundX } from "lucide-react"
 import { SummaryList, actionButtonClass, appointmentPath } from "@/components/portal/appointments/shared"
 import { BranchList, clinicMapsHref, formatClinicAddress } from "@/components/portal/clinics/BranchList"
+import { StripeNotice, goToPayment } from "@/components/portal/appointments/PayForBooking"
 import { Notice } from "@/components/portal/messages/shared"
 import { ServiceChecklist } from "@/components/portal/services/shared"
 import { Avatar, EmptyState, ErrorState, FOCUS_RING, LoadingCards } from "@/components/portal/ui"
@@ -35,8 +36,8 @@ const MODES = {
 
 const COUNTRY_UK = "United Kingdom"
 const PAYMENT_ROUTE = "Pay as you go"
-// The consultation fee from the design, matching the backend's catalogue
-const CONSULTATION_FEE = formatFee({ feeMinor: 6500, currency: "GBP" })
+/** The chosen service's self-pay fee, from the backend's catalogue */
+const serviceFee = (service: ClinicalService | undefined) => (service ? formatFee({ feeMinor: service.basePriceKobo, currency: "GBP" }) : null)
 const CONTINUE_BUTTON = actionButtonClass("primary", "justify-center")
 const OUTLINE_BUTTON = actionButtonClass("outline", "justify-center border-blue-200")
 const TEXT_LINK = cn("inline-block rounded-lg px-3 py-2 text-sm sm:text-[15px] font-medium text-[#0062F5] hover:underline cursor-pointer", FOCUS_RING)
@@ -516,6 +517,7 @@ function HelpYourGpPrepare({ mode, form, update, goTo, stepPath }: StepProps) {
 
 function ReviewAppointment({ mode, form, update, goTo, stepPath, service }: StepProps & { service: ClinicalService | undefined }) {
   const startsAt = form.slot?.startsAt ?? ""
+  const fee = serviceFee(service)
   const rows = [
     { label: "Service", value: MODES[mode].service },
     { label: "Clinician", value: form.provider?.displayName ?? form.slot?.providerName },
@@ -527,8 +529,8 @@ function ReviewAppointment({ mode, form, update, goTo, stepPath, service }: Step
   return (
     <StepLayout step={6} backHref={stepPath(5)} onBack={() => goTo(5)} title="Review your appointment" description="Check the details and choose how to pay.">
       <SummaryList rows={rows} />
-      <RadioCard name="booking-payment" title={PAYMENT_ROUTE} description={`${CONSULTATION_FEE}`} checked onChange={() => {}} />
-      <Notice icon={Info}>Self-pay consultation: {CONSULTATION_FEE}. Online payment isn&apos;t available yet, so you won&apos;t be charged for this booking.</Notice>
+      <RadioCard name="booking-payment" title={PAYMENT_ROUTE} description={fee ?? "Fee shown before you pay"} checked onChange={() => {}} />
+      <Notice icon={Info}>Self-pay consultation{fee ? `: ${fee}` : ""}. You&apos;ll pay by card on the next step to confirm your booking.</Notice>
       <CheckboxField checked={form.termsAgreed} onChange={(termsAgreed) => update({ termsAgreed })}>
         I have reviewed the appointment details and{" "}
         <Link href={ROUTES.PORTAL.CANCELLATION_TERMS} className="font-semibold text-[#0062F5] hover:underline">
@@ -558,19 +560,20 @@ function CompleteBooking({
   isBooking,
   bookError,
 }: StepProps & { service: ClinicalService | undefined; onBook: () => void; isBooking: boolean; bookError: string | null }) {
+  const fee = serviceFee(service)
   return (
     <StepLayout backHref={stepPath(6)} onBack={() => goTo(6)} title="Complete your booking" description="Review your payment before confirming.">
       <SummaryList
         rows={[
-          { label: "Consultation", value: CONSULTATION_FEE },
+          { label: "Consultation", value: fee ?? "…" },
           { label: "Payment route", value: PAYMENT_ROUTE },
-          { label: "Total", value: CONSULTATION_FEE },
+          { label: "Total", value: fee ?? "…" },
         ]}
       />
-      <Notice icon={Info}>No payment is taken today, because online payment isn&apos;t available yet.</Notice>
+      <StripeNotice />
       {bookError && <ErrorState message={bookError} />}
       <button type="button" onClick={onBook} disabled={!service || isBooking} className={CONTINUE_BUTTON}>
-        {isBooking ? "Booking…" : "Confirm booking"}
+        {isBooking ? "Opening secure payment…" : fee ? `Pay ${fee} and book` : "Pay and book"}
       </button>
     </StepLayout>
   )
@@ -655,10 +658,18 @@ export function GpBooking({ mode }: { mode: BookingMode }) {
       return
     }
 
-    // The API refuses this until a booking can be confirmed without payment. The booking is still
-    // made, and the next page sends it on to show it as awaiting confirmation.
-    await appointmentService.confirmAppointment(appointmentId).catch(() => undefined)
-    router.push(appointmentPath(appointmentId, "booked"))
+    // The booking holds the time; paying on Stripe's page confirms it. Leaving Stripe without paying
+    // returns the patient to the booking's page, where they can pay again.
+    try {
+      const outcome = await goToPayment(appointmentId, {
+        successPath: appointmentPath(appointmentId, "booked"),
+        cancelPath: `${appointmentPath(appointmentId)}?payment=cancelled`,
+      })
+      if (outcome === "confirmed") router.push(appointmentPath(appointmentId, "booked"))
+    } catch {
+      // The booking is made but payment couldn't start: its page offers "Pay to confirm"
+      router.push(`${appointmentPath(appointmentId)}?payment=failed`)
+    }
   }
 
   switch (step) {

@@ -10,6 +10,7 @@ import { useLocalMedia } from "@/hooks/useLocalMedia"
 import { getInitials } from "@/lib/appointments"
 import { ROUTES } from "@/lib/constants"
 import { cn } from "@/lib/utils"
+import { wellbeingSessionPath } from "@/lib/wellbeing"
 import { appointmentService, type ConsultationStatus } from "@/services/appointment.service"
 import type { Appointment } from "@/types"
 
@@ -19,6 +20,26 @@ export const IN_CALL_STATUSES: ConsultationStatus[] = ["connected", "reconnectin
 const JOINABLE_STATUSES: ConsultationStatus[] = ["clinician_joining", ...IN_CALL_STATUSES]
 
 export const consultationPath = (id: string) => `${ROUTES.PORTAL.APPOINTMENTS}/${encodeURIComponent(id)}/consultation`
+
+/** The page that shows this appointment's call: a wellbeing session has its own */
+export const callPagePath = (appointment: Appointment) =>
+  appointment.serviceCategory === "wellbeing" ? wellbeingSessionPath(appointment.id, "join") : consultationPath(appointment.id)
+
+/** Who the patient is waiting for, when the appointment doesn't name them */
+export const clinicianName = (appointment: Appointment) =>
+  appointment.providerName || (appointment.serviceCategory === "wellbeing" ? "Your practitioner" : "Your GP")
+
+// The steps a patient moves through themselves, in order, before their clinician joins
+const CHECK_IN_STEPS: ConsultationStatus[] = ["check_in_open", "device_check", "waiting"]
+
+/** Tells the care team the patient is waiting. Steps already taken are skipped, so it's safe to repeat. */
+export async function checkInToConsultation(appointmentId: string) {
+  const { status } = await appointmentService.getConsultation(appointmentId)
+  const start = status === "booked" ? 0 : CHECK_IN_STEPS.indexOf(status) + 1
+  // Anything further along means the consultation has already moved past check-in
+  if (start === 0 && status !== "booked") return
+  for (const next of CHECK_IN_STEPS.slice(start)) await appointmentService.transitionConsultation(appointmentId, next)
+}
 
 function useConsultationStatus(appointmentId: string | null) {
   const [status, setStatus] = useState<ConsultationStatus | null>(null)
@@ -134,9 +155,10 @@ const MINI_BUTTON = cn("w-9 h-9 rounded-full flex items-center justify-center cu
 function MiniCall() {
   const pathname = usePathname()
   const { appointment, media, status, call, end, dismiss } = useActiveCall()
-  if (!appointment || pathname === consultationPath(appointment.id)) return null
+  if (!appointment || pathname === callPagePath(appointment)) return null
 
-  const clinician = appointment.providerName || "Your GP"
+  const clinician = clinicianName(appointment)
+  const callPage = callPagePath(appointment)
   const hasEnded = status === "ended" || call.phase === "left"
   const toggle = cn(MINI_BUTTON, "bg-white/15 hover:bg-white/25 text-white")
 
@@ -145,7 +167,7 @@ function MiniCall() {
       aria-label={`Your call with ${clinician}`}
       className="fixed z-[45] bottom-4 right-4 w-[200px] sm:w-[260px] rounded-2xl overflow-hidden bg-[#0D2438] text-white shadow-2xl ring-1 ring-white/10"
     >
-      <Link href={consultationPath(appointment.id)} aria-label="Return to your call" className={cn("relative block aspect-[4/3] bg-gradient-to-br from-[#1B3A5C] to-[#0D2438]", FOCUS_RING)}>
+      <Link href={callPage} aria-label="Return to your call" className={cn("relative block aspect-[4/3] bg-gradient-to-br from-[#1B3A5C] to-[#0D2438]", FOCUS_RING)}>
         {call.remote?.videoTrack && !hasEnded ? (
           <RemoteTrack kind="video" track={call.remote.videoTrack} className="absolute inset-0 w-full h-full object-cover" />
         ) : (
@@ -180,7 +202,7 @@ function MiniCall() {
               >
                 {media.isCameraOff ? <VideoOff className="w-4 h-4" /> : <Video className="w-4 h-4" />}
               </button>
-              <Link href={consultationPath(appointment.id)} aria-label="Expand call" className={toggle}>
+              <Link href={callPage} aria-label="Expand call" className={toggle}>
                 <Maximize2 className="w-4 h-4" />
               </Link>
               <button type="button" onClick={() => void end()} aria-label="End call" className={cn(MINI_BUTTON, "bg-[#FF3B5C] hover:bg-[#E72F4F] text-white")}>

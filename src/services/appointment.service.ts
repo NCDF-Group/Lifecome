@@ -197,8 +197,19 @@ export const appointmentService = {
     return data
   },
 
-  async confirmAppointment(id: string): Promise<Appointment> {
-    const { data } = await apiClient.post<Appointment>(`/appointments/${encodeURIComponent(id)}/confirm`)
+  /**
+   * Stripe's payment page for a held booking (Lifecome-Backend src/modules/payment). Stripe returns the
+   * patient to `successPath` with the session id, or to `cancelPath`. `confirmed` means nothing was due.
+   */
+  async startPayment(id: string, paths: { successPath: string; cancelPath: string }): Promise<{ checkoutUrl: string | null; confirmed: boolean }> {
+    const { data } = await apiClient.post<{ checkoutUrl?: string; confirmed?: boolean }>(`/appointments/${encodeURIComponent(id)}/payment/checkout`, paths)
+    if (!data?.confirmed && !data?.checkoutUrl) throw new Error("We couldn't open the payment page. Please try again.")
+    return { checkoutUrl: data.checkoutUrl ?? null, confirmed: Boolean(data.confirmed) }
+  },
+
+  /** Checks the payment with Stripe when the patient comes back; a paid booking is confirmed */
+  async confirmPayment(id: string, sessionId: string): Promise<Appointment> {
+    const { data } = await apiClient.post<Appointment>(`/appointments/${encodeURIComponent(id)}/payment/confirm`, { sessionId })
     return data
   },
 }

@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { CalendarX, Check, Info, Mic, MicOff, Minimize2, Phone, Video, VideoOff, X } from "lucide-react"
 import { Notice } from "@/components/portal/messages/shared"
-import { RemoteTrack, callStatusLabel, useActiveCall } from "@/components/portal/video/ActiveCall"
+import { RemoteTrack, callStatusLabel, checkInToConsultation, useActiveCall } from "@/components/portal/video/ActiveCall"
 import { SelfView } from "@/components/portal/video/CallStage"
 import { useAuth } from "@/context/AuthContext"
 import { useAppointment } from "@/hooks/useAppointments"
@@ -14,7 +14,6 @@ import { useLocalMedia } from "@/hooks/useLocalMedia"
 import { canManage, formatTime, getInitials } from "@/lib/appointments"
 import { ROUTES } from "@/lib/constants"
 import { cn } from "@/lib/utils"
-import { appointmentService, type ConsultationStatus } from "@/services/appointment.service"
 import type { Appointment } from "@/types"
 import { EmptyState, FOCUS_RING, PageContainer, PageHeader } from "../ui"
 import { AppointmentFallback, actionButtonClass, appointmentPath } from "./shared"
@@ -24,30 +23,23 @@ const ROUND_BUTTON = cn("w-16 h-16 rounded-full flex items-center justify-center
 const TOGGLE_BUTTON = cn(ROUND_BUTTON, "bg-[#E9F0F8] text-slate-900 hover:bg-[#DCE7F3]")
 const BLOCKED_MESSAGE = "We can't use your camera or microphone. Allow access in your browser settings, then reload this page."
 
-// The steps a patient moves through themselves, in order, before their GP joins
-const CHECK_IN_STEPS: ConsultationStatus[] = ["check_in_open", "device_check", "waiting"]
-
-async function checkIn(appointmentId: string) {
-  const { status } = await appointmentService.getConsultation(appointmentId)
-  const start = status === "booked" ? 0 : CHECK_IN_STEPS.indexOf(status) + 1
-  // Anything further along means the consultation has already moved past check-in
-  if (start === 0 && status !== "booked") return
-  for (const next of CHECK_IN_STEPS.slice(start)) await appointmentService.transitionConsultation(appointmentId, next)
-}
-
 /** Only rendered once the appointment can be joined, so the camera prompt never appears otherwise. */
 function JoinableAppointment({ id, title, children }: { id: string; title: string; children: (appointment: Appointment) => React.ReactNode }) {
   const { data: appointment, error, reload } = useAppointment(id)
   if (!appointment) return <AppointmentFallback error={error} onRetry={reload} />
 
-  if (!canManage(appointment) || appointment.consultationMode !== "video") {
+  if (!canManage(appointment) || appointment.consultationMode !== "video" || appointment.status !== "confirmed") {
     return (
       <PageContainer narrow>
         <PageHeader title={title} />
         <EmptyState
           icon={CalendarX}
           title="This appointment can't be joined"
-          description="It isn't a video appointment, or it has already taken place or been cancelled."
+          description={
+            appointment.status === "slot_held"
+              ? "Pay for this appointment to confirm it, then you can join."
+              : "It isn't a video appointment, or it has already taken place or been cancelled."
+          }
           action={
             <Link href={appointmentPath(id)} className="text-sm font-semibold text-[#0062F5] hover:underline">
               View appointment
@@ -131,7 +123,7 @@ function WaitingRoomContent({ appointment }: { appointment: Appointment }) {
   const join = async () => {
     setIsJoining(true)
     // The status tells the care team the patient is waiting, but shouldn't stand between them and the call
-    await checkIn(appointment.id).catch(() => undefined)
+    await checkInToConsultation(appointment.id).catch(() => undefined)
     router.push(appointmentPath(appointment.id, "consultation"))
   }
 

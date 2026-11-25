@@ -8,8 +8,8 @@ export default async function AppointmentPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>
-  searchParams: Promise<{ updated?: string }>
+  searchParams: Promise<{ updated?: string; payment?: string }>
 }) {
-  const [{ id }, { updated }] = await Promise.all([params, searchParams])
-  return <AppointmentDetail id={id} justRescheduled={updated === "rescheduled"} />
+  const [{ id }, { updated, payment }] = await Promise.all([params, searchParams])
+  return <AppointmentDetail id={id} justRescheduled={updated === "rescheduled"} paymentCancelled={payment === "cancelled"} />
 }

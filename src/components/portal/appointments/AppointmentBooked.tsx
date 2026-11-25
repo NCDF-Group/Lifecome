@@ -7,18 +7,22 @@ import { Check } from "lucide-react"
 import { useAppointment } from "@/hooks/useAppointments"
 import { ROUTES } from "@/lib/constants"
 import { PageContainer, PageHeader } from "../ui"
+import { useConfirmPayment } from "./PayForBooking"
 import { AppointmentFallback, StatusBadge, SummaryList, actionButtonClass, appointmentPath, getAppointmentRows } from "./shared"
 
-export function AppointmentBooked({ id }: { id: string }) {
+/** `sessionId` is Stripe's, when the patient has just paid for the booking. */
+export function AppointmentBooked({ id, sessionId }: { id: string; sessionId?: string }) {
   const router = useRouter()
   const { data: appointment, error, reload } = useAppointment(id)
+  const payment = useConfirmPayment(id, sessionId, reload)
   const isConfirmed = appointment?.status === "confirmed"
 
   // A booking that's still awaiting confirmation can't say "You're booked in", so it goes to its own page
   useEffect(() => {
-    if (appointment && !isConfirmed) router.replace(appointmentPath(id))
-  }, [appointment, isConfirmed, id, router])
+    if (appointment && !isConfirmed && !payment.isConfirming) router.replace(appointmentPath(id))
+  }, [appointment, isConfirmed, payment.isConfirming, id, router])
 
+  if (payment.isConfirming) return <PageContainer narrow>{payment.view}</PageContainer>
   if (!appointment || !isConfirmed) return <AppointmentFallback error={error} onRetry={reload} />
 
   return (

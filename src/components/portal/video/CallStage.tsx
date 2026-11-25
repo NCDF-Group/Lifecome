@@ -5,6 +5,7 @@ import { Mic, VideoOff } from "lucide-react"
 import { Avatar, FOCUS_RING } from "@/components/portal/ui"
 import type { useLocalMedia } from "@/hooks/useLocalMedia"
 import { cn } from "@/lib/utils"
+import { RemoteTrack } from "./ActiveCall"
 
 export const CALL_CONTROL = cn("flex flex-col items-center gap-1.5 rounded-xl text-sm text-slate-600 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed", FOCUS_RING)
 export const CALL_CONTROL_ICON = "w-12 h-12 rounded-full flex items-center justify-center transition-colors"
@@ -32,27 +33,39 @@ export function SelfView({ media }: { media: ReturnType<typeof useLocalMedia> })
   )
 }
 
-/** The dark call area, with the patient's own camera in the corner. */
+/**
+ * The dark call area, with the patient's own camera in the corner. Once the other person's video
+ * arrives it fills the area; until then their initials and the call's status are shown.
+ */
 export function CallStage({
   media,
   name,
   title,
   footer,
+  remoteVideo,
   children,
 }: {
   media: ReturnType<typeof useLocalMedia>
   name: string
   title: string
   footer?: React.ReactNode
+  remoteVideo?: MediaStreamTrack | null
   children: React.ReactNode
 }) {
   return (
     <div className="relative min-h-[400px] sm:min-h-0 sm:aspect-[4/3] rounded-2xl overflow-hidden bg-gradient-to-br from-slate-700 to-slate-900 text-white shadow-md flex items-center justify-center p-6 pb-20 text-center">
-      <div className="max-w-sm">
-        <Avatar name={name} tone="blue" className="w-16 h-16 sm:w-20 sm:h-20 text-xl mx-auto" />
-        <h2 className="mt-4 text-lg sm:text-xl font-bold">{title}</h2>
-        <div className="mt-1 space-y-1 text-sm sm:text-[15px] text-slate-200">{children}</div>
-      </div>
+      {remoteVideo ? (
+        <>
+          <RemoteTrack kind="video" track={remoteVideo} className="absolute inset-0 w-full h-full object-cover" />
+          <h2 className="sr-only">{title}</h2>
+        </>
+      ) : (
+        <div className="max-w-sm">
+          <Avatar name={name} tone="blue" className="w-16 h-16 sm:w-20 sm:h-20 text-xl mx-auto" />
+          <h2 className="mt-4 text-lg sm:text-xl font-bold">{title}</h2>
+          <div className="mt-1 space-y-1 text-sm sm:text-[15px] text-slate-200">{children}</div>
+        </div>
+      )}
 
       <SelfView media={media} />
 

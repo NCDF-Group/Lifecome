@@ -9,6 +9,7 @@ import { ROUTES } from "@/lib/constants"
 import type { Appointment } from "@/types"
 import { ServiceRow } from "../services/shared"
 import { PageColumns, PageContainer, PageHeader, SidePanel } from "../ui"
+import { PayToConfirm } from "./PayForBooking"
 import { AppointmentFallback, StatusBadge, SummaryList, actionButtonClass, appointmentPath, getAppointmentRows } from "./shared"
 
 /** A new message to the team behind this appointment, filed under the right topic. */
@@ -18,17 +19,30 @@ function messageTeamHref(appointment: Appointment) {
   return `${ROUTES.PORTAL.NEW_MESSAGE}?team=${team}&topic=${topic}`
 }
 
-export function AppointmentDetail({ id, justRescheduled }: { id: string; justRescheduled: boolean }) {
+export function AppointmentDetail({ id, justRescheduled, paymentCancelled = false }: { id: string; justRescheduled: boolean; paymentCancelled?: boolean }) {
   const { data: appointment, error, reload } = useAppointment(id)
   if (!appointment) return <AppointmentFallback error={error} onRetry={reload} />
 
   const labels = getCategoryLabels(appointment)
   const isManageable = canManage(appointment)
   const isVideo = appointment.consultationMode === "video"
+  // Only a paid, confirmed booking can be joined
+  const canJoin = isVideo && appointment.status === "confirmed"
 
   return (
     <PageContainer className="space-y-4 sm:space-y-4">
       <PageHeader title={`Your ${labels.short} appointment`} description={`Reference ${getReference(appointment)}`} />
+
+      {/* A booking holds its time until it's paid for */}
+      {appointment.status === "slot_held" && (
+        <PayToConfirm
+          appointment={appointment}
+          successPath={appointmentPath(appointment.id, "booked")}
+          cancelPath={`${appointmentPath(appointment.id)}?payment=cancelled`}
+          paymentCancelled={paymentCancelled}
+          onConfirmed={reload}
+        />
+      )}
 
       {justRescheduled && (
         <div role="status" className="flex items-start gap-3 rounded-2xl border border-emerald-100 bg-emerald-50 p-4 text-sm text-emerald-800">
@@ -42,12 +56,12 @@ export function AppointmentDetail({ id, justRescheduled }: { id: string; justRes
           <SidePanel title={isManageable ? "Manage your appointment" : undefined}>
             {isManageable ? (
               <div className="space-y-3">
-                {isVideo && (
+                {canJoin && (
                   <Link href={appointmentPath(appointment.id, "waiting-room")} className={actionButtonClass("primary", "justify-center")}>
                     Join waiting room
                   </Link>
                 )}
-                <Link href={appointmentPath(appointment.id, "reschedule")} className={actionButtonClass(isVideo ? "outline" : "primary", "justify-center border-blue-200")}>
+                <Link href={appointmentPath(appointment.id, "reschedule")} className={actionButtonClass(canJoin ? "outline" : "primary", "justify-center border-blue-200")}>
                   Reschedule
                 </Link>
                 <div className="text-center">

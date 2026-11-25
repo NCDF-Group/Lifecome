@@ -29,7 +29,7 @@ export function AppointmentCancelled({ id }: { id: string }) {
 
   const labels = getCategoryLabels(appointment)
   // Refunds only apply when the patient paid for the visit themselves
-  const showRefund = appointment.fundingRoute === "pay_per_visit" && appointment.paymentStatus !== "pending"
+  const showRefund = appointment.fundingRoute === "pay_per_visit" && (appointment.paymentStatus === "paid" || appointment.paymentStatus === "refunded")
   const refund = appointment.paymentStatus === "refunded" ? REFUND_COPY.refunded : REFUND_COPY.reviewing
 
   return (
