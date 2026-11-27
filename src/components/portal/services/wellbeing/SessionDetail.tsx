@@ -16,7 +16,8 @@ import {
   Video,
   X,
 } from "lucide-react"
-import { PayToConfirm } from "@/components/portal/appointments/PayForBooking"
+import { UnpaidBooking } from "@/components/portal/appointments/PayForBooking"
+import { ROUTES } from "@/lib/constants"
 import { ActionButtonContent, AppointmentFallback, actionButtonClass } from "@/components/portal/appointments/shared"
 import { IconBadge, PageContainer, PageHeader, TONES } from "@/components/portal/ui"
 import { useWellbeingSession } from "@/hooks/useWellbeingSession"
@@ -25,9 +26,10 @@ import { cn } from "@/lib/utils"
 import { WELLBEING_MESSAGE_PATH, wellbeingSessionPath } from "@/lib/wellbeing"
 import { ServiceInfo, ServiceRow } from "../shared"
 
-export function SessionDetail({ id, justRescheduled, paymentCancelled = false }: { id: string; justRescheduled: boolean; paymentCancelled?: boolean }) {
+export function SessionDetail({ id, justRescheduled }: { id: string; justRescheduled: boolean }) {
   const { session, error, reload } = useWellbeingSession(id)
   if (!session) return <AppointmentFallback error={error} onRetry={reload} />
+  if (session.status === "slot_held") return <UnpaidBooking bookHref={ROUTES.PORTAL.WELLBEING} />
 
   const status = STATUS_STYLES[session.status]
   const isManageable = canManage(session)
@@ -55,17 +57,6 @@ export function SessionDetail({ id, justRescheduled, paymentCancelled = false }:
         </span>
         <p className="mt-2 text-sm sm:text-[15px] text-slate-600">Ref {getReference(session)}</p>
       </div>
-
-      {/* A booking holds its time until it's paid for */}
-      {session.status === "slot_held" && (
-        <PayToConfirm
-          appointment={session}
-          successPath={wellbeingSessionPath(id, "confirmed")}
-          cancelPath={`${wellbeingSessionPath(id)}?payment=cancelled`}
-          paymentCancelled={paymentCancelled}
-          onConfirmed={reload}
-        />
-      )}
 
       {justRescheduled && (
         <div role="status" className="flex items-start gap-3 rounded-2xl border border-emerald-100 bg-emerald-50 p-4 text-sm text-emerald-800">

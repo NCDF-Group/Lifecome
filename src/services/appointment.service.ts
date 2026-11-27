@@ -207,6 +207,11 @@ export const appointmentService = {
     return { checkoutUrl: data.checkoutUrl ?? null, confirmed: Boolean(data.confirmed) }
   },
 
+  /** The patient came back from Stripe without paying: drops the held booking and frees its time */
+  async abandonPayment(id: string): Promise<void> {
+    await apiClient.post(`/appointments/${encodeURIComponent(id)}/payment/abandon`)
+  },
+
   /** Checks the payment with Stripe when the patient comes back; a paid booking is confirmed */
   async confirmPayment(id: string, sessionId: string): Promise<Appointment> {
     const { data } = await apiClient.post<Appointment>(`/appointments/${encodeURIComponent(id)}/payment/confirm`, { sessionId })

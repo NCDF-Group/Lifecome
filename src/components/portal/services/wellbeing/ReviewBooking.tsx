@@ -1,12 +1,13 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { AlarmClock, CalendarDays, CalendarPlus, CalendarX, Clock, FileText, MapPin, Monitor, User, Video } from "lucide-react"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import { AlarmClock, CalendarDays, CalendarPlus, CalendarX, Clock, FileText, Info, MapPin, Monitor, User, Video } from "lucide-react"
 import { ActionButtonContent, actionButtonClass } from "@/components/portal/appointments/shared"
 import { formatClinicAddress } from "@/components/portal/clinics/BranchList"
 import { StripeNotice, goToPayment } from "@/components/portal/appointments/PayForBooking"
+import { Notice } from "@/components/portal/messages/shared"
 import { EmptyState, ErrorState, IconBadge, LoadingCards, PageContainer, PageHeader, TONES } from "@/components/portal/ui"
 import { useAvailability, useClinic } from "@/hooks/useAppointments"
 import { feeLabel, useWellbeingPractitioners, useWellbeingService } from "@/hooks/useWellbeingSession"
@@ -16,6 +17,9 @@ import { ROUTES } from "@/lib/constants"
 import { cn } from "@/lib/utils"
 import { WELLBEING_SERVICES, wellbeingPath, wellbeingSessionPath, type WellbeingServiceId } from "@/lib/wellbeing"
 import { appointmentService } from "@/services/appointment.service"
+
+/** The goal the patient typed, kept while they're on Stripe's page in case they come back without paying */
+const GOAL_KEY = "lifecome:wellbeing-booking:goal"
 
 const CARD = cn("border rounded-2xl p-4", TONES.blue.card)
 const CARD_HEADING = "text-[17px] sm:text-lg font-bold text-slate-900"
@@ -36,6 +40,11 @@ export function ReviewBooking({
   clinicId?: string
 }) {
   const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+  // Back from Stripe without paying: the held booking is dropped first, so its time shows as free again
+  const unpaidBooking = searchParams.get("payment") === "cancelled" ? searchParams.get("appointment") : null
+  const [isReleasing, setIsReleasing] = useState(Boolean(unpaidBooking))
   const inPerson = Boolean(clinicId)
   const service = WELLBEING_SERVICES[serviceId]
   const pricing = useWellbeingService(serviceId)
@@ -47,13 +56,35 @@ export function ReviewBooking({
   const [isBooking, setIsBooking] = useState(false)
   const [bookError, setBookError] = useState<string | null>(null)
   const [slotTaken, setSlotTaken] = useState(false)
+  const { reload: reloadAvailability } = availability
+
+  useEffect(() => {
+    if (!unpaidBooking) return
+    let savedGoal = ""
+    try {
+      savedGoal = sessionStorage.getItem(GOAL_KEY) ?? ""
+      sessionStorage.removeItem(GOAL_KEY)
+    } catch {
+      // Storage can be blocked; the goal is optional
+    }
+    appointmentService
+      .abandonPayment(unpaidBooking)
+      .catch(() => undefined)
+      .finally(() => {
+        setGoal(savedGoal)
+        setIsReleasing(false)
+        reloadAvailability()
+      })
+    // Runs once for the booking the patient came back from
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [unpaidBooking])
 
   const practitioner = practitioners.data?.find((option) => option.id === practitionerId)
   const slot = availability.data?.find((option) => option.id === slotId)
   // Judged against when the times loaded; the API refuses a time that has passed since
   const atRightPlace = slot && (inPerson ? slot.clinicId === clinicId : !slot.clinicId)
   const isOpen = slot && atRightPlace && !slot.isBooked && new Date(slot.startsAt).getTime() > (availability.loadedAt ?? 0)
-  const isLoading = availability.isLoading || practitioners.isLoading || pricing.isLoading || clinic.isLoading
+  const isLoading = isReleasing || availability.isLoading || practitioners.isLoading || pricing.isLoading || clinic.isLoading
 
   if (isLoading) {
     return (
@@ -134,17 +165,27 @@ export function ReviewBooking({
       return
     }
 
-    // The booking holds the time; paying on Stripe's page confirms it. Leaving Stripe without paying
-    // returns the patient to the session's page, where they can pay again.
+    // The booking only holds the time until it's paid for on Stripe's page. Leaving Stripe without
+    // paying comes back to this review, and the hold is dropped.
+    try {
+      sessionStorage.setItem(GOAL_KEY, goal)
+    } catch {
+      // Storage can be blocked; the goal is optional
+    }
+    const back = new URLSearchParams(searchParams.toString())
+    back.set("payment", "cancelled")
+    back.set("appointment", appointmentId)
     try {
       const outcome = await goToPayment(appointmentId, {
         successPath: wellbeingSessionPath(appointmentId, "confirmed"),
-        cancelPath: `${wellbeingSessionPath(appointmentId)}?payment=cancelled`,
+        cancelPath: `${pathname}?${back}`,
       })
       if (outcome === "confirmed") router.push(wellbeingSessionPath(appointmentId, "confirmed"))
-    } catch {
-      // The booking is made but payment couldn't start: its page offers "Pay to confirm"
-      router.push(`${wellbeingSessionPath(appointmentId)}?payment=failed`)
+    } catch (cause) {
+      // Nothing was paid, so the hold is dropped and the patient can try again from here
+      await appointmentService.abandonPayment(appointmentId).catch(() => undefined)
+      setBookError(getApiErrorMessage(cause, "We couldn't open the payment page. Please try again."))
+      setIsBooking(false)
     }
   }
 
@@ -221,6 +262,9 @@ export function ReviewBooking({
         I have reviewed the details and terms.
       </label>
 
+      {unpaidBooking && !bookError && (
+        <Notice icon={Info}>Your payment wasn&apos;t completed, so nothing has been charged and nothing is booked yet. You can pay now to book.</Notice>
+      )}
       <StripeNotice />
 
       {bookError && <ErrorState message={bookError} />}

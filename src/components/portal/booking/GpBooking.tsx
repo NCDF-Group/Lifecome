@@ -9,7 +9,7 @@ import { BranchList, clinicMapsHref, formatClinicAddress } from "@/components/po
 import { StripeNotice, goToPayment } from "@/components/portal/appointments/PayForBooking"
 import { Notice } from "@/components/portal/messages/shared"
 import { ServiceChecklist } from "@/components/portal/services/shared"
-import { Avatar, EmptyState, ErrorState, FOCUS_RING, LoadingCards } from "@/components/portal/ui"
+import { Avatar, EmptyState, ErrorState, FOCUS_RING, LoadingCards, PageContainer } from "@/components/portal/ui"
 import { useAvailability, useClinicAvailability, useClinicalServices, useClinics, useOnlineProviders } from "@/hooks/useAppointments"
 import type { Resource } from "@/hooks/useResource"
 import { getApiErrorMessage, type ApiError } from "@/lib/api-client"
@@ -105,6 +105,30 @@ const INITIAL_FORM: BookingForm = {
 }
 
 const PAYMENT_STEP = 7
+
+/** The form, kept while the patient is on Stripe's page so it's all still there if they come back without paying */
+const draftKey = (mode: BookingMode) => `lifecome:gp-booking:${mode}`
+
+function saveDraft(mode: BookingMode, form: BookingForm) {
+  try {
+    sessionStorage.setItem(draftKey(mode), JSON.stringify({ ...form, reason: form.reason.id }))
+  } catch {
+    // Storage can be blocked; the patient then starts the form again
+  }
+}
+
+function takeDraft(mode: BookingMode): BookingForm | null {
+  try {
+    const raw = sessionStorage.getItem(draftKey(mode))
+    sessionStorage.removeItem(draftKey(mode))
+    if (!raw) return null
+    const saved = JSON.parse(raw) as Omit<BookingForm, "reason"> & { reason: string }
+    const reason = REASONS.find((option) => option.id === saved.reason)
+    return reason ? { ...INITIAL_FORM, ...saved, reason } : null
+  } catch {
+    return null
+  }
+}
 
 const getDiscussion = (form: BookingForm) => form.discuss ?? form.reason.title
 const canPassEligibility = (form: BookingForm) => form.who === "self" && form.where === "uk" && form.understood
@@ -559,7 +583,8 @@ function CompleteBooking({
   onBook,
   isBooking,
   bookError,
-}: StepProps & { service: ClinicalService | undefined; onBook: () => void; isBooking: boolean; bookError: string | null }) {
+  paymentCancelled,
+}: StepProps & { service: ClinicalService | undefined; onBook: () => void; isBooking: boolean; bookError: string | null; paymentCancelled: boolean }) {
   const fee = serviceFee(service)
   return (
     <StepLayout backHref={stepPath(6)} onBack={() => goTo(6)} title="Complete your booking" description="Review your payment before confirming.">
@@ -570,6 +595,7 @@ function CompleteBooking({
           { label: "Total", value: fee ?? "…" },
         ]}
       />
+      {paymentCancelled && <Notice icon={Info}>Your payment wasn&apos;t completed, so nothing has been charged and nothing is booked yet. You can pay now to book.</Notice>}
       <StripeNotice />
       {bookError && <ErrorState message={bookError} />}
       <button type="button" onClick={onBook} disabled={!service || isBooking} className={CONTINUE_BUTTON}>
@@ -596,6 +622,10 @@ export function GpBooking({ mode }: { mode: BookingMode }) {
   const [isBooking, setIsBooking] = useState(false)
   const [bookError, setBookError] = useState<string | null>(null)
   const [slotError, setSlotError] = useState<string | null>(null)
+  // Back from Stripe without paying: the held booking is dropped and the form restored at the payment step
+  const unpaidBooking = searchParams.get("payment") === "cancelled" ? searchParams.get("appointment") : null
+  const [isRestoring, setIsRestoring] = useState(Boolean(unpaidBooking))
+  const paymentCancelled = Boolean(unpaidBooking)
 
   const { path, consultationMode } = MODES[mode]
   const stepPath = (step: number) => `${path}?step=${step}`
@@ -612,12 +642,26 @@ export function GpBooking({ mode }: { mode: BookingMode }) {
   const service = services.data?.find((option) => option.code === form.reason.serviceCode)
   const stepProps = { mode, form, update, goTo, stepPath }
 
+  useEffect(() => {
+    if (!unpaidBooking) return
+    const draft = takeDraft(mode)
+    // The form comes back once the hold is dropped, so "Pay and book" can hold the same time again
+    appointmentService
+      .abandonPayment(unpaidBooking)
+      .catch(() => undefined)
+      .finally(() => {
+        if (draft) setForm(draft)
+        setIsRestoring(false)
+      })
+  }, [unpaidBooking, mode])
+
   // Brings the URL back to the step shown, or finishing that step would skip ahead to the old one
   useEffect(() => {
+    if (isRestoring) return
     if (requestedStep > step) window.history.replaceState(null, "", stepPath(step))
     // stepPath only changes with the mode, which a page never changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [requestedStep, step])
+  }, [requestedStep, step, isRestoring])
 
   const handleBook = async () => {
     if (!service || !form.slot) return
@@ -658,18 +702,29 @@ export function GpBooking({ mode }: { mode: BookingMode }) {
       return
     }
 
-    // The booking holds the time; paying on Stripe's page confirms it. Leaving Stripe without paying
-    // returns the patient to the booking's page, where they can pay again.
+    // The booking only holds the time until it's paid for on Stripe's page. Leaving Stripe without
+    // paying comes back to this step with the form as it was, and the hold is dropped.
+    saveDraft(mode, form)
     try {
       const outcome = await goToPayment(appointmentId, {
         successPath: appointmentPath(appointmentId, "booked"),
-        cancelPath: `${appointmentPath(appointmentId)}?payment=cancelled`,
+        cancelPath: `${path}?step=${PAYMENT_STEP}&payment=cancelled&appointment=${encodeURIComponent(appointmentId)}`,
       })
       if (outcome === "confirmed") router.push(appointmentPath(appointmentId, "booked"))
-    } catch {
-      // The booking is made but payment couldn't start: its page offers "Pay to confirm"
-      router.push(`${appointmentPath(appointmentId)}?payment=failed`)
+    } catch (cause) {
+      // Nothing was paid, so the hold is dropped and the patient can try again from here
+      await appointmentService.abandonPayment(appointmentId).catch(() => undefined)
+      setBookError(getApiErrorMessage(cause, "We couldn't open the payment page. Please try again."))
+      setIsBooking(false)
     }
+  }
+
+  if (isRestoring) {
+    return (
+      <PageContainer narrow>
+        <LoadingCards count={2} label="Getting your booking back" />
+      </PageContainer>
+    )
   }
 
   switch (step) {
@@ -684,7 +739,16 @@ export function GpBooking({ mode }: { mode: BookingMode }) {
     case 6:
       return <ReviewAppointment {...stepProps} service={service} />
     case PAYMENT_STEP:
-      return <CompleteBooking {...stepProps} service={service} onBook={handleBook} isBooking={isBooking} bookError={bookError} />
+      return (
+        <CompleteBooking
+          {...stepProps}
+          service={service}
+          onBook={handleBook}
+          isBooking={isBooking}
+          bookError={bookError}
+          paymentCancelled={paymentCancelled}
+        />
+      )
     default:
       return <BeforeYouBook {...stepProps} />
   }

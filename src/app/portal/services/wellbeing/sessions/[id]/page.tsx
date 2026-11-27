@@ -8,8 +8,8 @@ export default async function WellbeingSessionPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>
-  searchParams: Promise<{ updated?: string; payment?: string }>
+  searchParams: Promise<{ updated?: string }>
 }) {
-  const [{ id }, { updated, payment }] = await Promise.all([params, searchParams])
-  return <SessionDetail id={id} justRescheduled={updated === "rescheduled"} paymentCancelled={payment === "cancelled"} />
+  const [{ id }, { updated }] = await Promise.all([params, searchParams])
+  return <SessionDetail id={id} justRescheduled={updated === "rescheduled"} />
 }

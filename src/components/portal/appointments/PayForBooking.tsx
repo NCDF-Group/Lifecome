@@ -2,14 +2,12 @@
 
 import React, { useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { Info, Lock } from "lucide-react"
+import { CalendarX, Info, Lock } from "lucide-react"
 import { Notice } from "@/components/portal/messages/shared"
-import { ErrorState, LoadingCards } from "@/components/portal/ui"
+import { EmptyState, LoadingCards, PageContainer } from "@/components/portal/ui"
 import { getApiErrorMessage } from "@/lib/api-client"
-import { formatFee } from "@/lib/appointments"
 import { FUNDING_OPTIONS } from "@/lib/funding"
 import { appointmentService } from "@/services/appointment.service"
-import type { Appointment } from "@/types"
 import { actionButtonClass } from "./shared"
 
 /**
@@ -35,51 +33,24 @@ export function StripeNotice() {
   )
 }
 
-/** For a booking held but not yet paid for: pay now to confirm it. */
-export function PayToConfirm({
-  appointment,
-  successPath,
-  cancelPath,
-  paymentCancelled,
-  onConfirmed,
-}: {
-  appointment: Appointment
-  successPath: string
-  cancelPath: string
-  paymentCancelled: boolean
-  onConfirmed: () => void
-}) {
-  const [isOpening, setIsOpening] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const fee = formatFee(appointment)
-
-  const pay = async () => {
-    setError(null)
-    setIsOpening(true)
-    try {
-      if ((await goToPayment(appointment.id, { successPath, cancelPath })) === "confirmed") onConfirmed()
-    } catch (cause) {
-      setError(getApiErrorMessage(cause, "We couldn't open the payment page. Please try again."))
-      setIsOpening(false)
-    }
-  }
-
+/**
+ * A booking that was never paid for isn't a booking: its time was only held. If the patient reaches
+ * one (an old link, or the browser's Back button), they're told so and sent to book again.
+ */
+export function UnpaidBooking({ bookHref }: { bookHref: string }) {
   return (
-    <section aria-labelledby="pay-to-confirm" className="space-y-3 rounded-2xl border border-amber-200 bg-amber-50/60 p-4 sm:p-5">
-      <h2 id="pay-to-confirm" className="text-base sm:text-[17px] font-bold text-slate-900">
-        Pay to confirm your booking
-      </h2>
-      <p className="text-sm sm:text-[15px] text-slate-600">
-        {paymentCancelled ? "Your payment wasn't completed, so nothing has been charged. " : ""}
-        We&rsquo;re holding this time for you while you pay. If you don&rsquo;t, it&rsquo;s released for someone else.
-      </p>
-      {error && <ErrorState message={error} />}
-      <button type="button" onClick={pay} disabled={isOpening} className={actionButtonClass("primary", "justify-center")}>
-        <Lock className="w-5 h-5" aria-hidden />
-        {isOpening ? "Opening secure payment…" : fee ? `Pay ${fee} to confirm` : "Pay to confirm"}
-      </button>
-      <StripeNotice />
-    </section>
+    <PageContainer narrow>
+      <EmptyState
+        icon={CalendarX}
+        title="This booking wasn't completed"
+        description="It wasn't paid for, so nothing has been charged and the time isn't booked."
+        action={
+          <Link href={bookHref} className={actionButtonClass("primary", "justify-center px-5")}>
+            Book again
+          </Link>
+        }
+      />
+    </PageContainer>
   )
 }
 

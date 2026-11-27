@@ -9,7 +9,7 @@ import { ROUTES } from "@/lib/constants"
 import type { Appointment } from "@/types"
 import { ServiceRow } from "../services/shared"
 import { PageColumns, PageContainer, PageHeader, SidePanel } from "../ui"
-import { PayToConfirm } from "./PayForBooking"
+import { UnpaidBooking } from "./PayForBooking"
 import { AppointmentFallback, StatusBadge, SummaryList, actionButtonClass, appointmentPath, getAppointmentRows } from "./shared"
 
 /** A new message to the team behind this appointment, filed under the right topic. */
@@ -19,9 +19,10 @@ function messageTeamHref(appointment: Appointment) {
   return `${ROUTES.PORTAL.NEW_MESSAGE}?team=${team}&topic=${topic}`
 }
 
-export function AppointmentDetail({ id, justRescheduled, paymentCancelled = false }: { id: string; justRescheduled: boolean; paymentCancelled?: boolean }) {
+export function AppointmentDetail({ id, justRescheduled }: { id: string; justRescheduled: boolean }) {
   const { data: appointment, error, reload } = useAppointment(id)
   if (!appointment) return <AppointmentFallback error={error} onRetry={reload} />
+  if (appointment.status === "slot_held") return <UnpaidBooking bookHref={ROUTES.PORTAL.BOOK} />
 
   const labels = getCategoryLabels(appointment)
   const isManageable = canManage(appointment)
@@ -32,17 +33,6 @@ export function AppointmentDetail({ id, justRescheduled, paymentCancelled = fals
   return (
     <PageContainer className="space-y-4 sm:space-y-4">
       <PageHeader title={`Your ${labels.short} appointment`} description={`Reference ${getReference(appointment)}`} />
-
-      {/* A booking holds its time until it's paid for */}
-      {appointment.status === "slot_held" && (
-        <PayToConfirm
-          appointment={appointment}
-          successPath={appointmentPath(appointment.id, "booked")}
-          cancelPath={`${appointmentPath(appointment.id)}?payment=cancelled`}
-          paymentCancelled={paymentCancelled}
-          onConfirmed={reload}
-        />
-      )}
 
       {justRescheduled && (
         <div role="status" className="flex items-start gap-3 rounded-2xl border border-emerald-100 bg-emerald-50 p-4 text-sm text-emerald-800">
